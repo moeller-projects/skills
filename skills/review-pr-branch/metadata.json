@@ -1,8 +1,8 @@
 {
   "name": "review-pr-branch",
   "title": "Review PR Branch",
-  "version": "1.0.0",
-  "summary": "Review an Azure DevOps PR or pre-PR branch with verified diff scope, ADO context, and unposted comment drafts.",
+  "version": "2.1.0",
+  "summary": "Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts.",
   "invocation": "user",
   "compatibility": [
     "chatgpt",
@@ -14,7 +14,8 @@
   "requires": [
     "azure-devops",
     "concise-output",
-    "pr-review"
+    "pr-review",
+    "verification-before-completion"
   ],
   "type": "hybrid",
   "risk_level": "high",

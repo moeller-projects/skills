@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Ask Lukas
-  version: "1.3.0"
+  version: "1.6.0"
   summary: Route any situation to the right skill or flow in this catalog.
   invocation: user
 ---
@@ -34,7 +34,9 @@ Before stating what a skill does or recommending a step be skipped, read that sk
 - **New or unfamiliar repository** → `codebase-onboarding` (conventions, entry points, hotspots).
 - **Azure DevOps work items or PRs** → `azure-devops` (guarded reads and writes).
 - **Implement one Azure DevOps work item end to end** → `implement-workitem` (user-invoked; approved spec/plan, isolated branch, small commits, push, and draft PR into its recorded base). Recommend it; the human starts it.
+- **Review an Azure DevOps PR or local branch against work-item requirements, acceptance criteria, and spec/OpenSpec scope** → `review-pr-branch` (user-invoked; source alignment, read-only review, and unposted drafts). Recommend it; the human starts it.
 - **Reviewer comments on your own Azure DevOps PR** → `respond-to-pr-comments` (user-invoked; triage, fix, reply).
+- **Refine an idea, work item, spec/OpenSpec change, or ambiguous finding together, one illustrated multiple-choice question at a time** → `clarify-change` (user-invoked; resolve scope, unknowns, and decisions before or after artifact creation). Recommend it; the human starts it.
 - **Huge foggy effort, bigger than one session** → `decision-mapping` (chart decisions until the way is clear, then rejoin at `spec-writing`).
 - **Git surgery** (rebase, conflicts, stacked PRs, recovery) → `git-workflow`; **`gh stack` CLI stacks** → `gh-stack`.
 - **Switching sessions, harnesses, or collaborators mid-work** → `session-handoff`.
@@ -61,7 +63,8 @@ Before stating what a skill does or recommending a step be skipped, read that sk
 ## Evaluation resources
 
 - `evals/evals.json` — read when checking activation near-misses across the
-  catalog or ownership, authorization, handoff, and interrupted-state decisions.
+  catalog or read-identity resolution, ownership, authorization, handoff, and
+  interrupted-state decisions.
 - `scripts/validate-evaluations.py <responses.json>` — run only with explicit
   evaluation/test authorization to check captured model decisions against those
   cases. This is not verification that any proposed action actually executed.
