@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Verification Before Completion
-  version: "1.0.3"
+  version: "1.2.0"
   summary: Back every completion, fixed, or passing claim with fresh verification evidence, or an honest unverified status when execution is not authorized; use before reporting completion or success.
 ---
 
@@ -52,6 +52,15 @@ gaps:
 2. If the user has not explicitly authorized the covered verification operation, do not run it; report `status: unverified`, state that authorization is missing, and identify the exact unobserved evidence.
 3. If results are flaky, rerun only when the user explicitly authorized the covered operation, and report the flakiness explicitly; do not claim `verified` from a single green run of a flaky check.
 4. If only part of the claim can be verified, claim only that part and list the rest under `gaps`.
+
+## References
+
+- `references/work-item-alignment.md` — read before drafting/revising a spec or
+  OpenSpec change from a work item, or claiming requirement/acceptance-criterion
+  fulfillment during implementation or review. It owns the shared source
+  baseline, source-freshness check, bidirectional traceability, creator-awareness
+  gate, and per-criterion evidence discipline. When composed by another workflow, carry that evidence
+  into the caller's report rather than replacing its output contract.
 
 ## Validation Checklist
 
