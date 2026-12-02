@@ -20,6 +20,10 @@
 - [x] Work-item comments follow continuation tokens and retain all pages.
 - [x] Combined mode preserves a successful source when the other source has a recoverable failure and marks the handoff partial; blockers remain fatal.
 - [x] Schema string patterns reject unsafe repository identifiers and traversal paths.
+- [ ] Read-only resolution uses supplied inputs and checkout evidence before asking; unambiguous organization/project/repository values do not require routine confirmation.
+- [ ] A single active PR from a complete, exact repository/source-branch match is selected and cross-checked without a confirmation round.
+- [ ] Ambiguous remotes/candidates, conflicting explicit inputs, shorthand project inference, truncated results, and access failures retain targeted resolution/blocker handling; no arbitrary target or authentication switching occurs.
+- [ ] Automatic read identity resolution does not authorize writes, pushes, or test/build/restore execution.
 - [ ] Credential-bearing remotes are piped to the parser, never passed in argv, and never echoed.
 - [ ] Supported HTTPS, shorthand, SSH, and legacy remote shapes parse to decoded identifiers.
 - [ ] Branch PR search sends a GET with encoded local branch, bounds `$top`, and sorts candidates.

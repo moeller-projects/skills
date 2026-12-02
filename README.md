@@ -27,7 +27,7 @@ Workflow authorization gates still apply.
 <!-- generated:skill-catalog -->
 | Skill | Use it for |
 | --- | --- |
-| [azure-devops](skills/azure-devops/) | Read and safely write selected Azure DevOps work items and PR artifacts, and locate a branch's active PR, with deterministic dry-run, approval, and validation gates. |
+| [azure-devops](skills/azure-devops/) | Resolve and fetch Azure DevOps work items and PR artifacts without routine identity confirmations; preserve explicit dry-run, approval, and validation gates for writes. |
 | [concise-output](skills/concise-output/) | Deliver accurate, action-first responses with concise prose and explicit next steps. |
 | [code-review](skills/code-review/) | Improve correctness, readability, maintainability, performance, and legacy modernization with minimal mutation. |
 | [task-planning](skills/task-planning/) | Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done. |
