@@ -66,6 +66,7 @@ Workflow authorization gates still apply.
 | [daily-work-review](skills/daily-work-review/) | Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions. |
 | [review-pr-branch](skills/review-pr-branch/) | Review an Azure DevOps PR or pre-PR branch with verified diff scope, ADO context, and unposted comment drafts. |
 | [toggl-track](skills/toggl-track/) | Manage Toggl Track data, reports, and webhook subscriptions through its APIs. |
+| [clarify-change](skills/clarify-change/) | Resolve scope, unknowns, and user decisions through an illustrated, one-question-at-a-time interview before or after spec/OpenSpec artifact creation. |
 <!-- /generated:skill-catalog -->
 
 ## Invocation classes
@@ -73,7 +74,7 @@ Workflow authorization gates still apply.
 Skills come in two classes, recorded as `invocation` in each skill's `metadata`:
 
 - **Model-invoked** (the default) — the agent reaches for them autonomously when the task fits. Their descriptions carry the triggering burden.
-- **User-invoked** — orchestrators that fire only when you name them: `ask-lukas`, `implement-workitem`, `review-pr-branch`, `respond-to-pr-comments`, `session-handoff`, `session-retro`, `decision-mapping`, `guided-learning`. User-invoked skills compose model-invoked ones, never each other.
+- **User-invoked** — orchestrators that fire only when you name them: `ask-lukas`, `clarify-change`, `implement-workitem`, `review-pr-branch`, `respond-to-pr-comments`, `daily-work-review`, `session-handoff`, `session-retro`, `decision-mapping`, `guided-learning`. User-invoked skills compose model-invoked ones, never each other.
 
 When you can't remember which skill fits, ask the router: `ask-lukas`.
 
@@ -97,11 +98,11 @@ When you can't remember which skill fits, ask the router: `ask-lukas`.
 ## Validation runners
 
 <!-- generated:readme-validation-runners -->
-Skills with `tests/run-validation.py` (15 of 39):
+Skills with `tests/run-validation.py` (15 of 40):
 
 `ask-lukas`, `azure-devops`, `code-review`, `codebase-onboarding`, `debugging`, `discovery`, `git-workflow`, `incident-response`, `operations`, `pr-review`, `skill-forge`, `spec-writing`, `task-planning`, `technical-writing`, `test-strategy`.
 
-Skills without a runner (24): `branch-integration`, `codebase-design`, `concise-output`, `daily-work-review`, `decision-mapping`, `domain-modeling`, `gh-stack`, `git-worktrees`, `guided-learning`, `implement-workitem`, `plan-execution`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-pr-branch`, `review-response`, `session-handoff`, `session-retro`, `setup-wizard`, `ste-clarity`, `test-driven-development`, `toggl-track`, `verification-before-completion`.
+Skills without a runner (25): `branch-integration`, `clarify-change`, `codebase-design`, `concise-output`, `daily-work-review`, `decision-mapping`, `domain-modeling`, `gh-stack`, `git-worktrees`, `guided-learning`, `implement-workitem`, `plan-execution`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-pr-branch`, `review-response`, `session-handoff`, `session-retro`, `setup-wizard`, `ste-clarity`, `test-driven-development`, `toggl-track`, `verification-before-completion`.
 <!-- /generated:readme-validation-runners -->
 
 Execute a runner only when test execution is explicitly authorized. Restore, build, and packaging remain independently gated. There is no repository-wide build or test command in this tree.

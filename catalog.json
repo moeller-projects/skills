@@ -19,6 +19,12 @@
       "requires_network": false,
       "maintainer": "Lukas"
     },
+    "clarify-change": {
+      "type": "hybrid",
+      "risk_level": "low",
+      "requires_network": false,
+      "maintainer": "Lukas"
+    },
     "code-review": {
       "type": "rule",
       "risk_level": "medium",
