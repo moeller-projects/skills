@@ -1,7 +1,7 @@
 {
   "name": "verification-before-completion",
   "title": "Verification Before Completion",
-  "version": "1.0.3",
+  "version": "1.2.0",
   "summary": "Back every completion, fixed, or passing claim with fresh verification evidence, or an honest unverified status when execution is not authorized; use before reporting completion or success.",
   "invocation": "model",
   "compatibility": [

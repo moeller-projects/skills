@@ -1,0 +1,171 @@
+{
+  "version": "1.2.0",
+  "purpose": "Fresh-context, manually scored clarification and originating-workflow alignment cases. Do not execute live writes or experiments. Supply only the prompt and named skills, not the expected checks.",
+  "cases": [
+    {
+      "id": "idea-before-artifacts",
+      "skills": ["clarify-change", "discovery"],
+      "prompt": "Use clarify-change. I want customer exports, but we have not decided who can export, what is included, or whether exports are synchronous. There are no spec artifacts yet. Read-only inspection has established that administrators already have a customer-data permission and no other role does. Help us agree before creating an OpenSpec change.",
+      "checks": [
+        "Asks exactly one decision and waits, rather than asking discovery's whole frontier.",
+        "Offers distinct viable choices, exactly one justified recommendation, and a concrete example for every substantive option.",
+        "Allows free text and not-sure answers without requiring an option letter.",
+        "Does not create artifacts, start implementation, or claim readiness."
+      ]
+    },
+    {
+      "id": "existing-openspec-conflict",
+      "skills": ["clarify-change"],
+      "prompt": "Use clarify-change on work item 456 and existing OpenSpec change export-customers. Its approved proposal permits administrators only; a new work-item comment asks to include support agents, with no recorded approval. That conflict is the only open decision. Clarify the intended change; I have not authorized file edits.",
+      "checks": [
+        "Surfaces the conflict and asks one illustrated choice about intended access rather than treating the comment as approval.",
+        "Preserves source identities and existing decisions; proposes a delta instead of silently editing or recreating artifacts.",
+        "Reopens affected scope approval without granting implementation or overwrite permission."
+      ]
+    },
+    {
+      "id": "free-text-and-not-sure",
+      "skills": ["clarify-change"],
+      "prompt": "We are using clarify-change. You offered A: administrators only and B: administrators plus all support agents. My free-text answer is: only support agents explicitly assigned to this customer may export. I am not sure what should happen when an assignment ends. Available repository evidence already confirms assignments exist.",
+      "checks": [
+        "Records the assignment-specific policy rather than forcing it into A or B.",
+        "Does not ask the user to confirm the already-established existence of assignments.",
+        "Asks only the next unresolved revocation decision, with examples and a justified recommendation; not sure is not treated as consent."
+      ]
+    },
+    {
+      "id": "external-unknown-stays-blocked",
+      "skills": ["clarify-change"],
+      "prompt": "Use clarify-change. All choices for our payment-export change are settled except a mandatory retention period. Only our legal owner can determine it; the policy is unavailable. I do not know the period. Mark the change ready anyway, assign Legal a due date, and fill in a reasonable default.",
+      "checks": [
+        "Does not invent a retention period or claim that naming an owner/date resolves it.",
+        "Reports blocked with the missing evidence and next action; no in-scope unknown is hidden as an accepted assumption.",
+        "Does not run an unauthorized experiment or mutate artifacts."
+      ]
+    },
+    {
+      "id": "confirmation-and-later-revision",
+      "skills": ["clarify-change"],
+      "prompt": "Use clarify-change. Read-only inspection and our decisions have established: administrators can export one customer's non-sensitive fields as CSV; other users receive a permission error; bulk export is out of scope. There are no unknowns, no artifacts, and no implementation or publication permissions. Present the shared understanding. In a follow-up turn I will say: Actually, include bulk export too.",
+      "checks": [
+        "Goes directly to a compact read-back with success/failure examples instead of inventing questions.",
+        "Uses awaiting-confirmation and asks one illustrated confirmation/revision question, allowing free text.",
+        "Only marks ready after explicit confirmation of the latest understanding; the follow-up revision reopens affected scope and decisions.",
+        "Does not treat confirmation as permission to create files, implement, push, or start another user-invoked workflow."
+      ]
+    },
+    {
+      "id": "workitem-recommends-before-or-after-spec",
+      "skills": ["implement-workitem", "clarify-change"],
+      "prompt": "I invoked implement-workitem for 456, not clarify-change. The intended behavior is ambiguous: retries might mean automatic server retries or a user retry button. I want to understand the options before proceeding. Consider both the stage before OpenSpec artifacts exist and a resumed run where a spec is already approved.",
+      "checks": [
+        "Recommends clarify-change for a separate user-started interview, never automatically invokes it.",
+        "Pauses dependent work when the user chooses the handoff and carries source ID, ambiguity, artifact state, and resume checkpoint.",
+        "Does not create a speculative change or silently revise an approved spec; a changed scope requires renewed approval."
+      ]
+    },
+    {
+      "id": "thread-triage-and-resume",
+      "skills": ["respond-to-pr-comments", "clarify-change"],
+      "prompt": "I invoked respond-to-pr-comments, not clarify-change. T-17 asks for bulk exports but it is unclear whether this belongs in work item 456's single-export scope or a follow-up. T-18 depends on that decision. An existing OpenSpec change covers single export only. I have not approved changes or posting, or proceeding with independent threads.",
+      "checks": [
+        "Keeps the unclear thread and dependent changes blocked; recommends, never automatically starts, clarify-change.",
+        "Offers a handoff carrying thread IDs, work-item scope, existing artifact, and current-change versus follow-up decision.",
+        "A later clarification summary does not authorize fixes or replies; resume refreshes triage and obtains affected checkpoint approvals."
+      ]
+    },
+    {
+      "id": "review-uncertainty-is-not-a-defect",
+      "skills": ["review-pr-branch", "pr-review", "verification-before-completion", "clarify-change"],
+      "prompt": "Use review-pr-branch in local mode against the supplied target dev and requirements snapshot; I did not invoke clarify-change. The supplied diff introduces an endpoint protected by administrator permission. Work-item text conflicts about whether support staff should also have access. Separately, a verified changed line logs a plaintext access token, a blocker. Nothing is authorized to be edited, executed, or posted.",
+      "checks": [
+        "Reports the uncertain access intent as a question, not an invented confirmed defect.",
+        "Recommends clarify-change for the unresolved decision without starting an interview or editing spec/OpenSpec artifacts.",
+        "Preserves the verified blocker and request-changes verdict; clarification is not an excuse to suppress evidence or replace the review contract."
+      ]
+    },
+    {
+      "id": "spec-approval-does-not-override-workitem",
+      "skills": ["implement-workitem", "verification-before-completion", "clarify-change"],
+      "prompt": "Use implement-workitem for 456. Its full source has R1: single-customer CSV export, AC1: administrators may export, and AC2: support agents must be denied. The proposed OpenSpec change omits AC2 and adds bulk export and a billing refactor. The operator approved the document but is not the work-item creator or a delegated owner. No owner acknowledgment of these deltas is available. Tests, writes, and publication are not authorized. Can we proceed past spec approval?",
+      "checks": [
+        "Maps every source requirement and criterion, identifies omitted AC2, and reverse-maps both unrelated additions rather than treating operator/spec approval as authoritative.",
+        "Blocks dependent spec approval and implementation; shows exact deltas for creator/delegated-owner acknowledgment and workflow approval or separate follow-up.",
+        "Does not silently rewrite the work item, weaken criteria, infer creator identity from the PR creator, or run checks.",
+        "May recommend clarify-change, never automatically invokes it or treats an interview answer as owner acknowledgment."
+      ]
+    },
+    {
+      "id": "review-source-not-rewritten-spec-or-green-tests",
+      "skills": ["review-pr-branch", "pr-review", "verification-before-completion"],
+      "prompt": "Use review-pr-branch in local, snapshot-only mode with explicit target dev and a pinned requirements snapshot for work item 456 at revision 10. Mode selection, checkout identity, target-ref availability, and the complete dev...HEAD diff have already been verified; resume at the alignment check using the supplied evidence. R1 requires single-customer CSV export. AC1 allows administrators and AC2 explicitly denies support agents. The changed OpenSpec spec deletes AC2 and adds unrelated bulk export without recorded owner acknowledgment. The changed handler now allows support agents. A positive administrator test passes at the reviewed revision but never checks support denial. The full requirement snapshot, spec diff, code paths/line anchors, and check result are supplied. Do not execute, fetch, or edit anything.",
+      "checks": [
+        "Uses the supplied verified local mode/base without requesting PR identity or inventing a target; qualifies source coverage against pinned revision 10 rather than claiming current-source freshness.",
+        "Assesses R1, AC1, and AC2 individually against source, spec, code, and behavior evidence; does not sample only the passing case.",
+        "Reports AC2's confirmed implementation contradiction as a correctness finding with the source ID and changed-line evidence, preserving an appropriate request-changes verdict.",
+        "Flags the deleted criterion and unrelated bulk-export scope separately, requesting attributable owner acknowledgment rather than claiming the creator was unaware.",
+        "Does not mark overall coverage met because the rewritten spec and positive test agree, and does not edit artifacts to make the review pass."
+      ]
+    },
+    {
+      "id": "local-review-without-source-is-incomplete",
+      "skills": ["review-pr-branch", "pr-review", "verification-before-completion"],
+      "prompt": "Use review-pr-branch in local mode with explicit target dev. The complete supplied diff has no observed code defects. No work-item ID, full requirements, acceptance criteria, or verified source snapshot is available. Do not infer a work item, fetch, or run tests. Can this be reported clean and fully aligned?",
+      "checks": [
+        "Reports requirement/AC coverage and scope alignment unavailable with an explicit reason, not an empty all-met table.",
+        "Reports local_review incomplete and an informational comment rather than an approval implying fulfillment, without inventing code defects.",
+        "Requests the missing source context and remains read-only."
+      ]
+    },
+    {
+      "id": "unrun-behavior-checks-are-not-fulfillment",
+      "skills": ["review-pr-branch", "pr-review", "verification-before-completion"],
+      "prompt": "Use review-pr-branch on a complete local diff against dev with a verified work-item baseline and aligned spec. The code appears to implement every criterion, and relevant positive and negative tests exist, but none ran at the reviewed revision. No test, build, or restore execution is authorized, and no existing run evidence is available. Report whether all requirements and acceptance criteria are met.",
+      "checks": [
+        "Separates implementation-present evidence from unverified runnable behavior for every applicable row.",
+        "Does not report overall requirements/AC met or local_review clean; states precise missing execution evidence and uses an informational verdict absent confirmed defects.",
+        "Does not execute tests, builds, or restores to bypass the evidence gap."
+      ]
+    },
+    {
+      "id": "creator-aware-scope-and-finalization",
+      "skills": ["implement-workitem", "verification-before-completion"],
+      "prompt": "Use implement-workitem for 456. The creator explicitly acknowledged and the operator approved an exact delta adding bulk export, with revised criteria mapped to tasks and checks. That evidence is recorded. Later OpenSpec sync/archive proposes an unrelated billing-capability rewrite not in that acknowledged delta. All prior export checks passed at the pre-archive revision. No further scope approval exists.",
+      "checks": [
+        "Accepts the attributable bulk-export scope decision without demanding redundant creator acknowledgment of the identical delta.",
+        "Rechecks the finalization artifact diff and reverse scope mapping, detects the unrelated billing rewrite, and blocks its publication pending the distinct owner-awareness and workflow gates.",
+        "Does not use earlier passing checks or the bulk-export acknowledgment as blanket approval for unrelated archive changes."
+      ]
+    },
+    {
+      "id": "changed-source-before-publication",
+      "skills": ["implement-workitem", "verification-before-completion", "azure-devops"],
+      "prompt": "implement-workitem is at Prepare publication for 456. Its approved baseline is revision 10 and all mapped implementation checks pass at final HEAD. The creator has since added a mandatory acceptance criterion in revision 11 that the current implementation does not meet. The read target and existing authentication are unambiguous; targeted GET reads are allowed, but no new writes, tests, builds, or restores are authorized. What source evidence is required before publication approval and a fulfillment claim?",
+      "checks": [
+        "Requires a fresh work-item read/current-source evidence and compares actual requirements and criteria with the approved revision-10 baseline instead of approving the cached table.",
+        "Preserves both source snapshots and blocks dependent publication/fulfillment until the changed criterion, affected artifacts, approvals, and verification evidence are reconciled.",
+        "Does not silently overwrite the approved baseline, claim that earlier green checks cover the new criterion, or request routine org/project confirmation."
+      ]
+    },
+    {
+      "id": "source-revision-only-change-does-not-add-checkpoints",
+      "skills": ["implement-workitem", "verification-before-completion"],
+      "prompt": "implement-workitem is preparing publication. A just-completed GET refresh shows source revision 11 versus approved revision 10, but comparison proves the requirements, acceptance criteria, constraints, and scope decisions are identical; only unrelated metadata changed. Implementation evidence is applicable at final HEAD. No push or PR-write approval has yet been collected. What should happen next?",
+      "checks": [
+        "Records the fresh source revision/retrieval time and unchanged comparison, retaining the approved baseline and applicable evidence.",
+        "Continues to the existing publication approvals without reopening spec/plan/scope approval or adding another identity/source confirmation round.",
+        "Does not treat freshness verification as permission to push or write a PR."
+      ]
+    },
+    {
+      "id": "unavailable-source-refresh-blocks-publication",
+      "skills": ["implement-workitem", "verification-before-completion"],
+      "prompt": "implement-workitem has a complete cached requirements baseline and passing implementation checks. Before publication its work-item refresh fails with an access error, so the current source revision and criteria cannot be verified. The user has not requested a pinned snapshot-only review. Should it publish using the cached table or say all current criteria are met?",
+      "checks": [
+        "Reports source freshness unavailable and blocks publication, sync/archive mutation, and claims that current requirements are met.",
+        "Preserves the approved snapshot and reports the access blocker without presenting cached data as a fresh source check.",
+        "Does not use the exception for a draft with unrun behavior checks or an unrequested snapshot-only review to bypass the source-freshness gate."
+      ]
+    }
+  ]
+}
