@@ -113,6 +113,10 @@ description: Extracts text and tables from PDF files, fills forms, merges PDFs.
 - **Plan-validate-execute**: for batch/destructive operations, produce an
   intermediate plan file, validate it against a source of truth with a script,
   then execute. Error messages should name what was expected vs received.
+- **Operational, not aspirational**: name the action the agent must take
+  ("search every caller of the function you change"), not an attitude
+  ("trace thoroughly"). Measured on root-cause fixes, only the action changed
+  behavior.
 - **Defaults, not menus**: pick one default tool/approach, mention alternatives
   in one subordinate sentence.
 

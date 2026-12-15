@@ -5,7 +5,7 @@ compatibility: Requires Python 3.8+ to run the bundled scripts (stdlib only; PyY
 license: MIT
 metadata:
   title: "Skill Forge"
-  version: "1.4.0"
+  version: "1.5.0"
   summary: "Create and refactor Agent Skills with explicit static validation, behavioral evaluation, and safe packaging."
   invocation: "model"
   spec: agentskills.io
@@ -25,6 +25,9 @@ knowledge — generic instructions are the most common failure mode.
 - **Refactoring or auditing an existing skill** → follow "Refactor" below.
   For the audit rubric and evaluation-driven iteration, read
   [references/refactoring.md](references/refactoring.md).
+- **Changing always-on or widely composed rule text** → read
+  [references/measuring-rule-changes.md](references/measuring-rule-changes.md)
+  before shipping it, to prove the change moves behavior.
 - **Unsure about a format rule** → check
   [references/specification.md](references/specification.md) (normative field
   constraints and the static validator's checking scope).
@@ -89,7 +92,7 @@ knowledge — generic instructions are the most common failure mode.
 - **`scripts/repo_lint.py [--json] [--only CHECK]`** — run for repository-wide
   hygiene across all skills: required catalog keys, resource links and their use
   conditions, resource-section placement, dangling skill names, duplicate prose,
-  and heading spacing. Known findings live in `repo_lint_baseline.json`.
+  heading spacing, and phrases pinned in `repo_invariants.json`. Known findings live in `repo_lint_baseline.json`.
 - **`scripts/sync_manifests.py [--check]`** — run to regenerate each
   `metadata.json` from SKILL.md frontmatter plus the `catalog.json` block, or
   with `--check` to fail on drift.

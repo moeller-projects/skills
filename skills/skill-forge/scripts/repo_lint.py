@@ -435,6 +435,33 @@ def check_spacing(report: Report, root: Path, skill_dir: Path) -> None:
                            line=i + 1, ident=norm(line))
 
 
+def check_invariants(report: Report, root: Path) -> None:
+    """Pinned phrases (``repo_invariants.json``) must survive verbatim in every listed file.
+
+    A canary, not equality: rewording a load-bearing rule trips it, which is the
+    reminder to update every copy or derived prompt together. Pattern from
+    DietrichGebert/ponytail scripts/check-rule-copies.js (MIT).
+    """
+    path = root / "repo_invariants.json"
+    if not path.is_file():
+        return
+    try:
+        spec = json.loads(path.read_text(encoding="utf-8"))["invariants"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        report.add("invariant", "-", "repo_invariants.json", f"cannot read invariants: {exc}", ident="read")
+        return
+    for phrase, files in sorted(spec.items()):
+        for rel in files:
+            skill = rel.split("/")[1] if rel.startswith("skills/") and rel.count("/") > 1 else "-"
+            try:
+                text = (root / rel).read_text(encoding="utf-8")
+            except OSError:
+                report.add("invariant", skill, rel, f"file pinned for {phrase!r} is missing", ident=f"missing|{phrase}")
+                continue
+            if phrase not in text:
+                report.add("invariant", skill, rel, f"lost pinned phrase {phrase!r}", ident=phrase)
+
+
 # -------------------------------------------------------------------- driver
 
 def lint(root: Path, only: set[str] | None) -> Report:
@@ -474,6 +501,8 @@ def lint(root: Path, only: set[str] | None) -> Report:
         if wanted("heading-spacing") or wanted("fence-spacing"):
             check_spacing(report, root, skill_dir)
 
+    if wanted("invariant"):
+        check_invariants(report, root)
     if wanted("dangling-skill"):
         check_dangling_skills(report, root, skills)
     if wanted("graph-unreachable") or wanted("graph-user-invoked-handoff") or wanted("graph-cycle"):
