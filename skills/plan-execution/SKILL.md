@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Plan Execution
-  version: "1.0.2"
+  version: "2.0.0"
   summary: Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings.
 ---
 # Plan Execution
@@ -26,12 +26,12 @@ Turn a confirmed plan into finished work. The plan already did the thinking: exe
 4. Execute continuously. Do not pause to ask "should I continue?" between tasks. Only four things stop you: an irreversible or destructive operation; a security-sensitive action; a side effect outside the workspace that norms require asking about (merge, push to a shared branch, publish); or a plan so broken every path forward is a guess.
 5. **Verify each performed operation independently.** Before choosing commands, check every operation the command may perform: test execution, dependency restore, compilation/build, packaging, migration, or deployment. Run only operations explicitly authorized and only when prerequisites already exist. If a requested test command would implicitly restore or build, report that conflict and select a no-restore/no-build form when available; otherwise do not run it. Record each skipped operation explicitly in the ledger and output (for example, “tests run; restore/build not run”).
 6. When output contradicts the plan: if the code is wrong, use `debugging` — never patch a symptom to make output match. If the plan is wrong, rule on the smallest spec-satisfying change and ledger it as `Ruling: <finding> — <decision and why> — <cost if wrong>`; deviating without a ledgered ruling is a decision made in secret.
-7. After all tasks: one fresh whole-branch review (a reviewer subagent if available). Critical and important findings get one fix pass; minor findings go to the ledger.
+7. After all tasks: whole-branch review rounds per `references/review-rounds.md`. Each round uses a fresh reviewer with no session history, or is recorded as `not independent`. Pass ledgered decisions on rejected findings so they are not re-raised without a new concrete case. Critical and important findings are fixed, then a new round starts; minor findings go to the ledger. Stop when a round reports no critical or important finding, or after three rounds with such findings still open, which you surface to the user.
 8. Hand off the finished branch to `branch-integration`.
 
 ## Subagent Dispatch Contract
 
-- One dispatch describes one task — never the session's history. Include: one line of project context, the task brief as the single source of requirements (exact values, signatures, and test cases verbatim), interfaces and rulings from earlier tasks the brief cannot know, and the expected report format. Do not paste accumulated prior-task summaries into later dispatches.
+- One dispatch describes one task — never the session's history. Include: one line of project context, the task brief as the single source of requirements (exact values, signatures, and test cases verbatim), interfaces and rulings from earlier tasks the brief cannot know, a pointer to `test-driven-development` and its `rules/smallest-complete-change.md` (session-level steering may not reach a subagent), and the expected report format. Do not paste accumulated prior-task summaries into later dispatches.
 - An implementer never dispatches its own subagents — review arrives from the controller, after the report.
 - Handle the four report statuses: DONE → dispatch the task review; DONE_WITH_CONCERNS → read concerns, address correctness or scope doubts before review; NEEDS_CONTEXT → supply what is missing and re-dispatch; BLOCKED → change something before retrying (more context, a smaller task split, or a ledgered plan ruling) — never force an unchanged retry.
 - The per-task review is a gate, not a formality: it checks spec compliance AND code quality against the task's diff (the full range since the task's base commit, never `HEAD~1`). Give the reviewer the brief, the report, and the diff — never pre-judge findings by telling it what to ignore. Implementer self-review never replaces it.
@@ -52,7 +52,7 @@ tasks:
 rulings:
 - <finding — decision — cost if wrong, or "none">
 final_review:
-- <whole-branch verdict and fix-pass result, or "pending">
+- <rounds run, reviewer independence, last-round verdict, and ledgered decisions, or "pending">
 open_risks:
 - <minor findings parked in the ledger, or "none">
 verification:
@@ -76,6 +76,10 @@ verification:
 3. If the plan is so broken that every path forward is a guess, stop and surface the defect to the user with the specific contradictions found.
 4. If parallel agents' changes conflict on integration, stop dispatching, resolve the overlap yourself, and re-run the full suite only when the user explicitly authorized test execution; otherwise report verification as unrun.
 
+## References
+
+- `references/review-rounds.md` — read before the whole-branch review rounds in step 7.
+
 ## Validation Checklist
 
 - [ ] Execution ran from an isolated workspace, not the default branch.
@@ -85,5 +89,5 @@ verification:
 - [ ] Every completed task passed a review gate; self-review never replaced it.
 - [ ] Dispatches contained one task with exact values — never session history.
 - [ ] Execution ran continuously; only the four named conditions stopped it.
-- [ ] A fresh whole-branch review ran before handoff, with critical findings fixed; authorized verification was run when requested and otherwise reported as unrun.
+- [ ] Whole-branch review rounds ran before handoff until one found no critical or important finding (or stopped after three and surfaced them), each by a fresh reviewer or recorded as not independent; authorized verification was run when requested and otherwise reported as unrun.
 - [ ] Parallel dispatch was used only for independent domains with disjoint write scopes.
