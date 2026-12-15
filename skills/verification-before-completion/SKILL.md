@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Verification Before Completion
-  version: "1.2.0"
+  version: "1.3.0"
   summary: Back every completion, fixed, or passing claim with fresh verification evidence, or an honest unverified status when execution is not authorized; use before reporting completion or success.
 ---
 
@@ -52,6 +52,10 @@ gaps:
 2. If the user has not explicitly authorized the covered verification operation, do not run it; report `status: unverified`, state that authorization is missing, and identify the exact unobserved evidence.
 3. If results are flaky, rerun only when the user explicitly authorized the covered operation, and report the flakiness explicitly; do not claim `verified` from a single green run of a flaky check.
 4. If only part of the claim can be verified, claim only that part and list the rest under `gaps`.
+
+## Scripts
+
+- `scripts/dangling-refs.py --base <ref> [--worktree]` — run before claiming a rename, removal, or signature change is complete, or when a review needs blast-radius evidence. Read-only Git inspection; exit 1 lists calls and imports that still reference removed definitions.
 
 ## References
 
