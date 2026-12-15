@@ -9,12 +9,13 @@
 ## 2. Read the changeset
 
 - Read every changed hunk once before writing anything.
-- Open surrounding files only where a hunk cannot be judged in isolation (callers, type definitions, schema).
+- Open surrounding files where a hunk cannot be judged in isolation (callers, type definitions, schema), and search for every caller of a changed contract (`rules/blast-radius.md`).
 - Track three buckets while reading: defects, questions, observations outside the diff.
 
 ## 3. Verify before reporting
 
 - Confirm each suspected defect against the actual code path. Trace the data, check the caller, read the type.
+- State each defect as a concrete case: this input or state leads to this wrong result. At every limit the changed logic enforces, evaluate the value just below, at, and just above it.
 - If confirmation is impossible from available context, report it as a question (`[minor] ... — question: does X handle Y?`), not as a defect.
 - Never report style preferences as findings unless the repository has an enforced convention the change violates.
 
@@ -38,6 +39,7 @@
 - approve: no blocker or major findings remain.
 - request-changes: at least one blocker or major finding exists.
 - comment: informational review, no merge assertion.
+- List what mattered but could not be checked under `not-checked:`.
 - State residual risk: what could still go wrong after merge, even on approve.
 
 ## 7. Re-review

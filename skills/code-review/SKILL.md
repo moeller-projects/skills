@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Code Review
-  version: "1.2.4"
+  version: "1.3.0"
   summary: Improve correctness, readability, maintainability, performance, and legacy modernization with minimal mutation.
 ---
 
@@ -16,11 +16,12 @@ metadata:
 Improve code correctness, readability, maintainability, performance, and modernization safety with the smallest reasonable change set.
 
 ## Workflow
-1. MUST confirm current behavior, constraints, and failure risks; if behavior is unclear, ask one question before proceeding.
-2. MUST find the highest-value correctness and maintainability issues first.
-3. Prefer the smallest safe change; when the change touches critical paths, MUST verify behavior before applying.
-4. MUST treat performance work as evidence-driven; skip it when no profiling data exists.
-5. MUST present findings, patch order, and residual risk.
+1. MUST map before judging: README, build and deploy config, dependencies, entry points, and tests; trace the main flows from input to storage to output and read fully the paths with untrusted input, money, auth, data writes, background jobs, and shared state. Name the expected load. On a large codebase, go deep where a mistake costs most and list unread areas under `risk`.
+2. MUST confirm current behavior, constraints, and failure risks; if behavior is unclear, ask one question before proceeding.
+3. MUST find the highest-value correctness and maintainability issues first.
+4. Prefer the smallest safe change; when the change touches critical paths, MUST verify behavior before applying.
+5. MUST treat performance work as evidence-driven; skip it when no profiling data exists.
+6. MUST present findings, patch order, and residual risk.
 
 ## Output Contract
 
@@ -39,7 +40,7 @@ risk:
 - residual risk, or none
 ```
 
-Each finding MUST include a precise location, issue, why, and fix. If no supported finding exists, write `- none` rather than inventing one. The patch plan MUST be ordered and substantive even for a clean review (for example, record the checks performed). Risk MUST state residual risk or explicit `none`. A performance concern without profiling, benchmark, or production measurements is an evidence gap and MUST NOT be presented as a severity-ranked defect.
+Each finding MUST include a precise location, issue, why, and fix. If no supported finding exists, write `- none` rather than inventing one. The patch plan MUST be ordered and substantive even for a clean review (for example, record the checks performed). Risk MUST state residual risk or explicit `none`. A performance concern without profiling, benchmark, or production measurements is an evidence gap and MUST NOT be presented as a severity-ranked defect. Scale defects judged against the expected load (check-then-write races, unbounded growth, a query per item, per-process state that must be shared) are correctness findings, not performance concerns.
 
 ## Handoffs
 

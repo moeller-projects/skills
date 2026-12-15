@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: PR Review
-  version: "2.1.3"
+  version: "3.0.0"
   summary: Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict.
 ---
 
@@ -19,12 +19,12 @@ Review pull requests, diffs, and changesets. Inspect what actually changed, prod
 
 ## Workflow
 
-1. MUST scope the review to the changeset: read the diff first; open surrounding files only to understand the changed lines. If the diff is unavailable or truncated, ask for it before reviewing.
-2. MUST verify each finding against the actual code before reporting it; if a finding cannot be confirmed from the available context, mark it as a question, not a defect.
-3. MUST sort findings by severity: blocker → major → minor → nit.
+1. MUST scope the review to the changeset: read the diff first; open surrounding files to understand the changed lines and to check every caller of a changed contract (`rules/blast-radius.md`). If the diff is unavailable or truncated, ask for it before reviewing.
+2. MUST verify each finding against the actual code before reporting it and state a concrete case: the input or state and the wrong result it produces. If a finding cannot be confirmed from the available context, mark it as a question, not a defect.
+3. MUST sort findings by severity: blocker → major → minor → nit, and number them F1…Fn in that order so authors and fix commits can cite them.
 4. MUST keep pre-existing, untouched code out of findings; list it under out-of-scope instead.
 5. MUST issue exactly one verdict: `approve` only when no blocker or major findings remain; `request-changes` whenever any blocker or major finding exists; `comment` only for informational reviews with no blocker or major finding. A clean review MUST use `findings: - none` and still provide a substantive summary and residual-risk statement.
-6. MUST state residual risk that remains even if the changeset merges as-is.
+6. MUST list what mattered but could not be checked under `not-checked:`, and state residual risk that remains even if the changeset merges as-is.
 
 ## Output Contract
 
@@ -32,15 +32,18 @@ Default:
 
 ```text
 verdict: approve | request-changes | comment
-summary: <one line describing the changeset and overall quality>
+summary: <one line describing the changeset and overall quality; name the expected load when it matters>
 
 findings:
-- [blocker|major|minor|nit] path:line — issue
+- F1 [blocker|major|minor|nit] path:line — issue
   why:
   suggestion:
 
 out-of-scope:
 - ...
+
+not-checked:
+- <callers, files, or behavior that mattered and could not be checked, or none>
 
 risk:
 - ...
@@ -86,4 +89,6 @@ Apply the operating rules above when finalizing every review. For the detailed c
 - Read `rules/verdict-discipline.md` when resolving verdict consistency.
 - Read `rules/comment-quality.md` when drafting or revising findings.
 - Read `rules/scope-guard.md` when separating changed code from out-of-scope observations.
+- Read `rules/blast-radius.md` when the diff changes or removes a contract that other code may depend on.
+- Read `references/defect-classes.md` when hunting for findings or assigning a defect class and severity.
 - Run `tests/run-validation.py` only when the user explicitly requests test execution; it validates the bundled output validator.

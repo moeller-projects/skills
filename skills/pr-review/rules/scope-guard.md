@@ -12,7 +12,7 @@ Keep the review inside the changeset's blast radius. Pre-existing issues and adj
 
 ## Checks
 
-- Findings cover only lines the author changed.
+- Findings cover lines the author changed and untouched code those changes break; a defect that also fails on the target branch is pre-existing.
 - Pre-existing issues observed in touched files are listed under out-of-scope with a one-line reason.
 - Suggested follow-up work is named, not silently added to the author's plate.
 

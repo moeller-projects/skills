@@ -19,17 +19,20 @@ verdict: request-changes
 summary: 96-file ORM migration reviewed in three stated passes (handwritten queries, migration-pattern sample, generator config); one handwritten query loses its index.
 
 findings:
-- [blocker] src/reports/usage.ts:44 — rewritten query drops the `WHERE tenant_id = ?` predicate
+- F1 [blocker] src/reports/usage.ts:44 — rewritten query drops the `WHERE tenant_id = ?` predicate
   why: cross-tenant data leak on the usage report
   suggestion: restore the tenant predicate and add a regression test that asserts row scoping
-- [major] src/billing/history.ts:102 — hand-rolled pagination reads unbounded rows into memory
+- F2 [major] src/billing/history.ts:102 — hand-rolled pagination reads unbounded rows into memory
   why: the old ORM lazy cursor was replaced by `findAll()`; history tables are large
   suggestion: use the new ORM's streaming cursor API
-- [minor] src/migrations/renameBilling.ts:31 — migration pattern B renames columns without `down()` reversal
+- F3 [minor] src/migrations/renameBilling.ts:31 — migration pattern B renames columns without `down()` reversal
   why: rollback of this PR would leave the schema ahead of the code
   suggestion: add `down()` migrations for the pattern-B files (14 files, listed in review comment)
 
 out-of-scope:
+- none
+
+not-checked:
 - 88 mechanical migrations verified by pattern sample only — full-file review deferred to a second reviewer or follow-up pass
 - generated snapshots not line-reviewed; generator config diff was clean
 

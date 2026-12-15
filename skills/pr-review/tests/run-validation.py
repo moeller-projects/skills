@@ -9,6 +9,7 @@ Side effects: None.
 Requires Python 3.9+, standard library only. Run with: python tests/run-validation.py
 """
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -48,15 +49,18 @@ def main() -> None:
 summary: adds discount logic; division by zero unguarded
 
 findings:
-- [blocker] src/discount.ts:14 — division by zero
+- F1 [blocker] src/discount.ts:14 — division by zero
   why: NaN totals
   suggestion: guard itemCount
-- [nit] src/discount.ts:3 — abbreviated name
+- F2 [nit] src/discount.ts:3 — abbreviated name
   why: consistency
   suggestion: rename to percentage
 
 out-of-scope:
 - legacy pricing uses floats
+
+not-checked:
+- none
 
 risk:
 - one-time price change on re-render
@@ -79,14 +83,17 @@ risk:
 summary: findings out of order
 
 findings:
-- [nit] src/a.ts:1 — trivial
+- F1 [nit] src/a.ts:1 — trivial
   why: taste
   suggestion: rename
-- [blocker] src/b.ts:2 — defect
+- F2 [blocker] src/b.ts:2 — defect
   why: data loss
   suggestion: guard
 
 out-of-scope:
+- none
+
+not-checked:
 - none
 
 risk:
@@ -101,11 +108,14 @@ risk:
 summary: approve with open blocker
 
 findings:
-- [blocker] src/auth.ts:9 — session not revoked
+- F1 [blocker] src/auth.ts:9 — session not revoked
   why: hijacked session survives
   suggestion: revoke sessions
 
 out-of-scope:
+- none
+
+not-checked:
 - none
 
 risk:
@@ -121,6 +131,9 @@ summary: no findings
 findings:
 
 out-of-scope:
+- none
+
+not-checked:
 - none
 
 risk:
@@ -139,7 +152,7 @@ risk:
     if result.returncode == 0 or "require request-changes" not in result.stderr:
         fail("comment verdict concealed a blocker")
     passed("all verdicts reject concealed blocker findings")
-    unknown_finding = valid.replace("- [blocker]", "- [critical]")
+    unknown_finding = valid.replace("- F1 [blocker]", "- F1 [critical]")
     result = run_validator(validator, unknown_finding)
     if result.returncode == 0 or "invalid severity label" not in result.stderr:
         fail("unknown finding severity was accepted")
@@ -149,6 +162,25 @@ risk:
     if result.returncode == 0 or "nonempty issue" not in result.stderr:
         fail("finding without an issue was accepted")
     passed("finding issue text is required")
+
+    missing_id = valid.replace("- F2 [nit]", "- [nit]")
+    result = run_validator(validator, missing_id)
+    if result.returncode == 0 or "must start with ID F2" not in result.stderr:
+        fail("finding without a sequential ID was accepted")
+    passed("finding IDs are required and sequential")
+    missing_not_checked = valid.replace("not-checked:\n- none\n\n", "")
+    result = run_validator(validator, missing_not_checked)
+    if result.returncode == 0 or "missing 'not-checked:' section" not in result.stderr:
+        fail("review without a not-checked section was accepted")
+    passed("not-checked section is required")
+    for path in (SKILL_DIR / "assets" / "examples" / "happy-path.md", SKILL_DIR / "assets" / "examples" / "edge-case.md",
+                 SKILL_DIR / "references" / "examples.md"):
+        for block in re.findall(r"```text\n(.*?)```", path.read_text(encoding="utf-8"), re.S):
+            if block.startswith("verdict:"):
+                result = run_validator(validator, block)
+                if result.returncode != 0:
+                    fail(f"shipped example {path.relative_to(SKILL_DIR)} breaks the output contract: {result.stderr}")
+    passed("shipped examples satisfy the output contract")
 
 
 if __name__ == "__main__":
