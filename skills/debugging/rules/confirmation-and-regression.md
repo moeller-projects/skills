@@ -13,6 +13,7 @@ Require a falsifiable causal experiment before calling a root cause confirmed, t
 ## Checks
 
 - Test the suspected cause's prediction: remove it to prevent the failure, or reintroduce it to recreate the failure.
+- The fix lands where the cause lives: sibling callers of the changed code are covered by the same fix or named in `open_risks`.
 - Record residual risks and escalation conditions when evidence remains incomplete.
 
 ## Anti-Pattern

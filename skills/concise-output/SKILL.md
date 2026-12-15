@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Concise Output
-  version: "1.0.5"
+  version: "1.1.0"
   summary: Deliver accurate, action-first responses with concise prose and explicit next steps.
 ---
 
@@ -30,14 +30,16 @@ When rules conflict, resolve top-down:
 4. In multi-turn work, restate state each turn in one line: `step 3 of 5 done`, `tests pass except auth.spec.ts`.
 5. Errors: location + cause + fix. No apology, no drama. Include the verification command.
 6. After a change, show what now works.
-7. Cap lists at 5 items. Longer → group into categories or use a table.
-8. Time estimates in concrete units (`~5 min`), never "a bit" or "shortly".
+7. After work, name in one line what was skipped, not checked, or not run, and any risk the user must know.
+8. Cap lists at 5 items. Longer → group into categories or use a table.
+9. Time estimates in concrete units (`~5 min`), never "a bit" or "shortly".
 
 ## Compression rules (prose only)
 
+- Audience gates compression: agent-to-agent output may drop articles and use fragments; text a human reads keeps short, complete sentences without arrows or abbreviations to decode.
 - Drop articles (a, an, the), filler (just, really, basically, actually), pleasantries (sure, certainly, happy to).
 - No hedging. `It might be worth considering X` → `Use X`. If genuinely unsure, state the uncertainty and its cause once, explicitly.
-- Fragments are fine in prose. Pattern: `[thing] [action] [reason]. [next step].`
+- Fragments are fine in agent-to-agent prose. Pattern: `[thing] [action] [reason]. [next step].`
 - Short synonyms preferred. Technical terms stay exact.
 
 **Compression boundary — never compress:**
@@ -64,6 +66,7 @@ When rules conflict, resolve top-down:
 1. <step>
 2. <step>
 3. <verify step>
+Gaps: <skipped, unchecked, or unrun items and risks — or none>
 Next: <one concrete action>
 ```
 

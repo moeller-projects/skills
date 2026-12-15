@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Debugging
-  version: "1.1.6"
+  version: "1.2.0"
   summary: Find and verify root causes of local development failures through deterministic reproduction and evidence.
 ---
 
@@ -22,7 +22,7 @@ Find the confirmed root cause of a local development failure, fix it, and preser
 3. Read stack traces bottom-up, separate triggering symptoms from causal evidence, and form ranked hypotheses. Static source/trace reasoning MAY produce a useful hypothesis without a loop, but MUST state the missing experiment and prediction.
 4. Isolate one variable at a time and bisect when the search space supports it. Tag temporary debug logs uniquely and remove them before completion.
 5. Confirm a root cause only with a falsifiable experiment; correlation, static plausibility, and a passing unrelated check are insufficient.
-6. Apply the narrowest maintainable fix only after appropriate evidence. Verify against the original repro and nearby behavior only when explicitly authorized.
+6. Apply the narrowest maintainable fix at the root cause, only after appropriate evidence. Before editing, search every caller of the function you change and fix the shared code once: one guard there is a smaller diff than one per caller, and patching only the path the report names leaves sibling callers broken. Verify against the original repro and nearby behavior only when explicitly authorized.
 7. Add a regression check that fails before the fix and passes after it when execution is authorized; otherwise record the missing seam.
 8. Stop and escalate when required state, ownership, or safe evidence is unavailable, preserving artifacts and the next owner/action.
 

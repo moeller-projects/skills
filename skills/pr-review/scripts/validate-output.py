@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """validate-output.py
 
-Purpose: Validate PR Review output against the verdict/summary/findings/out-of-scope/risk contract.
+Purpose: Validate PR Review output against the verdict/summary/findings/out-of-scope/not-checked/risk contract.
 Inputs: Contract text on stdin.
 Outputs: "OK" on stdout when valid; validation errors on stderr when invalid.
 Usage: python scripts/validate-output.py < review.txt
@@ -35,7 +35,7 @@ def validate_output(input_text: str) -> list[str]:
     summary_match = re.search(r"^summary:[ \t]*(\S[^\r\n]*)$", input_text, re.MULTILINE)
     if not summary_match:
         errors.append("missing 'summary:' section")
-    for section in ("findings", "out-of-scope", "risk"):
+    for section in ("findings", "out-of-scope", "not-checked", "risk"):
         if section not in sections:
             errors.append(f"missing '{section}:' section")
         elif not sections[section].strip():
@@ -44,13 +44,15 @@ def validate_output(input_text: str) -> list[str]:
     if re.fullmatch(r"\s*-\s*none\s*", findings_body, re.IGNORECASE):
         finding_starts = []
     else:
-        finding_starts = list(re.finditer(r"^- \[([^\]]+)\](?P<text>.*)$", findings_body, re.MULTILINE))
+        finding_starts = list(re.finditer(r"^- (?:(?P<id>F\d+) )?\[([^\]]+)\](?P<text>.*)$", findings_body, re.MULTILINE))
         if not finding_starts:
             errors.append("findings must contain '- none' or structured severity findings")
-        for match in finding_starts:
-            if match.group(1) not in RANKS:
-                errors.append(f"invalid severity label: [{match.group(1)}] (must be blocker, major, minor, or nit)")
-    severities = [match.group(1) for match in finding_starts if match.group(1) in RANKS]
+        for number, match in enumerate(finding_starts, start=1):
+            if match.group(2) not in RANKS:
+                errors.append(f"invalid severity label: [{match.group(2)}] (must be blocker, major, minor, or nit)")
+            if match.group("id") != f"F{number}":
+                errors.append(f"finding {number} must start with ID F{number} so authors and commits can cite it")
+    severities = [match.group(2) for match in finding_starts if match.group(2) in RANKS]
     for index, finding in enumerate(finding_starts):
         end = finding_starts[index + 1].start() if index + 1 < len(finding_starts) else len(findings_body)
         block = findings_body[finding.start():end]

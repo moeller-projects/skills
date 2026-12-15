@@ -13,8 +13,8 @@ Review the changeset, not the codebase. The diff defines the review surface; sur
 ## Checks
 
 - Review begins from the diff, not from a repository walk.
-- Files outside the diff are opened only to understand changed lines.
-- Every reported finding references a line inside the changeset.
+- Files outside the diff are opened to understand changed lines and to check callers of changed contracts (`rules/blast-radius.md`).
+- Every reported finding is anchored on a line inside the changeset; breakage in untouched code names that code in the issue.
 
 ## Anti-Pattern
 

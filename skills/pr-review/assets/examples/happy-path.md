@@ -18,18 +18,21 @@ verdict: request-changes
 summary: Email-token password reset flow is well structured and tested, but sessions survive the password change.
 
 findings:
-- [blocker] src/auth/reset.ts:58 — existing sessions are not revoked after password change
+- F1 [blocker] src/auth/reset.ts:58 — existing sessions are not revoked after password change
   why: a hijacked session stays valid after the victim resets their password, defeating the reset
   suggestion: call `sessionStore.revokeAll(userId)` inside the reset handler before returning success
-- [major] src/auth/reset.ts:23 — reset token accepted twice within its expiry window
+- F2 [major] src/auth/reset.ts:23 — reset token accepted twice within its expiry window
   why: token replay allows a second password change from the same link
   suggestion: mark the token consumed in `tokenStore` before changing the password
-- [nit] src/auth/routes.ts:17 — route is `/reset-password` while sibling routes use verbs (`/login`, `/logout`)
+- F3 [nit] src/auth/routes.ts:17 — route is `/reset-password` while sibling routes use verbs (`/login`, `/logout`)
   why: consistency with the existing route vocabulary
   suggestion: consider `/reset` or document the naming choice
 
 out-of-scope:
 - `src/auth/password.ts` uses a deprecated hash work factor — pre-existing, hand to `code-review`
+
+not-checked:
+- none
 
 risk:
 - Token expiry is 24h; even with replay fixed, a leaked link has a long window — consider shortening in a follow-up
