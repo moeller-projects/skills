@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Test-Driven Development
-  version: "1.1.3"
+  version: "1.2.0"
   summary: Drive behavior implementation with a failing test first, then minimal passing code and refactoring; use for feature, bugfix, and behavior-change tests.
 ---
 
@@ -21,7 +21,7 @@ Prove every behavior change with a test that was watched failing and then passin
 1. Use the existing observable/public boundary by default: tests live where behavior can be observed without reaching inside. Name the seam and its rationale before writing the test. Ask the user only when seam placement is genuinely uncertain, because unnecessary confirmation delays a testable behavior slice.
 2. Restate the required behavior as a testable assertion and pick the smallest next behavior slice.
 3. RED: write the test first. Before running it, verify explicit authorization for test execution exists in the current request; test permission does not authorize implicit restore or build.
-4. GREEN: write the minimal implementation that passes. Before running it, independently verify explicit authorization for test execution and any restore/build required by the command. If restore or build is not authorized, use existing prerequisites or record the exact gap.
+4. GREEN: write the minimal implementation that passes, following `rules/smallest-complete-change.md`. Before running it, independently verify explicit authorization for test execution and any restore/build required by the command. If restore or build is not authorized, use existing prerequisites or record the exact gap.
 5. REFACTOR: only cleanup that keeps the suite green, rerunning after each step when each required operation is explicitly authorized. Without authorization, record refactoring as unverified rather than claiming the suite is green.
 6. Keep the test with the change. Repeat the cycle per behavior slice until the request is covered.
 
@@ -69,3 +69,7 @@ open_risks:
 - [ ] In-loop refactoring stayed green when authorized; otherwise its verification gap was recorded. Substantial redesign was deferred to review.
 - [ ] The test ships together with the change.
 - [ ] Exceptions (prototype, docs-only) were stated explicitly, not silently skipped.
+
+## Rules
+
+- `rules/smallest-complete-change.md` — read before writing a GREEN implementation or any fix.
