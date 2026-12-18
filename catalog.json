@@ -85,6 +85,12 @@
       "requires_network": true,
       "maintainer": "Lukas"
     },
+    "git-stack": {
+      "type": "hybrid",
+      "risk_level": "high",
+      "requires_network": true,
+      "maintainer": "Lukas"
+    },
     "git-workflow": {
       "type": "hybrid",
       "risk_level": "high",

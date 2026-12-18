@@ -1,11 +1,11 @@
 ---
 name: git-workflow
-description: Use when committing changes, choosing a branch or merge strategy, rebasing, resolving merge conflicts, managing stacked or dependent PRs, cleaning history, undoing changes safely, or writing conventional commits. Do not use for reviewing PR content, CI/CD or deployment configuration, live production incidents, or operating the gh stack CLI on stacked PRs; hand those to pr-review, operations, incident-response, or gh-stack.
+description: Use when committing changes, choosing a branch or merge strategy, rebasing, resolving merge conflicts, managing stacked or dependent PRs, cleaning history, undoing changes safely, or writing conventional commits. Do not use for reviewing PR content, CI/CD or deployment configuration, live production incidents, or running a stacked-branch workflow (the gh stack CLI, or git-stack on Azure DevOps and plain git remotes); hand those to pr-review, operations, incident-response, gh-stack, or git-stack.
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Git Workflow
-  version: "1.3.2"
+  version: "1.3.3"
   summary: Plan safe, disciplined Git history, branching, commit, rebase, recovery, and stacked PR operations.
 ---
 
@@ -43,6 +43,7 @@ Every commit item MUST include its own message and breaking footer. Every operat
 - Hand off CI/CD, deployment, rollout, or pipeline configuration to `operations`.
 - Hand off live production stabilization to `incident-response`.
 - Hand off stacked-PR creation, sync, submit, and merge with the `gh stack` CLI to `gh-stack`.
+- Hand off stacked branches on Azure DevOps or plain git remotes to `git-stack`.
 - Hand off isolated-workspace setup before implementation to `git-worktrees`.
 - Hand off integration of finished, verified work to `branch-integration`.
 - When integrating a worktree, pass the complete recorded provenance from `git-worktrees`; a path alone never authorizes cleanup.

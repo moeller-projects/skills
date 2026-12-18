@@ -1,11 +1,11 @@
 ---
 name: git-worktrees
-description: Set up an isolated workspace before feature work or plan execution so changes never touch the user's current checkout. Use when starting feature work that needs isolation, before executing an implementation plan, or when the user asks for a worktree. Detect existing isolation first, prefer the harness's native worktree tool, and fall back to git worktree only when no native tool exists. Do not use for branch, commit, rebase, or history planning (use git-workflow), for stacked PRs (use gh-stack), or for deciding how finished work is integrated (use branch-integration).
+description: Set up an isolated workspace before feature work or plan execution so changes never touch the user's current checkout. Use when starting feature work that needs isolation, before executing an implementation plan, or when the user asks for a worktree. Detect existing isolation first, prefer the harness's native worktree tool, and fall back to git worktree only when no native tool exists. Do not use for branch, commit, rebase, or history planning (use git-workflow), for stacked PRs (use gh-stack or git-stack), or for deciding how finished work is integrated (use branch-integration).
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Git Worktrees
-  version: "1.0.3"
+  version: "1.0.4"
   summary: Establish an isolated, verified-clean workspace before starting implementation work.
 ---
 
