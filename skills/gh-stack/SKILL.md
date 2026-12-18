@@ -1,11 +1,11 @@
 ---
 name: gh-stack
-description: Manage stacked pull requests with the gh stack GitHub CLI extension — creating, viewing, editing, pushing, submitting, syncing, rebasing, and merging stacks of dependent branches and PRs. Use when asked to split multi-part work into reviewable branch layers, when a user mentions a stack, branch layers, dependent PRs, or gh stack, or when a gh-stack stack is checked out. Do not use for general Git history, branching, or recovery planning without gh stack (use git-workflow), or for reviewing PR content (use pr-review).
+description: Manage stacked pull requests with the gh stack GitHub CLI extension — creating, viewing, editing, pushing, submitting, syncing, rebasing, and merging stacks of dependent branches and PRs. Use when asked to split multi-part work into reviewable branch layers, when a user mentions a stack, branch layers, dependent PRs, or gh stack, or when a gh-stack stack is checked out. Do not use for general Git history, branching, or recovery planning without gh stack (use git-workflow), for stacked branches on Azure DevOps or other non-GitHub remotes (use git-stack), or for reviewing PR content (use pr-review).
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: GH Stack
-  version: "1.0.4"
+  version: "1.0.5"
   summary: Create, maintain, and merge stacked pull requests with the gh stack CLI extension.
 ---
 
@@ -197,6 +197,7 @@ Open the reference whose trigger matches the task; no need to preload all three.
 
 - Hand off general Git history, branching, commit, rebase, and recovery planning that does not
   involve the `gh stack` CLI to `git-workflow`.
+- Hand off stacked branches on Azure DevOps or plain git remotes to `git-stack`.
 - Hand off pull-request content review to `pr-review`.
 - Hand off live production stabilization to `incident-response`.
 
@@ -205,5 +206,5 @@ Open the reference whose trigger matches the task; no need to preload all three.
 - Branch on exit codes, not stderr text; the documented exception is `sync` (see "Staying in sync").
 - If a command prompts or opens a TUI, re-run it with the non-interactive flags listed under
   "Non-interactive use"; never answer prompts by guessing.
-- If stacked PRs are unavailable on the repository (exit 9), tell the user and fall back to a
-  manual stacked-branch plan from `git-workflow`.
+- If stacked PRs are unavailable on the repository (exit 9), tell the user and fall back to
+  `git-stack`, which builds the same layers with plain git and lands them through ordinary PRs.

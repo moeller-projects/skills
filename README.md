@@ -67,6 +67,7 @@ Workflow authorization gates still apply.
 | [review-pr-branch](skills/review-pr-branch/) | Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts. |
 | [toggl-track](skills/toggl-track/) | Manage Toggl Track data, reports, and webhook subscriptions through its APIs. |
 | [clarify-change](skills/clarify-change/) | Resolve scope, unknowns, and user decisions through an illustrated, one-question-at-a-time interview before or after spec/OpenSpec artifact creation. |
+| [git-stack](skills/git-stack/) | Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR. |
 <!-- /generated:skill-catalog -->
 
 ## Invocation classes
@@ -98,11 +99,11 @@ When you can't remember which skill fits, ask the router: `ask-lukas`.
 ## Validation runners
 
 <!-- generated:readme-validation-runners -->
-Skills with `tests/run-validation.py` (15 of 40):
+Skills with `tests/run-validation.py` (15 of 41):
 
 `ask-lukas`, `azure-devops`, `code-review`, `codebase-onboarding`, `debugging`, `discovery`, `git-workflow`, `incident-response`, `operations`, `pr-review`, `skill-forge`, `spec-writing`, `task-planning`, `technical-writing`, `test-strategy`.
 
-Skills without a runner (25): `branch-integration`, `clarify-change`, `codebase-design`, `concise-output`, `daily-work-review`, `decision-mapping`, `domain-modeling`, `gh-stack`, `git-worktrees`, `guided-learning`, `implement-workitem`, `plan-execution`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-pr-branch`, `review-response`, `session-handoff`, `session-retro`, `setup-wizard`, `ste-clarity`, `test-driven-development`, `toggl-track`, `verification-before-completion`.
+Skills without a runner (26): `branch-integration`, `clarify-change`, `codebase-design`, `concise-output`, `daily-work-review`, `decision-mapping`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `implement-workitem`, `plan-execution`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-pr-branch`, `review-response`, `session-handoff`, `session-retro`, `setup-wizard`, `ste-clarity`, `test-driven-development`, `toggl-track`, `verification-before-completion`.
 <!-- /generated:readme-validation-runners -->
 
 Execute a runner only when test execution is explicitly authorized. Restore, build, and packaging remain independently gated. There is no repository-wide build or test command in this tree.

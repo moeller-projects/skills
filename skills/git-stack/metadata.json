@@ -1,0 +1,22 @@
+{
+  "name": "git-stack",
+  "title": "Git Stack",
+  "version": "2.1.0",
+  "summary": "Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode"
+  ],
+  "requires": [
+    "gh-stack",
+    "git-workflow"
+  ],
+  "type": "hybrid",
+  "risk_level": "high",
+  "requires_network": true,
+  "maintainer": "Lukas"
+}

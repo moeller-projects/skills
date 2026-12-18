@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Ask Lukas
-  version: "1.6.0"
+  version: "1.7.0"
   summary: Route any situation to the right skill or flow in this catalog.
   invocation: user
 ---
@@ -38,7 +38,7 @@ Before stating what a skill does or recommending a step be skipped, read that sk
 - **Reviewer comments on your own Azure DevOps PR** → `respond-to-pr-comments` (user-invoked; triage, fix, reply).
 - **Refine an idea, work item, spec/OpenSpec change, or ambiguous finding together, one illustrated multiple-choice question at a time** → `clarify-change` (user-invoked; resolve scope, unknowns, and decisions before or after artifact creation). Recommend it; the human starts it.
 - **Huge foggy effort, bigger than one session** → `decision-mapping` (chart decisions until the way is clear, then rejoin at `spec-writing`).
-- **Git surgery** (rebase, conflicts, stacked PRs, recovery) → `git-workflow`; **`gh stack` CLI stacks** → `gh-stack`.
+- **Git surgery** (rebase, conflicts, recovery) → `git-workflow`; **`gh stack` CLI stacks** → `gh-stack`; **stacked branches on Azure DevOps or plain git remotes** → `git-stack`.
 - **Switching sessions, harnesses, or collaborators mid-work** → `session-handoff`.
 
 ## Standalone utilities
