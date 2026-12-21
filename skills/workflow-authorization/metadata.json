@@ -1,0 +1,21 @@
+{
+  "name": "workflow-authorization",
+  "title": "Workflow Authorization",
+  "version": "1.0.0",
+  "summary": "Reuse existing permission, batch missing grants, and stop only at real decision or side-effect boundaries.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode"
+  ],
+  "requires": [
+    "clarify-change"
+  ],
+  "type": "rule",
+  "risk_level": "medium",
+  "requires_network": false,
+  "maintainer": "Lukas"
+}

@@ -109,8 +109,9 @@ separate permission.
   relevant negative/boundary cases at the reviewed revision. A check must assert
   the intended behavior; a passing but irrelevant test is insufficient. For a
   directly inspectable criterion, state the specific inspection evidence.
-- Respect independent test/build/restore permissions. Unrun, unavailable, stale,
-  or incomplete checks leave the relevant behavior unverified, never passing.
+- Assess the checks and permissions supplied by the caller; do not authorize or
+  run new checks from this evidence primitive. Unrun, unavailable, stale, or
+  incomplete results leave the relevant behavior unverified, never passing.
 - Use the caller's `met|partial|unmet|unavailable` coverage vocabulary where
   available: `met` requires evidence for the entire criterion; `unmet` means a
   confirmed contradiction or missing required behavior; `partial` means only

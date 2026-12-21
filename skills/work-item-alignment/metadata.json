@@ -1,0 +1,19 @@
+{
+  "name": "work-item-alignment",
+  "title": "Work Item Alignment",
+  "version": "1.0.0",
+  "summary": "Preserve authoritative work-item scope, bidirectional traceability, current source evidence, and honest per-criterion fulfillment.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode"
+  ],
+  "requires": [],
+  "type": "rule",
+  "risk_level": "medium",
+  "requires_network": false,
+  "maintainer": "Lukas"
+}
