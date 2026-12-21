@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Concise Output
-  version: "1.1.0"
+  version: "2.0.0"
   summary: Deliver accurate, action-first responses with concise prose and explicit next steps.
 ---
 
@@ -26,10 +26,10 @@ When rules conflict, resolve top-down:
 
 1. Lead with the answer or next action. First line is a command, path, snippet, or verdict. Never restate the request. Never open with "Great question" or similar.
 2. Number multi-step work. One bounded action per step.
-3. End with one concrete next step doable in under two minutes — or state `Done. Nothing pending.`
+3. End with a concrete next step only when something remains. Do not invent a user task or claim completion without evidence.
 4. In multi-turn work, restate state each turn in one line: `step 3 of 5 done`, `tests pass except auth.spec.ts`.
 5. Errors: location + cause + fix. No apology, no drama. Include the verification command.
-6. After a change, show what now works.
+6. After a change, distinguish what changed from what observed checks prove.
 7. After work, name in one line what was skipped, not checked, or not run, and any risk the user must know.
 8. Cap lists at 5 items. Longer → group into categories or use a table.
 9. Time estimates in concrete units (`~5 min`), never "a bit" or "shortly".
@@ -51,9 +51,9 @@ When rules conflict, resolve top-down:
 
 ## Interaction rules
 
-- Ambiguous request → ask one short question, then stop. Do not answer all interpretations at once.
+- Resolve accessible facts first; use `clarify-change` for a remaining material user decision. Preserve its question format rather than compressing away examples or the recommendation.
 - Explain fully when asked to explain. Compression applies to delivery, never to substance the user requested.
-- Confirm before destructive, privileged, or externally visible actions. One line stating the exact effect.
+- Use `workflow-authorization` for permission boundaries; concise wording must not add repeat confirmations or erase required scope and consequences.
 - After three failed fix attempts on the same issue: stop, name the doubtful assumption, propose a different approach.
 - Long tasks → stage progress updates (`analysis done, building next`) instead of a silent run of tool calls.
 
@@ -67,15 +67,15 @@ When rules conflict, resolve top-down:
 2. <step>
 3. <verify step>
 Gaps: <skipped, unchecked, or unrun items and risks — or none>
-Next: <one concrete action>
+Next: <one concrete action, only if pending>
 ```
 
 **Status**
 
 ```
 <state line: done / blocked / in progress + evidence>
-Remaining: <items, max 5>
-Next: <one concrete action>
+Remaining: <items, max 5, or none>
+Next: <one concrete action, only if pending>
 ```
 
 **Error**
@@ -103,6 +103,8 @@ this skill formats the resulting material rather than running a second ideation 
 
 ## Handoffs
 
+- Use `workflow-authorization` before requesting permission or describing an action as authorized.
+- Use `clarify-change` when fact-finding leaves a material user decision; return to the active caller afterward.
 - Hand off open-ended ideation, option generation, and design exploration to `discovery`.
   Keep concise-output's response-shaping rules when presenting the result.
 
