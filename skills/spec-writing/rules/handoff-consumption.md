@@ -10,7 +10,8 @@ When input arrives as an azure-devops handoff JSON rather than freeform text, ap
 - Require `work_item.title` and `work_item.description` to be present and non-empty before generating any spec content.
 - Treat `pr_comments` as review context only — never promote a PR comment into a functional requirement.
 - Never invent requirements that are not supported by the handoff or direct input; if acceptance criteria are missing, leave the AC section incomplete and list the gap as an open question.
-- Surface missing fields as open questions, not as placeholder text.
+- Inspect available sources for missing facts; record unavailable fields as gaps, not placeholder requirements. Route material human decisions through `clarify-change`.
+- Use `work-item-alignment` for the authoritative baseline, source freshness, scope-owner acknowledgment, and bidirectional mapping; fold that evidence into the spec/report.
 
 ## Apply When
 

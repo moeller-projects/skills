@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Task Planning
-  version: "1.1.4"
+  version: "2.0.0"
   summary: Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done.
 ---
 
@@ -26,16 +26,16 @@ Turn a confirmed scope into a structured, executable task list that a team can c
 ## Avoid When
 
 - Requirements still need to be written — use spec-writing first.
-- The task is code review or refactoring — use code-review.
+- The task is a whole-codebase quality audit — use `codebase-audit`; a confirmed refactor can still need task planning.
 - The task is architectural decision-making — use discovery.
-- Scope is too vague to produce atomic tasks — clarify before proceeding.
+- Scope needs investigation or tradeoff analysis — use `discovery`; use `clarify-change` for the remaining human decisions.
 - Executing a confirmed plan — use `plan-execution`.
 
 ## Workflow
 
-1. Confirm scope, constraints, and success bar; if scope is ambiguous, ask one question before proceeding.
+1. Read the settled scope, constraints, and success bar from the request/spec without asking for confirmation again. Resolve accessible facts internally; use `clarify-change` only for material decisions still missing and `work-item-alignment` for work-item scope/traceability.
 2. Select independently shippable vertical slices, then consult `references/workflow.md` for decomposition, dependencies, estimates, done criteria, unknowns, and critical path.
-3. Deliver the task graph and surface blockers before implementation.
+3. Review the task graph, scope coverage, and blockers automatically. Deliver the plan or resume an already-authorized caller; planning does not itself authorize implementation or its checks.
 
 ## Output Contract
 
@@ -68,6 +68,9 @@ validation:
 
 ## Handoffs
 
+- Use `workflow-authorization` for scoped plan edits and downstream execution grants; list planned tests/builds separately from observed results.
+- Use `clarify-change` for unresolved material scope, behavior, or delivery choices; return to planning after the answer without reconfirming it.
+- Use `work-item-alignment` when decomposing work-item requirements; carry source IDs, acknowledged deltas, and planned checks into the existing task artifact/report.
 - Consume `spec-writing` output when scope, requirements, and acceptance criteria are stable enough to decompose into executable tasks.
 - Hand off execution of the confirmed task graph to `plan-execution`.
 - After producing the task graph, hand off to implementation or review skills only when a downstream request targets code, tests, docs, or operations work.
@@ -86,6 +89,7 @@ validation:
 - [ ] All unknowns are named — none hidden inside task descriptions.
 - [ ] Critical path is identified.
 - [ ] Dependencies distinguish blockers from ordering preferences.
+- [ ] Settled scope was reused, unresolved human decisions used `clarify-change`, and planned validation was not reported as executed.
 
 See `tests/validation-checklist.md` for the full checklist.
 

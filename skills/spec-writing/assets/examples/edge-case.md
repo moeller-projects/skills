@@ -8,7 +8,7 @@ vs "Users should stay logged in for 30 days" (product team).
 ## Why This Is an Edge Case
 
 Two requirements directly conflict. The spec must surface the conflict rather than silently
-choose one side.
+choose one side. This is a blocked draft; `clarify-change` owns the decision conversation with the authorized requirements owner.
 
 ## Expected Output
 
@@ -34,17 +34,14 @@ risk_tier: High
 
 open_questions:
 - OQ-01: session lifetime — 30 minutes (security) or 30 days (product)? — owner: CTO — due: before implementation starts
-  options:
-    A: 30-minute absolute expiry with explicit re-authentication
-    B: 30-day sliding window with inactivity timeout at 30 minutes
-    C: configurable per user (requires additional scope)
+  next: use clarify-change to reconcile security/product intent and consequences; preserve work-item owner acknowledgment through work-item-alignment when applicable
 ```
 
 ## Why This Is Correct
 
 - Conflict is surfaced as OQ-01, not silently resolved.
 - Both conflicting positions are stated.
-- Options are presented to help the decision-maker choose.
+- The draft preserves the conflict while the actual illustrated question is composed through `clarify-change`.
 - Requirements that are agreed are still captured.
 - Implementation is blocked until OQ-01 is resolved.
 

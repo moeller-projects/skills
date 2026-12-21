@@ -89,6 +89,7 @@ The system MUST <normative behavior>.
 
 - Every requirement must be testable: no "should", "might", or "as needed".
 - Every acceptance criterion must follow GIVEN/WHEN/THEN format.
-- Every conflicting requirement must be surfaced as an open question, not silently resolved.
+- Use `clarify-change` for material conflicting requirements; unresolved in-scope decisions remain blockers even when assigned an owner/date.
 - Out-of-scope items must be explicit; do not leave scope ambiguous.
 - OpenSpec output must keep the authored requirement intent while changing only serialization format.
+- For work-item inputs, include `work-item-alignment` evidence in the existing artifact/report; do not duplicate primitive output contracts.

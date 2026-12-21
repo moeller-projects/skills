@@ -48,7 +48,7 @@ open_questions:
 - All requirements are testable (no "should" or vague language).
 - All AC follow GIVEN/WHEN/THEN.
 - Security gates are explicit.
-- Open question is flagged rather than resolved by assumption.
+- The unresolved unregistered-email decision is a blocker for readiness and uses `clarify-change`, not an invented policy. Serialization below remains a draft until that decision is settled.
 
 ## OpenSpec Serialization (same spec, different output_format)
 

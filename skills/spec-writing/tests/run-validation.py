@@ -127,7 +127,7 @@ def main() -> None:
         "GIVEN a verified account WHEN the user requests a reset THEN the system emails a one-time reset link.",
         "user can reset password",
     )
-    errors = validate_output["validate"](invalid)
+    errors = validate(invalid)
     for needle, message in (
         ("missing OUT scope entry", "missing OUT scope failure not reported"),
         ("requirements must be testable", "vague requirement failure not reported"),
@@ -138,17 +138,17 @@ def main() -> None:
     passed("validator rejects incomplete or vague spec output")
 
     missing_req = VALID_SPEC.replace("REQ-02: The reset link expires after 15 minutes.", "REQ-99: The reset link expires after 15 minutes.")
-    if not any("acceptance criteria must reference an existing REQ-XX item" in error for error in validate_output["validate"](missing_req)):
+    if not any("acceptance criteria must reference an existing REQ-XX item" in error for error in validate(missing_req)):
         fail("missing REQ reference failure not reported")
     passed("validator enforces AC to REQ traceability")
 
     duplicate = VALID_SPEC.replace("  - REQ-02:", "  - REQ-01:")
-    if not any("requirements must use unique REQ-XX identifiers" in error for error in validate_output["validate"](duplicate)):
+    if not any("requirements must use unique REQ-XX identifiers" in error for error in validate(duplicate)):
         fail("duplicate REQ failure not reported")
     passed("validator rejects duplicate REQ identifiers")
 
     invalid_risk = VALID_SPEC.replace("risk_tier: Medium", "risk_tier: Unknown")
-    if not any("risk_tier must be one of" in error for error in validate_output["validate"](invalid_risk)):
+    if not any("risk_tier must be one of" in error for error in validate(invalid_risk)):
         fail("invalid risk_tier failure not reported")
     passed("validator rejects invalid risk_tier values")
 
@@ -164,7 +164,7 @@ def main() -> None:
         "#### Scenario: Reset link sent",
         "#### Scenario: User MUST receive reset link",
     )
-    errors = validate_output["validate"](scenario_only_normative)
+    errors = validate(scenario_only_normative)
     if not any("must include SHALL or MUST" in error for error in errors):
         fail("normative language in a scenario heading incorrectly satisfied its requirement")
     passed("validator requires normative language in the requirement body")
@@ -173,7 +173,7 @@ def main() -> None:
         "- **WHEN** a verified user requests password reset",
         "- a verified user requests password reset",
     )
-    errors = validate_output["validate"](missing_observable)
+    errors = validate(missing_observable)
     if not any("observable WHEN" in error for error in errors):
         fail("scenario missing WHEN failure not reported")
     passed("validator requires observable WHEN in each scenario")
@@ -182,7 +182,7 @@ def main() -> None:
         "- **THEN** the system sends a reset email with a one-time link",
         "- the system sends a reset email with a one-time link",
     )
-    errors = validate_output["validate"](missing_then)
+    errors = validate(missing_then)
     if not any("observable THEN" in error for error in errors):
         fail("scenario missing THEN failure not reported")
     passed("validator requires observable THEN in each scenario")
@@ -190,7 +190,7 @@ def main() -> None:
     openspec_invalid = VALID_OPENSPEC.replace("metadata_file: .openspec.yaml", "metadata_file: change.yaml").replace(
         "## Capabilities\n- New: auth-reset-flow\n", ""
     ).replace("## Impact\n- Auth service, email service, and integration tests.\n\nspecs/auth/spec.md:\n## ADDED Requirements\n", "specs/auth/spec.md:\n")
-    errors = validate_output["validate"](openspec_invalid)
+    errors = validate(openspec_invalid)
     for needle, message in (
         ("metadata_file: .openspec.yaml", "openspec metadata_file failure not reported"),
         ("must not emit change.yaml", "openspec change.yaml failure not reported"),
@@ -202,7 +202,7 @@ def main() -> None:
     passed("validator rejects invalid openspec output")
 
     structure_invalid = VALID_OPENSPEC.replace("  change_path:", "change_path:").replace("  metadata_file:", "metadata_file:").replace("  proposal_file:", "proposal_file:").replace("  delta_spec_files:", "delta_spec_files:")
-    errors = validate_output["validate"](structure_invalid)
+    errors = validate(structure_invalid)
     for needle, message in (
         ("missing openspec_proposal.change_path", "openspec nested change_path failure not reported"),
         ("missing openspec_proposal.metadata_file", "openspec nested metadata_file failure not reported"),
@@ -212,7 +212,7 @@ def main() -> None:
     passed("validator enforces openspec_proposal nested structure")
 
     no_normative = VALID_OPENSPEC.replace("MUST", "SHOULD")
-    if not any("must include SHALL or MUST" in error for error in validate_output["validate"](no_normative)):
+    if not any("must include SHALL or MUST" in error for error in validate(no_normative)):
         fail("openspec SHALL/MUST failure not reported")
     passed("validator enforces SHALL/MUST for openspec ADDED/MODIFIED requirements")
     print("\nSpec Writing validation completed successfully.")
