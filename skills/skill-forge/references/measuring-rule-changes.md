@@ -35,6 +35,13 @@ The baseline must not load the skill. For every arm, disable global plugins and 
 
 Per task, take the median over runs and its ratio to the baseline; summarize with the geometric mean of the ratios and a sign test over tasks ("better on X of Y"). Report cost per passing run, not only cost per run.
 
+For clarification/approval changes, also count unnecessary user turns, repeated
+requests for an existing grant, and genuine decisions correctly routed through
+`clarify-change`. Guard exact test/build/restore exclusions, user-owned data,
+source-owner authority, production/destructive actions, and external-write
+boundaries. Fewer prompts alone is not an improvement if an action escaped its
+authority or an unrun check became a success claim.
+
 ## Lessons that transfer
 
 - Operational directives change behavior; aspirations do not. "Grep every caller of the function you touch and fix the shared function once" moved a root-cause task from 1/6 to 6/6 on Sonnet and Opus, while "trace the flow end to end" moved nothing.

@@ -1,251 +1,327 @@
 {
-  "note": "Catalog-only fields for metadata.json. SKILL.md frontmatter is canonical for name/title/version/summary/invocation; regenerate manifests with skills/skill-forge/scripts/sync_manifests.py.",
+  "note": "Canonical capability routes and catalog-only manifest fields. SKILL.md frontmatter owns identity and invocation. requires explicitly lists composed model primitives, not optional routing candidates or neighboring handoffs. Regenerate manifests and the bundled routing registry with skills/skill-forge/scripts/sync_manifests.py.",
+  "capabilities": {
+    "review.diff": [{"skill": "pr-review"}],
+    "review.codebase": [{"skill": "codebase-audit"}],
+    "review.feedback": [{"skill": "review-response"}],
+    "review.comments.respond": [{"skill": "respond-to-pr-comments", "when": {"forge": "azure-devops", "ownership": "own"}}],
+    "stack.manage": [
+      {"skill": "gh-stack", "when": {"forge": "github", "stacked_prs": "enabled"}},
+      {"skill": "git-stack", "when": {"forge": "github", "stacked_prs": "disabled"}},
+      {"skill": "git-stack", "when": {"forge": "azure-devops"}},
+      {"skill": "git-stack", "when": {"forge": "other"}}
+    ],
+    "work-item.implement": [{"skill": "implement-workitem", "when": {"forge": "azure-devops"}}],
+    "work-item.review": [{"skill": "review-workitem-change", "when": {"forge": "azure-devops"}}]
+  },
   "skills": {
-    "ask-lukas": {
-      "type": "router",
-      "risk_level": "low",
-      "requires_network": false,
-      "maintainer": "Lukas"
-    },
     "azure-devops": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": true,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "branch-integration": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "git-planning", "git-worktrees", "pr-body", "skill-routing", "verification-before-completion", "workflow-authorization"]
     },
     "clarify-change": {
-      "type": "hybrid",
+      "type": "rule",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["work-item-alignment"]
     },
-    "code-review": {
+    "codebase-audit": {
       "type": "rule",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "codebase-design", "workflow-authorization"]
     },
     "codebase-design": {
       "type": "rule",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "codebase-onboarding": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "concise-output": {
       "type": "rule",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "daily-work-review": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": true,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "toggl-track", "workflow-authorization"]
     },
     "debugging": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "verification-before-completion", "workflow-authorization"]
     },
     "decision-mapping": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "discovery", "domain-modeling", "prototype", "research", "workflow-authorization"]
     },
     "discovery": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "domain-modeling", "workflow-authorization"]
     },
     "domain-modeling": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "gh-stack": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": true,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "git-planning", "stack-design", "workflow-authorization"]
+    },
+    "git-planning": {
+      "type": "hybrid",
+      "risk_level": "high",
+      "requires_network": false,
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "skill-routing", "workflow-authorization"]
     },
     "git-stack": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": true,
-      "maintainer": "Lukas"
-    },
-    "git-workflow": {
-      "type": "hybrid",
-      "risk_level": "high",
-      "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "git-planning", "stack-design", "workflow-authorization"]
     },
     "git-worktrees": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "guided-learning": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
-    },
-    "incident-response": {
-      "type": "rule",
-      "risk_level": "high",
-      "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "research", "workflow-authorization"]
     },
     "implement-workitem": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": true,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["azure-devops", "clarify-change", "concise-output", "debugging", "discovery", "git-planning", "git-worktrees", "plan-execution", "pr-body", "review-response", "spec-writing", "task-planning", "technical-writing", "test-driven-development", "test-strategy", "verification-before-completion", "work-item-alignment", "workflow-authorization"]
+    },
+    "incident-response": {
+      "type": "rule",
+      "risk_level": "high",
+      "requires_network": false,
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "verification-before-completion", "workflow-authorization"]
     },
     "operations": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "plan-execution": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "debugging", "git-worktrees", "pr-review", "review-response", "test-driven-development", "verification-before-completion", "work-item-alignment", "workflow-authorization"]
     },
     "pr-body": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "verification-before-completion", "work-item-alignment", "workflow-authorization"]
     },
     "pr-review": {
       "type": "rule",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "work-item-alignment", "workflow-authorization"]
     },
     "prototype": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "discovery", "workflow-authorization"]
     },
     "research": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": true,
-      "maintainer": "Lukas"
-    },
-    "review-pr-branch": {
-      "type": "hybrid",
-      "risk_level": "high",
-      "requires_network": true,
-      "maintainer": "Lukas"
-    },
-    "review-response": {
-      "type": "hybrid",
-      "risk_level": "low",
-      "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "respond-to-pr-comments": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": true,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["azure-devops", "clarify-change", "concise-output", "debugging", "git-planning", "git-worktrees", "review-response", "task-planning", "test-driven-development", "verification-before-completion", "workflow-authorization"]
+    },
+    "review-response": {
+      "type": "hybrid",
+      "risk_level": "low",
+      "requires_network": false,
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "test-driven-development", "verification-before-completion", "workflow-authorization"]
+    },
+    "review-workitem-change": {
+      "type": "hybrid",
+      "risk_level": "high",
+      "requires_network": true,
+      "maintainer": "Lukas",
+      "requires": ["azure-devops", "clarify-change", "concise-output", "pr-review", "verification-before-completion", "work-item-alignment", "workflow-authorization"]
     },
     "session-handoff": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "session-retro": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "setup-wizard": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "operations", "workflow-authorization"]
     },
     "skill-forge": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
+    },
+    "skill-routing": {
+      "type": "router",
+      "risk_level": "low",
+      "requires_network": false,
+      "maintainer": "Lukas",
+      "requires": ["clarify-change"]
     },
     "spec-writing": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "work-item-alignment", "workflow-authorization"]
+    },
+    "stack-design": {
+      "type": "rule",
+      "risk_level": "low",
+      "requires_network": false,
+      "maintainer": "Lukas",
+      "requires": ["clarify-change"]
     },
     "ste-clarity": {
       "type": "rule",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "task-planning": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "work-item-alignment", "workflow-authorization"]
     },
     "technical-writing": {
       "type": "rule",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "test-driven-development": {
       "type": "hybrid",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "codebase-design", "test-strategy", "verification-before-completion", "work-item-alignment", "workflow-authorization"]
     },
     "test-strategy": {
       "type": "rule",
       "risk_level": "medium",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "work-item-alignment", "workflow-authorization"]
     },
     "toggl-track": {
       "type": "hybrid",
       "risk_level": "high",
       "requires_network": true,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["clarify-change", "workflow-authorization"]
     },
     "verification-before-completion": {
       "type": "hybrid",
       "risk_level": "low",
       "requires_network": false,
-      "maintainer": "Lukas"
+      "maintainer": "Lukas",
+      "requires": ["workflow-authorization"]
+    },
+    "work-item-alignment": {
+      "type": "rule",
+      "risk_level": "medium",
+      "requires_network": false,
+      "maintainer": "Lukas",
+      "requires": []
+    },
+    "workflow-authorization": {
+      "type": "rule",
+      "risk_level": "medium",
+      "requires_network": false,
+      "maintainer": "Lukas",
+      "requires": ["clarify-change"]
     }
   }
 }

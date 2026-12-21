@@ -2,8 +2,8 @@
 """Install skills, together with the model-invoked primitives they require.
 
 Reads each skill's generated ``metadata.json`` ``requires`` list (the
-model-invoked primitives the skill composes, from Handoffs composition lines)
-and copies the transitive closure. This replaces the README's manual "copy the
+model-invoked primitives explicitly declared in ``catalog.json``)
+and copies the transitive closure. Prose handoffs do not define dependencies. This replaces the README's manual "copy the
 primitives named in Handoffs" step.
 
 Dry-run by default: prints the plan and writes nothing. Pass ``--apply`` to

@@ -1,8 +1,8 @@
 {
   "name": "skill-forge",
   "title": "Skill Forge",
-  "version": "1.5.0",
-  "summary": "Create and refactor Agent Skills with explicit static validation, behavioral evaluation, and safe packaging.",
+  "version": "2.1.0",
+  "summary": "Create and refactor skills with explicit composition, shared decision/permission primitives, static validation, and authorized behavioral evaluation.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
@@ -11,7 +11,10 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "medium",
   "requires_network": false,

@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Generate metadata.json manifests from SKILL.md frontmatter and catalog.json.
+"""Generate manifests and the bundled routing registry from canonical sources.
 
 SKILL.md frontmatter is canonical for ``name``, ``title``, ``version``,
 ``summary``, ``invocation``, ``compatibility``, and ``allowed-tools``.
 ``catalog.json`` at the repository root supplies the catalog-only block:
-``type``, ``risk_level``, ``requires_network``, and ``maintainer``.
+``type``, ``risk_level``, ``requires_network``, ``maintainer``, and an explicit
+``requires`` list of composed model-invoked primitives. Prose handoffs are not
+dependency declarations. Top-level ``capabilities`` compile into
+``skills/skill-routing/assets/routes.json`` with each target's invocation class.
+Registry candidates are not implicit installation dependencies.
 
 The manifest does not carry ``activation``: ``use_when``/``avoid_when``
 restate the description, which already carries the triggering burden. The
@@ -17,7 +21,7 @@ Usage:
         [--catalog PATH] [--check] [--json]
 
 Exit codes:
-    0  manifests written, or already in sync under --check
+    0  generated files written, or already in sync under --check
     1  --check found drift
     2  usage error / missing catalog or skill
 """
@@ -40,14 +44,6 @@ import validate_skill  # noqa: E402  (same directory)
 DEFAULT_COMPATIBILITY = ["chatgpt", "codex", "claude-code", "cursor", "opencode"]
 CATALOG_FIELDS = ("type", "risk_level", "requires_network", "maintainer")
 TOKEN_RE = re.compile(r"^[a-z][a-z0-9-]*$")
-KEBAB_RE = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)*)`")
-# Composition verbs mark a primitive a skill depends on, as opposed to a
-# handoff to a neighbouring skill. Only composed primitives go into `requires`.
-COMPOSE_RE = re.compile(
-    r"\b(use|uses|using|consult|consults|apply|applies|follow|follows|"
-    r"belongs to|owned by|owns|composes)\b",
-    re.IGNORECASE,
-)
 
 
 def load_invocations(root: Path) -> dict[str, str]:
@@ -62,19 +58,63 @@ def load_invocations(root: Path) -> dict[str, str]:
     return invocations
 
 
-def handoff_requires(skill_dir: Path, invocations: dict[str, str]) -> list[str]:
-    """Model-invoked primitives this skill composes (Handoffs composition lines)."""
-    refs = []
-    in_handoffs = False
-    for line in (skill_dir / "SKILL.md").read_text(encoding="utf-8").splitlines():
-        if line.startswith("## "):
-            in_handoffs = line[3:].strip().lower() == "handoffs"
-        if not in_handoffs or not COMPOSE_RE.search(line):
-            continue
-        for token in KEBAB_RE.findall(line):
-            if token != skill_dir.name and invocations.get(token) == "model" and token not in refs:
-                refs.append(token)
-    return sorted(refs)
+def declared_requires(name: str, catalog_block: dict,
+                      invocations: dict[str, str]) -> list[str]:
+    """Validate the catalog's explicit composition contract, independent of prose."""
+    required = catalog_block.get("requires")
+    if not isinstance(required, list) or not all(
+        isinstance(dependency, str) and dependency for dependency in required
+    ):
+        raise ValueError(f"{name}: catalog requires must be an explicit string array (use [] for none)")
+    if len(set(required)) != len(required):
+        raise ValueError(f"{name}: catalog requires contains duplicate dependencies")
+    for dependency in required:
+        if dependency == name:
+            raise ValueError(f"{name}: a skill cannot require itself")
+        if dependency not in invocations:
+            raise ValueError(f"{name}: unknown required skill '{dependency}'")
+        if invocations[dependency] != "model":
+            raise ValueError(f"{name}: required skill '{dependency}' must be model-invoked")
+    return sorted(required)
+
+
+def build_routing_registry(capabilities: object, invocations: dict[str, str]) -> dict:
+    """Compile optional providers; reject overlapping rules rather than rank them."""
+    if not isinstance(capabilities, dict) or not capabilities:
+        raise ValueError("catalog capabilities must be a nonempty object")
+    compiled = {}
+    targets = set()
+    for capability, rules in sorted(capabilities.items()):
+        if not isinstance(capability, str) or not re.fullmatch(r"[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+", capability):
+            raise ValueError("capability identifiers must be dot-separated lowercase task names")
+        if not isinstance(rules, list) or not rules:
+            raise ValueError(f"{capability}: routes must be a nonempty array")
+        compiled[capability] = []
+        for rule in rules:
+            if not isinstance(rule, dict) or set(rule) - {"skill", "when"}:
+                raise ValueError(f"{capability}: each route accepts skill and optional when only")
+            target = rule.get("skill")
+            if not isinstance(target, str) or target not in invocations:
+                raise ValueError(f"{capability}: unknown skill {target!r}")
+            if target == "skill-routing":
+                raise ValueError(f"{capability}: the resolver must not route to itself")
+            if invocations[target] not in ("model", "user"):
+                raise ValueError(f"{target}: invocation must be model or user")
+            when = rule.get("when", {})
+            if not isinstance(when, dict) or not all(isinstance(key, str) and key and isinstance(value, str) and value
+                                                   for key, value in when.items()):
+                raise ValueError(f"{capability}: when must contain nonempty string keys and values")
+            for previous in compiled[capability]:
+                prior = previous.get("when", {})
+                if all(key not in prior or prior[key] == value for key, value in when.items()):
+                    raise ValueError(f"{capability}: overlapping routes must be distinguished by context")
+            entry = {"skill": target}
+            if when:
+                entry["when"] = dict(sorted(when.items()))
+            compiled[capability].append(entry)
+            targets.add(target)
+    return {"version": 1, "capabilities": compiled,
+            "skills": {name: {"invocation": invocations[name]} for name in sorted(targets)}}
 
 
 def compatibility_list(value: object) -> list[str]:
@@ -105,7 +145,7 @@ def build_manifest(skill_dir: Path, catalog_block: dict,
     tools = frontmatter.get("allowed-tools")
     if isinstance(tools, str) and tools.split():
         manifest["allowed_tools"] = tools.split()
-    manifest["requires"] = handoff_requires(skill_dir, invocations)
+    manifest["requires"] = declared_requires(skill_dir.name, catalog_block, invocations)
     for field in CATALOG_FIELDS:
         manifest[field] = catalog_block[field]
     return manifest
@@ -113,6 +153,18 @@ def build_manifest(skill_dir: Path, catalog_block: dict,
 
 def manifest_text(manifest: dict) -> str:
     return json.dumps(manifest, indent=2) + "\n"
+
+
+def sync_generated(path: Path, desired: str, check: bool) -> str:
+    current = path.read_text(encoding="utf-8") if path.is_file() else ""
+    if current.replace("\r\n", "\n") == desired:
+        return "in-sync"
+    if check:
+        return "drift"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(desired)
+    return "written"
 
 
 def main() -> int:
@@ -132,8 +184,21 @@ def main() -> int:
     if not args.catalog.is_file():
         print(f"error: catalog not found: {args.catalog}", file=sys.stderr)
         return 2
-    catalog = json.loads(args.catalog.read_text(encoding="utf-8")).get("skills", {})
-    invocations = load_invocations(root)
+    try:
+        source = json.loads(args.catalog.read_text(encoding="utf-8"))
+        catalog = source.get("skills", {})
+        if not isinstance(catalog, dict):
+            raise ValueError("catalog skills must be an object")
+        invocations = load_invocations(root)
+        capabilities = source.get("capabilities", {})
+        if not isinstance(capabilities, dict):
+            raise ValueError("catalog capabilities must be an object")
+        if capabilities and "skill-routing" not in invocations:
+            raise ValueError("capability registry requires the skill-routing skill")
+        registry = build_routing_registry(capabilities, invocations) if "skill-routing" in invocations else None
+    except (OSError, ValueError, AttributeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     skill_dirs = sorted(p for p in (root / "skills").iterdir() if p.is_dir())
     names = {p.name for p in skill_dirs}
@@ -151,17 +216,13 @@ def main() -> int:
         except (OSError, ValueError) as exc:
             results.append({"skill": skill_dir.name, "status": "error", "detail": str(exc)})
             continue
-        manifest_path = skill_dir / "metadata.json"
-        desired = manifest_text(manifest)
-        current = manifest_path.read_text(encoding="utf-8") if manifest_path.is_file() else ""
-        if current.replace("\r\n", "\n") == desired:
-            results.append({"skill": skill_dir.name, "status": "in-sync"})
-        elif args.check:
-            results.append({"skill": skill_dir.name, "status": "drift"})
-        else:
-            with manifest_path.open("w", encoding="utf-8", newline="\n") as handle:
-                handle.write(desired)
-            results.append({"skill": skill_dir.name, "status": "written"})
+        status = sync_generated(skill_dir / "metadata.json", manifest_text(manifest), args.check)
+        results.append({"skill": skill_dir.name, "status": status})
+
+    if registry is not None:
+        path = root / "skills" / "skill-routing" / "assets" / "routes.json"
+        status = sync_generated(path, manifest_text(registry), args.check)
+        results.append({"skill": "skill-routing/assets/routes.json", "status": status})
 
     drifted = [r for r in results if r["status"] in ("drift", "error")]
     if args.json:
@@ -171,7 +232,7 @@ def main() -> int:
         for r in results:
             print(f"{r['status']:>8}  {r['skill']}" + (
                 f": {r['detail']}" if r.get("detail") else ""))
-        print(f"{len(results)} manifest(s); {len(drifted)} need attention")
+        print(f"{len(results)} generated file(s); {len(drifted)} need attention")
     return 1 if drifted else 0
 
 

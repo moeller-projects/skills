@@ -5,6 +5,8 @@ Checks run per skill and across the tree:
 
 - frontmatter fields, manifest sync, and resource discovery (delegated to
   ``validate_skill.py`` so the rules live in one place)
+- explicit catalog dependencies are valid model primitives and match manifests
+- capability registrations are unambiguous and match the bundled routing registry
 - required catalog keys: ``license``, ``compatibility``, ``metadata.title``,
   ``version``, ``summary``, and the manifest's ``invocation``, ``type``,
   ``risk_level``
@@ -48,6 +50,7 @@ DEFAULT_BASELINE = DEFAULT_ROOT / "repo_lint_baseline.json"
 
 sys.path.insert(0, str(SCRIPT_DIR))
 import validate_skill  # noqa: E402  (same directory)
+import sync_manifests  # noqa: E402  (canonical catalog dependency validation)
 
 RESOURCE_DIRS = ("references", "reference", "scripts", "assets", "rules", "tests", "evals")
 SKIP_DIRS = {"__pycache__", ".git", "node_modules", ".baseline"}
@@ -76,16 +79,16 @@ SKILL_REF_PHRASE_RE = re.compile(
 # a different transition). New mutual references outside this set warn.
 INTENTIONAL_CYCLES = {
     frozenset({"azure-devops", "spec-writing"}),
-    frozenset({"branch-integration", "git-workflow"}),
-    frozenset({"code-review", "codebase-onboarding"}),
-    frozenset({"code-review", "test-strategy"}),
+    frozenset({"branch-integration", "git-planning"}),
+    frozenset({"codebase-audit", "codebase-onboarding"}),
+    frozenset({"codebase-audit", "test-strategy"}),
     frozenset({"codebase-design", "domain-modeling"}),
     frozenset({"codebase-design", "test-driven-development"}),
     frozenset({"codebase-onboarding", "technical-writing"}),
     frozenset({"codebase-onboarding", "test-strategy"}),
     frozenset({"debugging", "test-driven-development"}),
-    frozenset({"gh-stack", "git-workflow"}),
-    frozenset({"git-workflow", "git-worktrees"}),
+    frozenset({"gh-stack", "git-planning"}),
+    frozenset({"git-planning", "git-worktrees"}),
     frozenset({"git-worktrees", "plan-execution"}),
     frozenset({"pr-review", "review-response"}),
     frozenset({"spec-writing", "task-planning"}),
@@ -341,39 +344,57 @@ def check_duplicates(report: Report, root: Path, skill_dir: Path) -> None:
                                line=ib, ident=ident)
 
 
-def handoff_refs(skill_dir: Path, skills: set[str], meta: dict) -> list[str]:
-    """Model-invoked skills in this skill's Handoffs section, excluding itself.
-
-    User-invoked skills are omitted: they never fire automatically, so a
-    reference to one cannot form an automatic handoff loop.
-    """
-    refs, in_handoffs = [], False
-    for line in (skill_dir / "SKILL.md").read_text(encoding="utf-8").splitlines():
-        if line.startswith("## "):
-            in_handoffs = line[3:].strip().lower() == "handoffs"
-        if not in_handoffs:
+def check_declared_dependencies(report: Report, root: Path, meta: dict) -> None:
+    """Use the generator's explicit contract; prose must not control installation."""
+    try:
+        catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))["skills"]
+        if not isinstance(catalog, dict):
+            raise ValueError("catalog skills must be an object")
+        invocations = sync_manifests.load_invocations(root)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        report.add("dependency-manifest", "-", "catalog.json", str(exc), ident="catalog")
+        return
+    for name in sorted(meta):
+        block = catalog.get(name)
+        try:
+            if not isinstance(block, dict):
+                raise ValueError(f"{name}: missing or invalid catalog block")
+            expected = sync_manifests.declared_requires(name, block, invocations)
+        except ValueError as exc:
+            report.add("dependency-manifest", name, "catalog.json", str(exc), ident=name)
             continue
-        for token in KEBAB_RE.findall(line):
-            if (token in skills and token != skill_dir.name
-                    and meta.get(token, {}).get("invocation", "model") == "model"
-                    and token not in refs):
-                refs.append(token)
-    return refs
+        if meta[name]["requires"] != expected:
+            report.add("dependency-manifest", name, f"skills/{name}/metadata.json",
+                       "requires does not match catalog.json; regenerate manifests",
+                       ident=name)
+
+
+def check_capability_registry(report: Report, root: Path) -> None:
+    """Validate registered capabilities, not universal catalog reachability."""
+    directory = root / "skills" / "skill-routing"
+    try:
+        source = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
+        capabilities = source.get("capabilities", {})
+        if not directory.is_dir() and capabilities == {}:
+            return
+        if not directory.is_dir():
+            raise ValueError("capability registry requires the skill-routing skill")
+        expected = sync_manifests.build_routing_registry(capabilities, sync_manifests.load_invocations(root))
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        report.add("capability-registry", "skill-routing", "catalog.json", str(exc), ident="source")
+        return
+    path = directory / "assets" / "routes.json"
+    try:
+        current = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    except (OSError, ValueError):
+        current = ""
+    if current != sync_manifests.manifest_text(expected):
+        report.add("capability-registry", "skill-routing", posix(path.relative_to(root)),
+                   "routing registry is missing or stale; run sync_manifests.py", ident="bundle")
 
 
 def check_graph(report: Report, root: Path, skills: set[str], meta: dict) -> None:
-    """Handoff-graph checks: reachability, user-invoked references, cycles."""
-    router = root / "skills" / "ask-lukas" / "SKILL.md"
-    router_text = router.read_text(encoding="utf-8") if router.is_file() else ""
-    router_rel = posix(router.relative_to(root))
-    for name in sorted(skills):
-        if name == "ask-lukas" or meta.get(name, {}).get("invocation", "model") != "model":
-            continue
-        if f"`{name}`" not in router_text:
-            report.add("graph-unreachable", name, router_rel,
-                       f"model-invoked skill '{name}' is not reachable from the ask-lukas router",
-                       ident=name)
-
+    """Check declared dependency cycles and automatic user-workflow handoffs."""
     for skill_dir in sorted(p for p in (root / "skills").iterdir() if p.is_dir()):
         rel = posix((skill_dir / "SKILL.md").relative_to(root))
         in_handoffs = False
@@ -388,8 +409,11 @@ def check_graph(report: Report, root: Path, skills: set[str], meta: dict) -> Non
                                f"Handoffs invokes user-invoked '{token}'; recommend it instead",
                                line=i, ident=token, severity="warning")
 
-    handoffs = {d.name: handoff_refs(d, skills, meta)
-                for d in sorted(p for p in (root / "skills").iterdir() if p.is_dir())}
+    handoffs = {}
+    for name in skills:
+        required = meta.get(name, {}).get("requires", [])
+        handoffs[name] = [dependency for dependency in required
+                          if isinstance(dependency, str) and dependency in skills] if isinstance(required, list) else []
     seen_pairs = set()
     for a in sorted(skills):
         for b in handoffs.get(a, []):
@@ -501,11 +525,15 @@ def lint(root: Path, only: set[str] | None) -> Report:
         if wanted("heading-spacing") or wanted("fence-spacing"):
             check_spacing(report, root, skill_dir)
 
+    if wanted("dependency-manifest"):
+        check_declared_dependencies(report, root, meta)
     if wanted("invariant"):
         check_invariants(report, root)
     if wanted("dangling-skill"):
         check_dangling_skills(report, root, skills)
-    if wanted("graph-unreachable") or wanted("graph-user-invoked-handoff") or wanted("graph-cycle"):
+    if wanted("capability-registry"):
+        check_capability_registry(report, root)
+    if wanted("graph-user-invoked-handoff") or wanted("graph-cycle"):
         check_graph(report, root, skills, meta)
     return report
 

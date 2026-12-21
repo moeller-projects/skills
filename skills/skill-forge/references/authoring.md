@@ -38,9 +38,31 @@ is user-invoked: it costs no discovery context.
 Shared discipline belongs in exactly one model-invoked primitive. When two skills
 need the same guidance, extract the primitive and link it by name from both
 (Handoffs or an inline "call X" line). A skill that mostly forwards to one or two
-primitives is a thin wrapper: say so in one line instead of copying content. When
-the catalog grows past what the human can remember, add a user-invoked router
-skill that maps situations to skills.
+primitives is a thin wrapper: say so in one line instead of copying content.
+For variable implementations, use `skill-routing` with a task capability and
+verified context, not another human-facing router or a copied provider matrix.
+Keep known canonical primitives explicit; routing everything adds no value.
+
+In this repository, list composed model primitives explicitly in `catalog.json`
+`requires` and regenerate manifests. Do not infer dependencies from English verbs
+or list upstream inputs, downstream recommendations, and user-only workflows as
+required composition. Capability mappings belong in top-level `catalog.json`
+`capabilities`, compiled into the resolver's bundled registry. Register only real
+selection seams; not every skill needs a capability. Rules have a `skill` and
+optional flat string-valued `when` context; overlapping rules are invalid, not
+ordered fallbacks. Target invocation comes from its entrypoint.
+
+Routing candidates are optional, not dependencies of the resolver. A caller that
+actually composes conditional providers must retain their concrete model-invoked
+`requires`; a lookup or recommendation does not install them. Do not remove named
+dependencies in favor of unresolved capabilities. Regenerate manifests and the
+registry together; keep one final caller report, with primitive results as values.
+
+Use `clarify-change` for genuine remaining user decisions and
+`workflow-authorization` for permission handling. Do not create another interview
+cadence, blanket script gate, per-task continuation prompt, or approval ledger in
+each workflow. Internal reviews and evidence checks are automatic gates; approval
+is needed only at an uncovered decision or action boundary.
 
 ## Ground the skill in real expertise
 
@@ -144,9 +166,11 @@ when deterministic reliability matters. Requirements for agent-facing scripts:
   operations, bounded output size (`--output` file or pagination for large data).
 
 State runtime prerequisites in SKILL.md; use the `compatibility` frontmatter
-field for hard environment requirements. Run a script only when the user
-explicitly requests script execution in the current conversation; otherwise
-inspect it statically without running it.
+field for hard environment requirements. Assess a helper's actual effects with
+`workflow-authorization`: static lint is inspection, requested scaffolding and
+manifest generation are local artifact work, and tests/evaluations, installs,
+packaging, and external writes retain their applicable operation permissions.
+Reuse matching grants; a script filename alone is not a new approval boundary.
 
 ## What never belongs in a skill
 
