@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a Git Workflow output contract from stdin."""
+"""Validate a Git Planning output contract from stdin; never execute its commands."""
 
 import json
 import re
@@ -83,8 +83,8 @@ def validate(text: str) -> list[str]:
         if any(token in command.lower() for token in DESTRUCTIVE):
             if risk != "destructive":
                 errors.append(f"{label} unsafe history command must use risk: destructive")
-            if not confirmation.startswith("REQUIRED:"):
-                errors.append(f"{label} destructive operation requires confirmation: REQUIRED: ...")
+            if not re.match(r"(?:REQUIRED|GRANTED):\s*\S", confirmation):
+                errors.append(f"{label} destructive operation requires confirmation: REQUIRED: <missing grant> or GRANTED: <matching grant and source>")
             if not blast:
                 errors.append(f"{label} destructive operation requires blast_radius")
             if not rollback or rollback.lower() == "not_applicable":
@@ -95,7 +95,7 @@ def validate(text: str) -> list[str]:
 
 def main() -> None:
     if "--help" in sys.argv[1:]:
-        print("Usage: validate-output.py < plan.txt\nValidate Git Workflow output contract mechanics.")
+        print("Usage: validate-output.py < plan.txt\nValidate Git Planning output contract mechanics; does not execute or authorize commands.")
         return
     errors = validate(sys.stdin.read())
     result = {"valid": not errors, "errors": errors}

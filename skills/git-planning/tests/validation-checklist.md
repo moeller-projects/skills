@@ -1,4 +1,4 @@
-# Git Workflow — Validation Checklist
+# Git Planning — Validation Checklist
 
 ## Trigger Check
 
@@ -7,7 +7,9 @@
 
 ## Plan Check
 
-- [ ] Context states publication and collaborators.
+- [ ] PLAN-ONLY: no planned mutations, publication, verification, or cleanup commands were executed.
+- [ ] Context states publication and collaborators from evidence; unresolved material human choices use `clarify-change`.
+- [ ] `workflow-authorization` records matching grants or missing permission without redundant confirmation.
 - [ ] Branch naming and parent/base are explicit.
 - [ ] Commit plan is atomic and uses imperative Conventional Commit subjects.
 - [ ] Rebase/merge/revert choice has a rationale.
@@ -20,7 +22,7 @@
 
 ## Destructive Safety Check
 
-- [ ] Every `reset --hard`, `rebase`, or `push --force` has confirmation, blast radius, and exact rollback.
+- [ ] Every `reset --hard`, `rebase`, or `push --force` has a missing grant (`REQUIRED:`) or matching grant/source (`GRANTED:`), blast radius, and exact rollback.
 - [ ] Published/shared history uses revert rather than reset or force-push.
 - [ ] A rescue reference or reflog recovery path is present.
 - [ ] Merge/rebase abort command is supplied for conflict failure.

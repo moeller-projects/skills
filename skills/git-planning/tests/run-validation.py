@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static validation fixtures for the Git Workflow skill.
+"""Static validation fixtures for the Git Planning skill.
 
 Run only when test execution is explicitly authorized.
 """
@@ -11,10 +11,10 @@ from pathlib import Path
 SKILL_DIR = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location(
-    "git_workflow_validator", SKILL_DIR / "scripts" / "validate-output.py"
+    "git_planning_validator", SKILL_DIR / "scripts" / "validate-output.py"
 )
 if spec is None or spec.loader is None:
-    raise RuntimeError("could not load Git Workflow validator")
+    raise RuntimeError("could not load Git Planning validator")
 validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)
 validate = validator.validate
@@ -47,7 +47,7 @@ operations:
   command: git rebase -i main
   rationale: split private commits
   risk: destructive
-  confirmation: REQUIRED: confirm private branch
+  confirmation: REQUIRED: permission for the private-branch rewrite
   blast_radius: rewrites local branch commits
   rollback: git reset --hard rescue/parser
 safety_notes:
@@ -73,7 +73,19 @@ def main() -> None:
     if validate(VALID):
         fail("valid output unexpectedly rejected")
     print("PASS: valid contract")
-    invalid = VALID.replace("confirmation: REQUIRED: confirm private branch", "confirmation: not_required").replace("rollback: git reset --hard rescue/parser", "rollback: not_applicable", 1)
+    granted = VALID.replace(
+        "confirmation: REQUIRED: permission for the private-branch rewrite",
+        "confirmation: GRANTED: user authorized this private-branch rewrite in the current request",
+    )
+    if validate(granted):
+        fail("matching recorded grant unexpectedly rejected")
+    blank_grant = granted.replace(
+        "GRANTED: user authorized this private-branch rewrite in the current request", "GRANTED:"
+    )
+    if not any("destructive operation requires confirmation" in error for error in validate(blank_grant)):
+        fail("empty recorded grant was accepted")
+    print("PASS: matching grants can be recorded without redundant confirmation")
+    invalid = VALID.replace("confirmation: REQUIRED: permission for the private-branch rewrite", "confirmation: not_required").replace("rollback: git reset --hard rescue/parser", "rollback: not_applicable", 1)
     errors = validate(invalid)
     if not any("destructive operation requires confirmation" in error for error in errors):
         fail("destructive confirmation failure not reported")
@@ -103,7 +115,7 @@ def main() -> None:
     if not any("empty section: commit_plan:" in error for error in validate(heading_only_plan)):
         fail("heading-only commit plan was accepted")
     print("PASS: commit and operation item validation is enforced")
-    print("Git Workflow validation completed successfully.")
+    print("Git Planning validation completed successfully.")
 
 
 if __name__ == "__main__":
