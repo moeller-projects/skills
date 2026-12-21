@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Session Retro
-  version: "1.0.3"
+  version: "2.0.0"
   summary: Turn a completed session's observed failures into improvements to the agent environment—navigation, checks, standards, tooling, and steering.
   invocation: user
 ---
@@ -27,8 +27,8 @@ Look back at a session and improve what the *next* session starts from: navigati
    - **Tool economy** — expensive or token-inefficient tool usage → streamlined commands or better tooling.
    - **Information access** — the agent lacked a crucial fact → tee logs, read-only access, or a reference doc.
    - **Skills** — a skill misfired, was missing, or contradicted another → a fix routed to `skill-forge`.
-3. Present candidates to the user ordered by severity, each with its category and the concrete artifact it would change. Recommendations are advisory: do not edit, create tickets, run checks, or orchestrate follow-up work until the user explicitly approves a candidate.
-4. Apply only what the user approves.
+3. Present evidence-backed candidates ordered by severity, each with its category, concrete artifact, and proposed change. The retrospective is advisory until candidate edits or other actions are explicitly requested. Use `clarify-change` only for a material unresolved choice, not a second confirmation of a selected candidate.
+4. Use `workflow-authorization` before follow-up actions. A scoped request may cover several known candidates in one batch; reuse it for those candidates without asking per edit. Newly discovered changes remain proposals. Candidate-edit approval does not grant test/build/install execution, external writes, or unrelated orchestration.
 
 ## Output Contract
 
@@ -38,7 +38,7 @@ findings:
 - severity: high|medium|low
   observation: <what actually happened in the session, with evidence>
   category: navigation|checks|standards|steering|tooling|access|skills
-  improvement: <the concrete environment change proposed>
+  improvement: <the concrete environment change; distinguish proposed from applied>
   artifact: <file or config it would change>
 ```
 
@@ -46,13 +46,15 @@ Every finding MUST cite observed session evidence; a hypothetical improvement ("
 
 ## Handoffs
 
+- Use `workflow-authorization` for candidate-action scope and `clarify-change` for remaining material choices.
+- Recommend user-invoked workflows by name only; do not chain them from this retrospective.
 - Hand off code-level defects found during review to `debugging`.
 - Hand off skill creation or repair to `skill-forge`.
 - Hand off production-incident learning to `incident-response` (postmortem).
 
 ## Error Handling
 
-1. If no session logs exist, interview the user about what went wrong; never invent observations.
+1. If no session logs or usable account exist, use `clarify-change` to obtain the missing user-owned context; never invent observations.
 2. If a proposed check already exists, verify whether it runs in CI/pre-commit before proposing it; an unwired check is the finding.
 
 ## Validation Checklist
@@ -62,3 +64,4 @@ Every finding MUST cite observed session evidence; a hypothetical improvement ("
 - [ ] Existing checks were inspected before proposing new ones.
 - [ ] Improvements target the environment, not the code from the session.
 - [ ] Findings are ordered by severity.
+- [ ] Changes were advisory or applied only within a requested candidate batch; checks retain separate grants.

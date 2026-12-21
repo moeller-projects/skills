@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Session Handoff
-  version: "1.0.4"
+  version: "2.0.0"
   summary: Create a portable handoff document that lets a fresh agent or colleague continue work with its state, decisions, next action, and references.
   invocation: user
 ---
@@ -18,14 +18,14 @@ Write a handoff document a fresh agent — with zero memory of this session — 
 
 ## Workflow
 
-1. Ask (or infer from the request) what the *next* session will be used for; tailor the document to that purpose.
+1. Infer the next session's purpose from the request and current artifacts; use `clarify-change` only if a material recipient or purpose choice remains. Do not ask again when it is already clear.
 2. Inventory what already exists as durable artifacts — specs, plans, ADRs, issues, commits, diffs — and reference them by path or URL. Never duplicate their content unless the recipient cannot access the source.
 3. For another machine, harness, or colleague, verify delivery is accessible (shared URL, synced repository, or attached archive). If references are not accessible, include the full portable contents or a clearly named export and say what is missing.
 4. Record reference roots and repository revision (commit/hash or explicit uncommitted state), plus how relative paths resolve; do not hand off ambiguous local paths.
-5. Write what exists nowhere else: the current state, the decisions made in conversation and why, the exact next action, open questions, and traps already discovered.
-6. Include a "suggested skills" section naming which skills the next agent should invoke, so the route through the catalog survives the transition.
+5. Write what exists nowhere else: the current state, decisions and reasons, exact next action, open questions, and discovered traps. Include authorization limits and unrun checks as historical context, not transferable consent; the recipient must establish current authority.
+6. Include a "suggested skills" section so the route survives the transition. Label user-invoked workflows as recommendations for the human, never instructions to auto-start them.
 7. Redact secrets, tokens, and personal data before writing.
-8. Save to the OS temporary directory (not the workspace) unless the user asked otherwise; report the absolute path.
+8. Use `workflow-authorization` for the requested artifact scope. Save a requested handoff to the OS temporary directory (not the workspace) unless the user specified otherwise; report its absolute path. Do not expand a handoff request into commits, integration, or external sharing.
 
 ## Output Contract
 
@@ -38,7 +38,7 @@ decisions:
 - <decision made in conversation and why — only what no artifact records>
 next_action: <the exact first step for the next agent>
 suggested_skills:
-- <skill name — why it applies>
+- <skill name — why it applies; user-invoked workflows are recommendations only>
 open_questions:
 - <unresolved item, or "none">
 references:
@@ -54,8 +54,10 @@ portable_contents:
 
 ## Handoffs
 
-- Hand off improvement of the agent environment discovered during the session to `session-retro`.
-- Hand off finished, verified work to `branch-integration` before handing off mid-flight.
+- Use `workflow-authorization` for handoff creation and any separately requested delivery action.
+- Use `clarify-change` for a remaining material purpose or recipient choice, then resume handoff creation.
+- Recommend `session-retro` for environment improvements; initiation remains the human's choice.
+- Recommend `branch-integration` for finished, verified work that still needs integration; do not start landing work while preparing the handoff.
 
 ## Error Handling
 
@@ -67,5 +69,6 @@ portable_contents:
 - [ ] The document stands alone for a zero-context reader.
 - [ ] Existing artifacts are referenced, not duplicated.
 - [ ] The next action is exact and executable.
-- [ ] Suggested skills are named with reasons.
+- [ ] Suggested skills are named with reasons; user-only workflows remain recommendations.
+- [ ] Permission history and evidence gaps are explicit; no prior grant is replayed as current consent.
 - [ ] Secrets and personal data are redacted.
