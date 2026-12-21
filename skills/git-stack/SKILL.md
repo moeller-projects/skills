@@ -1,11 +1,11 @@
 ---
 name: git-stack
-description: Run the stacked-branch workflow on Azure DevOps or any non-GitHub git server — plan layers, build a chain of branches that each build on the one below, open one reviewable PR per layer, keep the chain in sync during review, and land everything together by completing the PRs top-down so the bottom PR merges the whole feature. Use when splitting a feature into dependent, separately reviewable branches outside GitHub, or when a user mentions a stack, branch layers, or stacked or dependent PRs on Azure DevOps. Do not use for GitHub repositories with stacked PRs enabled (use gh-stack), for general Git history, branching, or recovery planning (use git-workflow), or for reviewing PR content (use pr-review).
+description: Run the stacked-branch workflow on Azure DevOps or any non-GitHub git server — plan layers, build a chain of branches that each build on the one below, open one reviewable PR per layer, keep the chain in sync during review, and land everything together by completing the PRs top-down so the bottom PR merges the whole feature. Use when splitting a feature into dependent, separately reviewable branches outside GitHub, or when a user mentions a stack, branch layers, or stacked or dependent PRs on Azure DevOps. Do not use for GitHub repositories with stacked PRs enabled (use gh-stack), for general Git history, branching, or recovery planning (use git-planning), or for reviewing PR content (use pr-review).
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Git Stack
-  version: "2.1.0"
+  version: "3.0.0"
   summary: Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR.
 ---
 
@@ -29,18 +29,20 @@ Exact Azure DevOps commands for every step are in `references/azure-devops.md`.
 
 ## Before you start
 
-- **Plan the layers before writing code:** one concern per layer, ordered by dependency, staged
-  deliberately, one stack per story. The rules in the `gh-stack` skill's `references/stack-design.md`
-  apply unchanged; read its `gh stack` commands as the git steps below. Show the plan to the user when
-  the split is not obvious from the request.
-- **Names:** `stack/<topic>/<n>-<concern>`. This extends the `<topic>/<concern>` scheme from
-  `stack-design.md`: the shared prefix gives all stacks one CI trigger and one branch folder, and the
-  number keeps the order visible. Repository conventions still win. Never create a branch named
-  `stack/<topic>` itself, because git cannot hold a branch and a folder with the same name.
+- **Plan the layers before writing code:** compose `stack-design` for dependency order, review
+  boundaries, and ownership. It is tool-neutral; this skill owns the merge-ripple and landing policy.
+- **Names:** `stack/<topic>/<n>-<concern>`. The shared prefix gives stacks one CI trigger and branch
+  folder; the number keeps the order visible. Repository conventions still win. Never create a
+  branch named `stack/<topic>` itself: git cannot hold a branch and folder with the same name.
 - **Preflight:** a clean working tree, Git 2.23+, and the trunk (the remote's default branch unless the
-  user names another). With several remotes, ask which one to use; `origin` below stands for it. On
-  Azure DevOps, `az` with the `azure-devops` extension, run inside the clone; on other servers, the
-  server's own PR tooling.
+  user names another). Resolve the remote from the request, branch configuration, and repository
+  policy; use `clarify-change` only when distinct plausible targets remain. `origin` below stands for
+  the resolved remote. On Azure DevOps, use `az` with the `azure-devops` extension inside the clone;
+  on other servers, the server's own PR tooling.
+- **Authorization:** use `workflow-authorization` for the requested operations. Building a local
+  chain does not grant pushes, PR creation/publication/description updates, reviewer changes,
+  completion, branch deletion, tests/builds/restores, or repository/CI configuration changes.
+  Reuse matching grants across layers; command examples are recipes, not permission.
 
 ## 1. Build the chain
 
@@ -90,9 +92,11 @@ git push origin stack/billing/1-schema stack/billing/2-api stack/billing/3-ui
 
 ## 4. Land everything together
 
-Ask the user before landing: a completed PR can only be reverted, not undone. Before completing each
-PR, fetch its source branch to retain the commit objects locally. After completion, record the actual
-source revision from the completed PR, not an assumed pre-completion tip. Then, with every PR approved:
+Landing needs a matching explicit grant for the stack and completion/deletion scope: a completed PR
+can only be reverted, not undone. Use `workflow-authorization` for any missing permission, not a new
+confirmation at each layer covered by that grant. Before completing each PR, fetch its source branch
+to retain the commit objects locally. After completion, record its actual source revision, not an
+assumed pre-completion tip. Then, with every PR approved at its current source revision:
 
 1. Complete PR 3 into layer 2 with a merge commit, deleting its source branch.
 2. Complete PR 2 into layer 1 the same way.
@@ -104,8 +108,8 @@ local branches, check each one with
 `git merge-base --is-ancestor <local-layer> <completed-pr-source-sha>`, using that layer's completed PR.
 Only exit 0 proves its local commits were included. If the check fails, the source revision is unknown,
 or its commit object is unavailable, preserve the branch and report why. Do not compare against trunk
-ancestry: a squash merge replaces the source commit IDs. With the user's cleanup approval, delete only
-verified branches using `git branch -D <verified-layer>`, then `git fetch --prune`.
+ancestry: a squash merge replaces the source commit IDs. Within the user's matching cleanup grant,
+delete only verified branches using `git branch -D <verified-layer>`, then `git fetch --prune`.
 
 ## Guardrails
 
@@ -116,8 +120,8 @@ verified branches using `git branch -D <verified-layer>`, then `git fetch --prun
 - Never put branch policies on `stack/` branches. Any policy makes Azure DevOps require a PR for every
   change and refuse to delete the branch, which breaks the ripple and the cleanup. Build the layers with
   a CI trigger instead (`references/azure-devops.md`).
-- Rewriting a pushed layer (rebase, amend, reset) follows `git-workflow`'s `rules/history-safety.md`:
-  rescue branch, the user's confirmation, and `--force-with-lease` only.
+- Rewriting a pushed layer (rebase, amend, reset) follows `git-planning`'s history-safety discipline:
+  preserve rescue refs, require the matching rewrite grant, and use `--force-with-lease` only.
 
 ## Report
 
@@ -128,6 +132,8 @@ anything the user must decide.
 
 ## More detail
 
+- `assets/templates/pr-description.md` — read when drafting or updating each layer's stack overview.
+- `assets/templates/stack-status.md` — read when reporting progress, blockers, or landing status.
 - `references/azure-devops.md` — read for the exact `az` commands per step, PR IDs, votes and checks,
   completion options, the CI trigger, auto-complete, and retargeting.
 - `references/recovery.md` — read when a ripple conflicts, a PR completed out of order, the landing PR
@@ -138,10 +144,12 @@ anything the user must decide.
 
 ## Handoffs
 
-- Consult `gh-stack` for stack-design discipline before planning layers.
-- Follow `git-workflow` for history-safety discipline before rewriting pushed layers.
+- Use `stack-design` for neutral layer design; no GitHub tooling is needed for that discipline.
+- Use `workflow-authorization` for operation scope and missing permissions.
+- Use `clarify-change` for material user choices left after inspection, then resume this stack.
+- Follow `git-planning` for history-safety discipline before rewriting pushed layers.
 - Hand off GitHub repositories with stacked PRs enabled to `gh-stack`.
-- Hand off Git history, recovery, and commit planning outside this workflow to `git-workflow`.
+- Hand off Git history, recovery, and commit planning outside this workflow to `git-planning`.
 - Hand off reviewing PR content to `pr-review`, and answering review comments to `review-response`.
 - Hand off work items and other Azure DevOps operations to `azure-devops`.
 - Hand off isolated workspace setup to `git-worktrees`.

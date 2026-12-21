@@ -30,7 +30,7 @@ main <- feature/billing <- feature/billing-schema
 
 When the trunk allows only rebase or semi-linear merges, keep merge commits out of the stack:
 
-- Every ripple rewrites pushed branches, so apply `git-workflow`'s `rules/history-safety.md` before
+- Every ripple rewrites pushed branches, so apply `git-planning`'s history-safety discipline before
   changing anything. Record every layer's old tip and preserve its rescue branch before changing
   the lower layer. These commands require Git 2.38+.
 - Rebase affected layers individually, bottom-up, instead of merging. Locate branch owners with
@@ -61,9 +61,10 @@ When the trunk allows only rebase or semi-linear merges, keep merge commits out 
 
 ## Ship one layer early
 
-When layer 1 must reach the trunk before the rest is ready, complete PR 1 on its own with the user's
-agreement. PR 2 then becomes the landing PR: retarget it to the trunk, merge `origin/main` into layer 2,
-ripple, and update the overview in every description (`recovery.md`).
+When layer 1 must reach the trunk before the rest is ready, use `clarify-change` if that delivery
+choice is unsettled, then `SKILL.md`'s authorization boundary for the changed landing scope. PR 2
+becomes the landing PR: retarget it to the trunk, merge `origin/main` into layer 2, ripple, and update
+the overview in every description (`recovery.md`).
 
 ## Other servers
 

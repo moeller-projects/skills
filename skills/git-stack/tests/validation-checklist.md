@@ -7,10 +7,12 @@
 
 ## Build Check
 
-- [ ] Layers were planned before code, one concern each, named `stack/<topic>/<n>-<concern>` or the repository's convention.
+- [ ] `stack-design` supplied neutral layer boundaries before code, with no `gh-stack` dependency.
+- [ ] Layers have one concern each, named `stack/<topic>/<n>-<concern>` or the repository's convention.
 - [ ] No branch is named `stack/<topic>` itself.
 - [ ] Each layer was branched from the one below, and layer 1 from the remote trunk.
-- [ ] With several remotes, the user chose the remote.
+- [ ] The remote was resolved from evidence; only genuinely ambiguous targets needed `clarify-change`.
+- [ ] Each side effect has a matching grant; implementation alone did not authorize publishing, landing, cleanup, or execution.
 
 ## PR Check
 
@@ -21,13 +23,13 @@
 ## Review Check
 
 - [ ] Every change was committed on the owning layer and rippled upward with merges, or followed the linear-history variant in `references/variants.md`.
-- [ ] No pushed layer was rewritten without `git-workflow`'s history-safety steps.
+- [ ] No pushed layer was rewritten without `git-planning`'s history-safety steps.
 - [ ] Linear-history ripples preserved rescue refs and verified the resulting chain before pushing.
 - [ ] Rejected pushes were handled using refreshed remote-tracking refs.
 
 ## Landing Check
 
-- [ ] The user approved the landing.
+- [ ] A matching landing/completion/deletion grant covers the actual stack; covered layers did not cause repeated permission questions.
 - [ ] PRs were completed top-down with merge commits (or the linear-history variant), and PR 1 last with the trunk's merge type.
 - [ ] Each completion was confirmed as `completed` before advancing to the next PR.
 - [ ] PR 1's checks and approvals passed on the whole feature.

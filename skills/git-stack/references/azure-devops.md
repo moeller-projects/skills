@@ -46,9 +46,10 @@ az repos pr policy list --id "$pr1" -o table    # the trunk's checks on the land
 
 ## Land
 
-Only after the user says to land. Run the following steps separately, never as one pasted batch.
-Stop on any command failure. Before each completion, fetch its source branch, refresh the PR, and
-verify its source, target, approvals, and checks at the current source revision.
+Only within the matching landing/completion/deletion grant assessed in `SKILL.md`; no repeated
+human confirmation is needed for each covered layer. Run these steps separately, never as one pasted
+batch. Stop on any command failure. Before each completion, fetch its source branch, refresh the PR,
+and verify source, target, approvals, and checks at the current source revision.
 
 After **each** completion command, run this query for that PR:
 
