@@ -15,15 +15,16 @@ Run this checklist before accepting a documentation output as complete.
 
 ## Accuracy Check
 
-- [ ] Every command is exact and verified.
-- [ ] Every file path is accurate.
-- [ ] Every workflow step can be executed without modification.
+- [ ] Commands, paths, and workflow claims are checked against source; runtime verification and unrun gaps are distinguished.
+- [ ] `workflow-authorization` governs any execution; documenting a test/build/restore command does not authorize running it.
+- [ ] Material audience, term, behavior, or purpose decisions use `clarify-change`, not silent assumptions or an ad hoc question rule.
 
 ## Completeness Check
 
 - [ ] All gaps are listed explicitly in the `gaps:` section.
 - [ ] No gaps are silently omitted.
-- [ ] Existing content is preserved; changes are presented as diffs, not full replacements.
+- [ ] Requested targeted edits preserve unrelated/user-owned text without a second overwrite approval; an unrequested wholesale replacement needs matching authority.
+- [ ] Primitive decisions/evidence are folded into the caller's report, not separate exact output blocks.
 
 ## Error Format
 

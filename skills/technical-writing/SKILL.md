@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Technical Writing
-  version: "1.0.6"
+  version: "2.0.0"
   summary: Create accurate technical docs, READMEs, AGENTS.md files, and developer guides with clear structure.
 ---
 
@@ -32,19 +32,14 @@ Use self-contained HTML when artifact is:
 - printed or archived
 - review-ready artifact
 
-Decision question:
-
-"Will this artifact mainly be edited or mainly be read?"
-
-- Edited → Markdown
-- Read → HTML
+Infer the format from the requested artifact and existing repository conventions. Use `clarify-change` only when a material consumption or format decision remains unresolved.
 
 ## Workflow
  
-1. Identify the audience, task, and missing decisions the doc must support; if audience is unclear, state the assumption explicitly.
+1. Identify audience, task, and terminology from the request and available source. Use `clarify-change` for material audience, term, behavior, or purpose decisions that evidence cannot settle; do not silently assume them.
 2. Build a clear structure before expanding prose; tag each section with its Diátaxis mode (tutorial, how-to, reference, explanation).
-3. If the target file already exists, default to a diff-only update; stop and request explicit approval before replacing the full document or overwriting a top-level README.md, AGENTS.md, or workflow guide.
-4. Keep commands, file paths, and workflow steps accurate; verify each before including.
+3. Apply requested targeted edits in place, including README.md, AGENTS.md, and workflow guides; preserve unrelated/user-owned content. Use `workflow-authorization` for an unrequested wholesale replacement, not a second confirmation of an already-requested revision.
+4. Check commands, paths, and workflow claims against source automatically. Execute commands only within the applicable grants; distinguish source-checked syntax from runtime-verified behavior and list unrun checks.
 5. Add only the context needed to make the reader effective.
 6. Note remaining gaps, assumptions, or follow-up docs.
 
@@ -73,31 +68,30 @@ gaps:
 
 ## Handoffs
 
+- Use `workflow-authorization` for scoped document edits, execution, or publication; an existing matching grant remains valid across the handoff.
+- Use `clarify-change` for remaining material human decisions, then resume writing without reconfirmation.
 - Accepts work from `codebase-onboarding` once the documentation surface is identified.
-- Accepts work from `code-review` or `test-strategy` when code or test changes require documentation updates.
-- Terminal skill — output is the final artifact; no downstream handoff.
+- Accepts work from `codebase-audit` or `test-strategy` when code or test changes require documentation updates.
+- Return the artifact and gaps to the caller; incorporate primitive evidence in its report rather than adding separate exact blocks.
 
 ## Error Handling
 
-1. Local: If audience or purpose is unclear, ask one question before drafting.
-2. Flow: Skip sections where source material is missing; note each gap explicitly. If an existing document would be replaced wholesale, block until explicit overwrite approval is provided.
-3. Recovery: Preserve original text by presenting changes as a diff, not a full replacement.
+1. Local: Route unresolved material audience/purpose/term decisions through `clarify-change`; inspect facts rather than asking the user to look them up.
+2. Flow: Note missing-source gaps explicitly; do not invent commands, behavior, or policy. Hold only the affected content.
+3. Recovery: Preserve unrelated original text and user edits; use targeted patches and show the material diff.
 
 ## Human-in-the-Loop
 
-Request explicit approval before:
-
-- Overwriting an existing README.md, AGENTS.md, or top-level workflow document.
-- Replacing an existing document wholesale instead of presenting a diff.
+Use `workflow-authorization` when a wholesale replacement, new scope, or external publication lacks a matching explicit grant. A targeted update request authorizes that update, including in an existing top-level document; do not add an overwrite ritual. A request to review prose alone does not authorize edits.
 
 ## Validation Checklist
 
 - [ ] Purpose and audience stated before any prose.
 - [ ] Document structure defined before expanding sections.
 - [ ] Each section in `structure:` tagged with one Diátaxis mode.
-- [ ] Every command, path, and step verified accurate.
+- [ ] Commands, paths, and steps checked against source; runtime-unverified claims/gaps labeled accurately.
 - [ ] All gaps listed explicitly; none silently omitted.
-- [ ] Existing docs stay in diff form unless explicit overwrite approval is granted.
+- [ ] Requested edits preserve unrelated/user-owned content; unrequested wholesale replacement requires matching authority.
 
 See `tests/validation-checklist.md` for the full checklist.
 

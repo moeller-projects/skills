@@ -1,12 +1,12 @@
 ---
 name: research
-description: Investigate a question against high-trust primary sources and capture findings as a cited Markdown file. Use when the user wants a topic researched, documentation or API facts gathered, a library or tool evaluated, or reading legwork delegated to a background agent while they keep working. Do not use for debugging a concrete failure (use debugging), codebase exploration (use codebase-onboarding), or a question that a quick inline answer can settle.
+description: Investigate a question against high-trust primary sources and return cited findings, with a Markdown report when requested. Use when the user wants a topic researched, documentation or API facts gathered, a library or tool evaluated, or reading legwork delegated to a background agent while they keep working. Do not use for debugging a concrete failure (use debugging), codebase exploration (use codebase-onboarding), or a question that a quick inline answer can settle.
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Research
-  version: "1.0.1"
-  summary: Delegate investigation to a background agent; capture cited findings from primary sources as Markdown.
+  version: "2.0.0"
+  summary: Investigate primary sources, return cited findings, and create a report only within the requested artifact scope.
   invocation: model
 ---
 
@@ -14,23 +14,23 @@ metadata:
 
 ## Purpose
 
-Investigate a question against **primary sources** — official docs, source code, specifications, first-party APIs — and capture the findings as a cited Markdown file. Follow every claim back to the source that owns it; never cite a secondary write-up of a source you could have read.
+Investigate a question against **primary sources** — official docs, source code, specifications, first-party APIs. Follow every claim back to the source that owns it; never cite a secondary write-up of a source you could have read. Return findings to the caller; a requested report is an artifact, not an automatic side effect of researching.
 
 
 ## Workflow
 
-1. Sharpen the question into a testable form: what decision does the answer support?
-2. Prefer a background agent so the main session keeps working; the agent's brief names the question, the decision riding on it, and the output path.
-3. Investigate primary sources only. When a secondary source surfaces a claim, open the primary source it points to and cite that instead.
-4. Write one Markdown file: findings organized by sub-question, every factual claim carrying its source URL or path, and a short "what this means for the decision" closing section.
-5. Save where the repo already keeps such notes — match the existing convention; if none exists, put it somewhere sensible and say where.
-6. Report the path and a three-line summary; the file carries the detail.
+1. Sharpen the question around the decision it supports. Inspect context first; use `clarify-change` only for an unresolved material user choice.
+2. Work inline unless delegation is permitted and useful. A delegated brief names the question, decision, output destination, and limits; a child never starts another child without authorization.
+3. Investigate primary sources only. When a secondary source surfaces a claim, open the primary source it points to and cite that instead. Use `workflow-authorization` for any sensitive access, experiment, paid evaluation, or requested write; research alone grants none of those operations.
+4. Organize findings by sub-question, every factual claim carrying its source URL or path, and close with what this means for the decision. Write one Markdown file only when the request or active authorized workflow calls for a report; otherwise return the findings inline.
+5. For a requested report, use the repository's existing notes convention or a sensible local path and report it; routine path selection needs no interview.
+6. Report the path when written and a three-line summary; preserve unverifiable claims and evidence gaps explicitly.
 
 ## Output Contract
 
 ```text
 question: <the sharpened question>
-report_path: <absolute path of the Markdown file>
+report_path: <absolute path of the Markdown file, or not written — advisory scope>
 key_findings:
 - <finding — source>
 confidence: <what remains unverified or conflicting, or "none">
@@ -40,8 +40,10 @@ Every key finding MUST name its primary source. A claim no primary source could 
 
 ## Handoffs
 
+- Use `workflow-authorization` for artifact and execution scope.
+- Use `clarify-change` for material user choices that evidence cannot settle.
 - Hand off decisions the findings unblock to `discovery` or `spec-writing`.
-- Hand off training-level knowledge gaps the findings reveal to `guided-learning`.
+- Recommend `guided-learning` for training-level knowledge gaps; initiation remains the human's choice.
 
 ## Error Handling
 
@@ -51,6 +53,6 @@ Every key finding MUST name its primary source. A claim no primary source could 
 ## Validation Checklist
 
 - [ ] Every cited claim traces to a primary source.
-- [ ] The file states the decision the research supports.
+- [ ] The findings state the decision the research supports.
 - [ ] Conflicting or unverifiable claims are marked, not smoothed over.
-- [ ] The report lives where the repo keeps such notes.
+- [ ] A report was written only within artifact scope, using the repository's notes convention when present.

@@ -1,8 +1,8 @@
 {
   "name": "research",
   "title": "Research",
-  "version": "1.0.1",
-  "summary": "Delegate investigation to a background agent; capture cited findings from primary sources as Markdown.",
+  "version": "2.0.0",
+  "summary": "Investigate primary sources, return cited findings, and create a report only within the requested artifact scope.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
@@ -11,7 +11,10 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "low",
   "requires_network": true,

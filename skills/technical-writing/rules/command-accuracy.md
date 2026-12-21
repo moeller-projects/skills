@@ -12,8 +12,8 @@ Commands, paths, flags, and workflow steps must match the repository or system r
 
 ## Checks
 
-- Commands are verified against the current repo or toolchain.
-- Paths and filenames are exact and current.
+- Check syntax, commands, and workflow claims against current source/toolchain evidence; paths and filenames are exact and current.
+- `workflow-authorization` governs any execution, including test/build/restore side effects. Documentation work does not authorize running its commands; distinguish source-checked guidance from runtime results and list unrun gaps.
 
 ## Anti-Pattern
 

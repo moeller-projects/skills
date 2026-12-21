@@ -43,9 +43,11 @@ def main() -> None:
     ]:
         if not required.is_file():
             fail(f"missing {required.name}")
-    if "explicit approval" not in (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"):
-        fail("overwrite approval gate missing")
-    passed("technical-writing required files and approval gate exist")
+    skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    for guidance in ("workflow-authorization", "clarify-change", "Apply requested targeted edits in place", "unrequested wholesale replacement"):
+        if guidance not in skill_text:
+            fail(f"targeted-edit/decision guidance missing: {guidance}")
+    passed("technical-writing files and canonical scoped-edit guidance exist")
 
     valid_doc = """doc:
 - purpose: Help contributors run the skill build workflow correctly.

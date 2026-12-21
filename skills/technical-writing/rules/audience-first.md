@@ -12,7 +12,7 @@ Optimize the document for the reader's task, context, and likely questions rathe
 
 ## Checks
 
-- The intended audience is named or obvious from the structure.
+- Establish the intended audience from the request and source; route material audience, purpose, term, or behavior ambiguities through `clarify-change`, then resume writing.
 - Content answers what the reader must do next.
 - The reader's current need is named in mode terms: are they learning (tutorial), performing a known task (how-to), looking up a fact (reference), or trying to understand (explanation)? See `rules/diataxis-mode.md`.
 
