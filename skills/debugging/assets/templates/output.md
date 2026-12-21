@@ -17,4 +17,4 @@ open_risks:
 - <remaining uncertainty or none>
 ```
 
-Use `hypothesized` when evidence is insufficient for confirmation. Use `confirmed` after a falsifiable experiment establishes the cause; use `fixed` only after the original reproduction passes and the regression check is addressed.
+Use `hypothesized` when evidence is insufficient for confirmation. Use `confirmed` after a falsifiable experiment establishes the cause, including attributable supplied results; use `fixed` only after the original reproduction passes at the changed revision and the regression check is addressed. Incorporate this evidence into the caller's report when composed; permission or an unrun check is not proof.

@@ -2,7 +2,7 @@
 
 ## 1. Capture and Reproduce
 
-Record the exact command, arguments, input, expected result, observed result, exit code, working directory, dependency/runtime versions, configuration, and relevant state. Reduce to the smallest deterministic reproduction before forming a theory. If it is intermittent, capture repeated runs and timing/state differences.
+Record command, arguments, inputs, expected/observed results, exit code, working directory, versions, configuration, and state from available evidence. Accept supplied failures without demanding reruns. Use `workflow-authorization` before new reproductions; if no causal observation is available, label theories as hypotheses and name the missing experiment. Use `clarify-change` only for material user-owned expected behavior/target decisions.
 
 ## 2. Read and Rank Evidence
 
@@ -14,7 +14,7 @@ Change one variable at a time: input, environment, configuration, dependency, or
 
 ## 4. Confirm, Fix, Verify
 
-Design a falsifiable experiment: the suspected cause must disappear when removed or must recreate the failure when reintroduced. Apply the narrowest fix; rerun the original repro, check adjacent behavior, and add a regression check that captures the causal contract only when reproduction or test execution is explicitly authorized. Otherwise report verification as unrun and retain the supplied evidence.
+Require a falsifiable causal observation: removing the suspected cause prevents the failure, or reintroducing it recreates the failure. Attributable supplied experiment results count; static plausibility alone does not. Apply a supported fix only within requested scope, keep a regression check, and use matching execution grants for the original repro/nearby checks. Retain failing-before-passing evidence at identified revisions or report the exact unrun gap. Do not downgrade a confirmed cause merely because post-fix verification is unrun; do not call the fix verified either.
 
 ## 5. Stop and Escalate
 

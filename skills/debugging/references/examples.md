@@ -21,7 +21,7 @@ open_risks:
 
 ## Hypothesized From Static Evidence
 
-When no authorized or runnable loop exists, static source/trace analysis MAY produce a hypothesis, but it MUST name the missing experiment and avoid causal confirmation:
+When no causal experiment is evidenced, static source/trace analysis may produce a hypothesis but must name the missing experiment. Attributable user-supplied causal observations count without a mandatory agent rerun:
 
 ```text
 status: hypothesized

@@ -10,7 +10,8 @@ Run this checklist before accepting a diagnosis as complete. Execute automated v
 ## Evidence Check
 
 - [ ] Exact command, inputs, environment, state, expected behavior, and observed output are recorded.
-- [ ] Minimal deterministic reproduction is attempted first when authorized and runnable; otherwise the supplied evidence and missing prerequisite are recorded.
+- [ ] Supplied failures are respected without a mandatory rerun; new reproduction permissions use `workflow-authorization`, and missing evidence remains explicit.
+- [ ] Material expected-behavior/target decisions use `clarify-change`; internal source/evidence review needs no extra approval.
 - [ ] Stack trace is read bottom-up; symptom and cause are distinguished.
 - [ ] Hypotheses are ranked and variables isolated one at a time; static source/trace hypotheses name their missing experiment.
 - [ ] Bisect or binary search is used when practical.
@@ -28,7 +29,9 @@ Run this checklist before accepting a diagnosis as complete. Execute automated v
 - [ ] `status` is exactly `reproduced`, `hypothesized`, `confirmed`, or `fixed`.
 - [ ] Required fields are present and non-empty: `root_cause`, `repro_steps`, `fix`, `verification`, `regression_check`, `open_risks`.
 - [ ] `root_cause` contains non-empty `evidence`.
-- [ ] Open risks and escalation conditions are explicit.
+- [ ] Open risks and escalation conditions are explicit; `fixed` never coexists with an unrun original repro.
+- [ ] Supplementary unrun checks do not invalidate a passing original repro in the same item; supplementary success or stale passing evidence cannot hide an explicitly unrun original repro.
+- [ ] When composed, evidence/status are folded into the caller's report, not another required exact block.
 
 ## Error Format
 

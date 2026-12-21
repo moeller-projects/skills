@@ -59,6 +59,40 @@ open_risks:
     )
     if validate(hypothesis):
         raise SystemExit("static hypothesis with explicit unavailable loop rejected")
+    partial_verification = valid.replace(
+        "- original repro passes",
+        "- original repro passes at the reviewed revision\n- full suite not run: not authorized",
+    )
+    if validate(partial_verification):
+        raise SystemExit("verified original repro rejected because an additional check was unrun")
+    for verification in (
+        "- original repro passes at abc123; full suite not run: not authorized",
+        "- original reproduction passed at abc123, full suite not run: not authorized",
+        "- full suite not run: not authorized; original failure now passes at abc123",
+    ):
+        mixed_verification = valid.replace("- original repro passes", verification)
+        if validate(mixed_verification):
+            raise SystemExit("passing original repro rejected because the same item includes an unrun supplementary check")
+    for verification in (
+        "- original repro not run: not authorized\n- full suite passes",
+        "- full suite passes; original reproduction was not authorized",
+        "- original repro passes at abc123; original repro not run at the reviewed revision",
+    ):
+        unrun_original = valid.replace("- original repro passes", verification)
+        if not any("fixed requires observed" in error for error in validate(unrun_original)):
+            raise SystemExit("supplementary passing check hid an explicitly unrun original repro")
+    unrun_fix = valid.replace("- original repro passes", "- not run: test execution was not authorized")
+    if not any("fixed requires observed" in error for error in validate(unrun_fix)):
+        raise SystemExit("fixed status with explicitly unrun verification accepted")
+    confirmed_unrun_fix = unrun_fix.replace("status: fixed", "status: confirmed")
+    if validate(confirmed_unrun_fix):
+        raise SystemExit("confirmed cause with unrun post-fix verification rejected")
+    supplied = valid.replace(
+        "- evidence: minimal repro and bisect",
+        "- evidence: user-supplied pre-fix failure and causal bisect at abc123; original repro passes at def456",
+    )
+    if validate(supplied):
+        raise SystemExit("attributable supplied causal evidence rejected")
     missing_finding = valid.replace("- finding: stale field name\n", "")
     errors = validate(missing_finding)
     if not any("finding" in error for error in errors):

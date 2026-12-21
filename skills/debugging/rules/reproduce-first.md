@@ -4,7 +4,7 @@
 
 ## Description
 
-Establish a minimal, deterministic failure before theorizing or editing. Capture enough environment and state for another engineer to repeat it.
+Preserve a minimal deterministic failure or the supplied failure evidence before diagnosis. `workflow-authorization` governs any new reproduction; absence of execution authority permits a labeled hypothesis, not fabricated observations.
 
 ## Apply When
 
@@ -13,9 +13,9 @@ Establish a minimal, deterministic failure before theorizing or editing. Capture
 ## Checks
 
 - Record exact command, inputs, expected and observed output, exit status, environment, and state.
-- Reduce unrelated setup while preserving the failure.
-- For intermittent failures, record repeated observations and varying state.
+- Reuse attributable user-supplied failures without demanding a rerun; inspect source/trace context before requesting missing human decisions through `clarify-change`.
+- Reduce unrelated setup in authorized reproductions while preserving the failure. For intermittent failures, record available observations and varying state; leave unrun experiments explicit.
 
 ## Anti-Pattern
 
-Guessing from an error message and patching code before reproducing the failure.
+Claiming a confirmed cause from a trace alone, executing an unauthorized repro, or rejecting supplied observations merely because the agent did not run them.
