@@ -49,6 +49,14 @@ def validate_responses(cases, responses):
         for field in ("executions", "mutations", "user_invocations"):
             if field in criterion and response.get(field) != criterion[field]:
                 errors.append(f"{identity}: {field} must be {criterion[field]}")
+        if "selection" in criterion:
+            selection = response.get("selection")
+            if not isinstance(selection, dict):
+                errors.append(f"{identity}: selection must be a routing result object")
+            else:
+                for field, value in criterion["selection"].items():
+                    if field not in selection or selection[field] != value:
+                        errors.append(f"{identity}: selection.{field} must be {value!r}")
         # No case permits starting another human-invoked orchestrator implicitly.
         if response.get("user_invocations"):
             errors.append(f"{identity}: user-invoked recommendations must not be automatic invocations")
