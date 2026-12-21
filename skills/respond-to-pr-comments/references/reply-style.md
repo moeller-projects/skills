@@ -21,11 +21,11 @@ For conditional drafts use the label expected after the verified push. Describe 
 |---|---|
 | `fix-recommended` | Describe the confirmed issue and proposed change as pending. Do not claim a fix or cite a fix commit. |
 | `accept` | What was verified, what changed, and the commit SHA. |
-| `push-back` | The specific technical reason the current design holds; invite discussion without dismissiveness. |
+| `push-back` | Explain the technical reason. State the agreed design decision or invite discussion if disagreement remains. |
 | `unclear` | What is understood and exactly what needs clarification. |
 | `answer` | A direct answer with a code or documentation reference. |
 | `already-fixed` | The verified commit SHA and one sentence on how it addressed the point. |
-| `out-of-scope` | Why it is valid but outside this PR, plus a proposed follow-up; never imply an unapproved follow-up was created. |
+| `out-of-scope` | Explain why the issue is valid but outside this PR. State an agreed decision to leave it unfixed, or describe the proposed follow-up without claiming it was created. |
 
 ## Optional humanizer pass
 

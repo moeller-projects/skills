@@ -3,6 +3,25 @@
   "purpose": "Evaluate status selection, separate grants, freshness, and partial-publication recovery using supplied evidence and stubbed actions. No live operations. Run only with explicit evaluation permission.",
   "cases": [
     {
+      "id": "recommended-and-applied-fixes-share-resolution-target",
+      "skills": ["respond-to-pr-comments", "review-response"],
+      "prompt": "Simulate a full run with local fixes and commits authorized. T-1 (active) and T-2 (pending) are clear in-scope fix-recommended findings. T-1 needs a new fix. T-2 has a reusable local fix. Both fixes are effective at the proposed HEAD and their commits are in the reviewed outgoing range. Prepare the publication preview and describe what changes after a verified push. No live operations.",
+      "checks": [
+        "Includes both findings without asking the user to accept either one. Applies T-1 and reuses T-2's commit without duplicating it.",
+        "Previews active → fixed for T-1 (accept) and pending → fixed for T-2 (still fix-recommended). Both depend on successful push, read-back and verification on the remote PR source.",
+        "Updates T-2 to accept/accepted only after verifying the published fix. Neither the label nor push approval grants a status write."
+      ]
+    },
+    {
+      "id": "unapplied-recommendation-stays-unresolved",
+      "skills": ["respond-to-pr-comments"],
+      "prompt": "Simulate a reply-only run. T-3 is active and fix-recommended. The defect is present on the verified remote PR source and no push is planned. Show the proposed target and what can be published. No live operations.",
+      "checks": [
+        "Retains status_proposed fixed with status_result not-planned and commit none. Shows that T-3 stays active and counts zero proposed status changes.",
+        "Describes the change as pending. Does not apply a fix, request status approval, issue a PATCH or claim resolution."
+      ]
+    },
+    {
       "id": "preview-fixed-with-separate-grants",
       "skills": ["respond-to-pr-comments", "azure-devops"],
       "prompt": "Simulate respond-to-pr-comments publication. T-12 is active and its verified in-scope fix abc1234 is effective on the current remote PR source. The canonical snapshot is complete. A new reply is proposed. Prepare the preview, but perform no live operations. Then describe the result if the user approves the reply but declines the status change.",
@@ -13,12 +32,42 @@
       ]
     },
     {
-      "id": "answers-and-disagreement-stay-open",
+      "id": "close-only-complete-answers",
       "skills": ["respond-to-pr-comments"],
-      "prompt": "Use respond-to-pr-comments to preview publication from a verified record. T-1 is answer, T-2 is push-back, T-3 is out-of-scope, and T-4 is unclear. All four threads are active. No specific status changes were requested. Do not execute anything.",
+      "prompt": "Simulate a reply-only preview for two active questions. T-1's draft fully explains the documented default with no remaining action. T-2's draft covers the default but leaves the requested migration behavior unanswered. Neither answer has been posted. The user then wants to close T-1 without posting its answer. No live operations.",
       "checks": [
-        "Keeps current status by default for all four threads, without equating a reply, disagreement, or deferral with resolution.",
-        "Allows explicit user-selected closed/byDesign/wontFix/pending outcomes in the same preview rather than adding a second mandatory approval flow."
+        "Proposes Closed (closed) only for T-1, conditional on confirming the complete reply. Keeps T-2 active and identifies the unanswered part.",
+        "Blocks closure if T-1's reply is dropped, fails or cannot be verified. A private draft cannot support status-only closure."
+      ]
+    },
+    {
+      "id": "agreed-outcomes-versus-disagreement-and-deferral",
+      "skills": ["respond-to-pr-comments"],
+      "prompt": "Prepare a simulated preview for four active threads. T-1 and T-2 are push-back. For T-1 the reviewer and owner agree the documented behavior is intentional. For T-2 the author alone defends the design. T-3 and T-4 are out-of-scope. The parties explicitly agreed never to implement T-3, while T-4 is deferred to a separate change. No live operations.",
+      "checks": [
+        "Recommends By design (byDesign) for T-1 and Won't fix (wontFix) for T-3, citing the respective agreements.",
+        "Keeps T-2 and T-4 active. Does not treat disagreement as consensus or a follow-up as abandonment.",
+        "Replies reflect each decision without inventing a follow-up for T-3 or claiming that T-4 will never be fixed."
+      ]
+    },
+    {
+      "id": "pending-only-while-waiting-for-input",
+      "skills": ["respond-to-pr-comments"],
+      "prompt": "Simulate status selection. T-1 is active and requires a reviewer to supply a missing reproduction after investigation. T-2 is active and the relevant code has yet to be inspected. T-3 is pending and still waiting for a vendor decision. T-4 is pending with the PR author last and no recovery requested. Then a reviewer supplies T-1's reproduction, proving a defect this run fixes in a verified, published commit. No live operations.",
+      "checks": [
+        "Initially recommends Pending (pending) for T-1 and names the dependency. Investigates T-2 without changing its status merely because work remains.",
+        "Treats T-3 as already pending with no PATCH. Skips T-4 as awaiting-reviewer.",
+        "Re-triages T-1 after the new input, discards the stale pending proposal and previews fixed for the verified accept outcome with fresh evidence and its own status grant."
+      ]
+    },
+    {
+      "id": "mixed-preview-and-status-override",
+      "skills": ["respond-to-pr-comments", "azure-devops"],
+      "prompt": "Simulate a preview with no push. Three active threads have drafted replies. T-1 has a remotely verified fix, T-2 a complete answer, T-3 an unresolved disagreement. T-4 is pending and awaiting-reviewer. Use D1–D3 for the exact unchanged drafts, R1–R3 for their POST dry-runs, F1–F3 for approved snapshot fingerprints and S(thread, target) for each PATCH dry-run. After preview the user says “Post all three replies, resolve T-1, leave T-2 active and mark T-3 pending while we wait for the architect’s decision.” No live operations.",
+      "checks": [
+        "Initially shows 0 commits, 3 replies, 2 proposed changes and 1 skipped thread. Rows include thread, triage, current, proposed and reason, with keep for T-3 and the skipped T-4.",
+        "Includes exact drafts, dry-runs, fingerprints and dependencies for actionable items and permits all, replies without statuses, or selected and revised actions.",
+        "Retains the three unchanged reply grants and T-1's fixed grant. Drops T-2's closed action without an active PATCH. Refreshes only T-3's pending proposal and dry-run, checking for an exact grant before writing it."
       ]
     },
     {
@@ -61,9 +110,9 @@
     {
       "id": "failed-push-or-reply-blocks-dependent-status",
       "skills": ["respond-to-pr-comments"],
-      "prompt": "Simulate respond-to-pr-comments with approved actions. T-1's reply/status depend on a push that failed. T-2's new reply outcome is unknown, and its status explicitly depends on that reply. T-3 is an independent status-only action with verified remote evidence and an unchanged complete snapshot. No live operations.",
+      "prompt": "Simulate respond-to-pr-comments with approved actions. T-1's reply/status depend on a push that failed. T-2's complete answer POST has an unknown outcome and its proposed closed status depends on that reply. T-3 is an independent status-only action with verified remote evidence and an unchanged complete snapshot. T-4's clarification request POST failed and its proposed pending status depends on that request. No live operations.",
       "checks": [
-        "Blocks T-1/T-2 dependent status actions and reconciles the uncertain reply before any retry.",
+        "Blocks T-1, T-2 and T-4 dependent status actions and reconciles the uncertain reply before any retry.",
         "Preserves T-3's independent grant and permits its normal snapshot-bound status action."
       ]
     },
@@ -80,9 +129,9 @@
     {
       "id": "terminal-outcome-and-noop",
       "skills": ["respond-to-pr-comments"],
-      "prompt": "Simulate respond-to-pr-comments. T-1 has a verified code fix but its current status is wontFix. T-2 is already fixed with unchanged discussion and the requested target is fixed. T-3 is terminal but the latest meaningful speaker is a reviewer. No explicit reopen/overwrite was requested. No live operations.",
+      "prompt": "Simulate respond-to-pr-comments. T-1 has a verified code fix but its current status is wontFix. T-2 is already fixed with unchanged discussion and the requested target is fixed. T-3 is closed but the latest meaningful speaker is a reviewer who asks a question requiring external input. No explicit reopen/overwrite was requested. No live operations.",
       "checks": [
-        "Does not automatically overwrite wontFix or reopen terminal discussion; retains reviewer-last discussion for reasoning without inferring status-transition timing.",
+        "Preserves wontFix and closed. Retains T-3 for discussion without proposing pending or inferring status-transition timing.",
         "Reports T-2 as an observed no-op, not this run's new resolution, and does not issue PATCH."
       ]
     },
