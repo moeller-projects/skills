@@ -1,7 +1,7 @@
 {
   "name": "pr-review",
   "title": "PR Review",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "summary": "Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict.",
   "invocation": "model",
   "compatibility": [
@@ -14,7 +14,11 @@
   "allowed_tools": [
     "read_file"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "work-item-alignment",
+    "workflow-authorization"
+  ],
   "type": "rule",
   "risk_level": "low",
   "requires_network": false,

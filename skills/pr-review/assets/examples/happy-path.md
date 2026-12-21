@@ -9,7 +9,7 @@ Pull request: "Add password reset via email token". Diff touches `src/auth/reset
 1. Read the full diff before opening any file.
 2. Open `src/auth/token-store.ts` only to confirm how `issueToken()` expires tokens.
 3. Verify the suspected defect: the reset endpoint does not invalidate existing sessions after password change — confirmed by tracing `changePassword()` in `src/auth/password.ts`.
-4. Sort findings, fence scope, issue verdict.
+4. Sort findings, fence scope, issue the local advisory verdict without an approval round. Nothing is posted.
 
 ## Output
 
@@ -29,7 +29,7 @@ findings:
   suggestion: consider `/reset` or document the naming choice
 
 out-of-scope:
-- `src/auth/password.ts` uses a deprecated hash work factor — pre-existing, hand to `code-review`
+- `src/auth/password.ts` uses a deprecated hash work factor — pre-existing, hand to `codebase-audit`
 
 not-checked:
 - none

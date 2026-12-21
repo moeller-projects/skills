@@ -1,8 +1,8 @@
 {
   "name": "review-response",
   "title": "Review Response",
-  "version": "1.1.0",
-  "summary": "Verify review feedback against the codebase, then implement or push back with technical reasoning; gate tests on explicit authorization and report unrun verification honestly.",
+  "version": "2.0.0",
+  "summary": "Verify feedback, clarify unresolved intent, and handle authorized independent items without repeated checkpoints.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
@@ -11,7 +11,12 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "test-driven-development",
+    "verification-before-completion",
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "low",
   "requires_network": false,

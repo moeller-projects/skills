@@ -3,7 +3,7 @@
 ## 1. Scope the review
 
 - Obtain the diff: pull request diff, `git diff`, patch file, or staged changeset.
-- If the diff is truncated or unavailable, stop and ask for it. Do not reconstruct the change from the final file state.
+- Obtain the full diff from available authorized refs/files. If it remains unavailable or truncated, report the gap; do not reconstruct the change from final file state. Use `clarify-change` for an ambiguous review target, not for facts you can inspect.
 - Note the stated intent (PR title, description, linked ticket). Review against that intent.
 
 ## 2. Read the changeset
@@ -41,6 +41,7 @@
 - comment: informational review, no merge assertion.
 - List what mattered but could not be checked under `not-checked:`.
 - State residual risk: what could still go wrong after merge, even on approve.
+- Issue the local advisory verdict without a human approval round; posting remains a separate `workflow-authorization` boundary.
 
 ## 7. Re-review
 
