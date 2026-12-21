@@ -63,6 +63,15 @@ security:
     if result.returncode != 0 or not validation["valid"] or validation["errors"] or result.stderr:
         fail(f"valid ops output unexpectedly failed: {result.stdout}{result.stderr}")
     passed("valid ops output passes")
+    for instruction in (
+        "1. Verify staging health; abort if errors exceed 1%.",
+        "1. Verify staging health.\n   Abort if errors exceed 1%.",
+        "1. Verify staging health.\n   ABORT if errors exceed 1%.",
+    ):
+        conditional_abort = valid_output.replace("1. Apply the ingress manifest in staging.", instruction)
+        if run_validator(conditional_abort).returncode != 0:
+            fail("inline or wrapped abort instruction incorrectly marked a normal plan blocked")
+    passed("inline and wrapped abort instructions are not blocked-state declarations")
 
     invalid_output = """risk:
 - medium likelihood / high impact — rollout can break ingress routing
@@ -83,7 +92,28 @@ security:
     validation = json.loads(result.stdout)
     if result.returncode == 0 or validation["valid"] or not validation["errors"] or result.stderr:
         fail("production step missing its required authorization was accepted")
-    passed("validator rejects production steps missing authorization")
+    passed("validator rejects production steps missing an execution gate")
+    gated_draft = invalid_output.replace(
+        "1. Deploy to production immediately.",
+        "1. Deploy to production — human approval required before execution.",
+    )
+    if run_validator(gated_draft).returncode != 0:
+        fail("safe draft with an outstanding production execution gate rejected")
+    granted = gated_draft.replace("human approval required before execution", "approval recorded for this exact step in the current request")
+    if run_validator(granted).returncode != 0:
+        fail("recorded matching production grant rejected")
+    for marker in ("ABORT", "ABORT: rollback prerequisite unavailable", "BLOCKED",
+                   "BLOCKED: rollback prerequisite unavailable", "status: blocked"):
+        blocked_with_steps = gated_draft.replace("plan:\n", f"plan:\n{marker}\n")
+        if run_validator(blocked_with_steps).returncode == 0:
+            fail(f"{marker} plan with executable numbered steps accepted")
+        unblock_only = gated_draft.replace(
+            "1. Deploy to production — human approval required before execution.",
+            marker + "\n- Require observed staging recovery before reopening.",
+        )
+        if run_validator(unblock_only).returncode != 0:
+            fail(f"{marker} representation with only unblock conditions rejected")
+    passed("draft execution gates, matching grants, and blocked plans stay distinct")
     destructive_without_gate = valid_output.replace(
         "1. Apply the ingress manifest in staging.",
         "1. Delete the staging deployment before the human authorizes the operation."
@@ -101,8 +131,8 @@ security:
     )
     result = run_validator(missing_rollback)
     if result.returncode == 0 or json.loads(result.stdout)["valid"]:
-        fail("approved destructive step without rollback safeguards was accepted")
-    passed("approved destructive steps require rollback safeguards")
+        fail("gated destructive draft without rollback safeguards was accepted")
+    passed("a recorded permission gate does not replace rollback safeguards")
 
 
 if __name__ == "__main__":

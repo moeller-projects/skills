@@ -7,7 +7,7 @@ No existing reset flow. Postgres user table."
 
 ## Why This Is the Happy Path
 
-Scope is clear, dependencies are known, no blocking unknowns.
+Scope is clear, dependencies are known, and no blocking unknowns remain. Produce the plan without asking to confirm the same scope again. The done conditions and validation below are future requirements, not executed checks or grants.
 
 ## Expected Output
 

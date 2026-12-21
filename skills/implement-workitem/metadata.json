@@ -1,8 +1,8 @@
 {
   "name": "implement-workitem",
   "title": "Implement Work Item",
-  "version": "2.4.0",
-  "summary": "Implement an Azure DevOps work item with requirement/acceptance-criterion traceability, creator-visible scope decisions, approved spec and plan checkpoints, isolated commits, a draft PR, and OpenSpec finalization.",
+  "version": "4.0.0",
+  "summary": "Implement a work item straight through aligned local work and automatic reviews, preserving scoped authorization, one publication approval, and official OpenSpec gates.",
   "invocation": "user",
   "compatibility": [
     "chatgpt",
@@ -13,10 +13,11 @@
   ],
   "requires": [
     "azure-devops",
+    "clarify-change",
     "concise-output",
     "debugging",
     "discovery",
-    "git-workflow",
+    "git-planning",
     "git-worktrees",
     "plan-execution",
     "pr-body",
@@ -26,7 +27,9 @@
     "technical-writing",
     "test-driven-development",
     "test-strategy",
-    "verification-before-completion"
+    "verification-before-completion",
+    "work-item-alignment",
+    "workflow-authorization"
   ],
   "type": "hybrid",
   "risk_level": "high",

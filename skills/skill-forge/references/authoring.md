@@ -6,6 +6,7 @@ Read this when creating a new skill or rewriting a skill's content.
 
 - [Choose the invocation class](#choose-the-invocation-class)
 - [Compose, don't duplicate](#compose-dont-duplicate)
+- [Separate payload from delivery](#separate-payload-from-delivery)
 - [Ground the skill in real expertise](#ground-the-skill-in-real-expertise)
 - [Spend context wisely](#spend-context-wisely)
 - [Scope coherent units](#scope-coherent-units)
@@ -38,9 +39,54 @@ is user-invoked: it costs no discovery context.
 Shared discipline belongs in exactly one model-invoked primitive. When two skills
 need the same guidance, extract the primitive and link it by name from both
 (Handoffs or an inline "call X" line). A skill that mostly forwards to one or two
-primitives is a thin wrapper: say so in one line instead of copying content. When
-the catalog grows past what the human can remember, add a user-invoked router
-skill that maps situations to skills.
+primitives is a thin wrapper: say so in one line instead of copying content.
+For variable implementations, use `skill-routing` with a task capability and
+verified context, not another human-facing router or a copied provider matrix.
+Keep known canonical primitives explicit; routing everything adds no value.
+
+In this repository, list composed model primitives explicitly in `catalog.json`
+`requires` and regenerate manifests. Do not infer dependencies from English verbs
+or list upstream inputs, downstream recommendations, and user-only workflows as
+required composition. Capability mappings belong in top-level `catalog.json`
+`capabilities`, compiled into the resolver's bundled registry. Register only real
+selection seams; not every skill needs a capability. Rules have a `skill` and
+optional flat string-valued `when` context; overlapping rules are invalid, not
+ordered fallbacks. Target invocation comes from its entrypoint.
+
+Routing candidates are optional, not dependencies of the resolver. A caller that
+actually composes conditional providers must retain their concrete model-invoked
+`requires`; a lookup or recommendation does not install them. Do not remove named
+dependencies in favor of unresolved capabilities. Regenerate manifests and the
+registry together; keep one final caller report, with primitive results as values.
+
+Use `clarify-change` for genuine remaining user decisions and
+`workflow-authorization` for permission handling. Do not create another interview
+cadence, blanket script gate, per-task continuation prompt, or approval ledger in
+each workflow. Internal reviews and evidence checks are automatic gates; approval
+is needed only at an uncovered decision or action boundary.
+
+## Separate payload from delivery
+
+Define the result's consumer, complete domain payload, and delivery separately.
+An `Output Contract` is not automatically a human-chat template. Reuse
+`concise-output` for presentation; declare that composition in `requires` when
+used, rather than copying its delivery policy. Keep it a presentation-only leaf,
+not another decision, permission, or recovery orchestrator.
+
+A composed primitive returns values/references to the caller's existing record.
+Report owners preserve required evidence/traceability and exact consumer formats;
+validators inspect the full relevant payload, not a shortened chat summary.
+Specify inline-only versus a permitted output path in actual agent dispatches,
+with accessible task/spec sections, workspace/revision, relevant constraints,
+return contract, and resume point. Preserve source-specific artifact locations
+and user-only invocation boundaries; saving a report is not invoking
+`session-handoff`.
+
+Treat default assistant-output changes as potential compatibility changes even
+when a CLI/schema stays stable. Update affected callers/examples/evaluations and
+version the actual change; do not weaken validators or add a new renderer just
+to support brief human delivery. Measure actual chat and artifacts, not the
+agent's claimed concision.
 
 ## Ground the skill in real expertise
 
@@ -144,9 +190,11 @@ when deterministic reliability matters. Requirements for agent-facing scripts:
   operations, bounded output size (`--output` file or pagination for large data).
 
 State runtime prerequisites in SKILL.md; use the `compatibility` frontmatter
-field for hard environment requirements. Run a script only when the user
-explicitly requests script execution in the current conversation; otherwise
-inspect it statically without running it.
+field for hard environment requirements. Assess a helper's actual effects with
+`workflow-authorization`: static lint is inspection, requested scaffolding and
+manifest generation are local artifact work, and tests/evaluations, installs,
+packaging, and external writes retain their applicable operation permissions.
+Reuse matching grants; a script filename alone is not a new approval boundary.
 
 ## What never belongs in a skill
 

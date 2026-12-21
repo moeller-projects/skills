@@ -1,8 +1,8 @@
 {
   "name": "verification-before-completion",
   "title": "Verification Before Completion",
-  "version": "1.3.0",
-  "summary": "Back every completion, fixed, or passing claim with fresh verification evidence, or an honest unverified status when execution is not authorized; use before reporting completion or success.",
+  "version": "2.0.0",
+  "summary": "Ground completion claims in applicable observed evidence, with automatic checks and honest unverified status when proof is unavailable.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
@@ -11,7 +11,9 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "low",
   "requires_network": false,

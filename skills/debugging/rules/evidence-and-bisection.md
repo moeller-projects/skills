@@ -14,7 +14,7 @@ Rank hypotheses from observed evidence and narrow one variable at a time. Use bi
 
 - Read stack traces bottom-up and distinguish wrappers from causal frames.
 - Record each experiment and change only one variable.
-- Use `git bisect` or binary search when applicable; preserve the original repro.
+- Plan `git bisect` or binary search when applicable; preserve original state/repro and use `workflow-authorization` before executing state changes or experiments.
 
 ## Anti-Pattern
 

@@ -2,7 +2,7 @@
 
 ## Scenario
 
-Developer asks: "Add E2E tests for the checkout flow using Playwright."
+Developer asks: "Plan E2E coverage for the checkout flow using Playwright."
 
 ## Why This Is an Edge Case
 
@@ -54,6 +54,6 @@ risk:
 
 - E2E tests are planned but explicitly deferred with a reason.
 - Coverage gaps are listed so the team knows what is missing.
-- Lower-cost unit and integration tests are delivered immediately.
+- Lower-cost unit/integration cases are planned immediately, not reported as implemented or run.
 - Deferred case has a clear re-enable condition.
 - Risk is stated so stakeholders can decide whether to unblock environment.

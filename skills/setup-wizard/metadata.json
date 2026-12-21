@@ -1,7 +1,7 @@
 {
   "name": "setup-wizard",
   "title": "Setup Wizard",
-  "version": "1.0.2",
+  "version": "2.0.0",
   "summary": "Turn human-only procedures into interactive bash wizards with captured values and confirmation gates.",
   "invocation": "model",
   "compatibility": [
@@ -11,7 +11,11 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "operations",
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "medium",
   "requires_network": false,

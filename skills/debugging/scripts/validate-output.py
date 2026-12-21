@@ -61,6 +61,17 @@ def validate_text(text: str) -> list[str]:
                 errors.append(f"root_cause must include non-empty {field}")
     if status_value in {"confirmed", "fixed"} and not _field(root, "evidence"):
         errors.append(f"{status_value} requires evidence establishing the causal claim")
+    if status_value == "fixed":
+        # Supplementary checks can neither establish nor contradict the original result.
+        results = re.findall(
+            r"\boriginal (?:repro(?:duction)?|failure|test(?: command)?)\b[ \t]*:?[ \t]+"
+            r"(?:(?:now|still|is|was)[ \t]+)*"
+            r"(pass(?:es|ed)?|fail(?:s|ed|ing)?|(?:did|does) not pass|"
+            r"not run|unrun|unverified|not authorized)\b",
+            _section(text, "verification:"), re.IGNORECASE,
+        )
+        if not results or not all(result.lower().startswith("pass") for result in results):
+            errors.append("fixed requires observed original-repro verification: original repro passes at the changed revision")
     return errors
 
 

@@ -1,12 +1,12 @@
 ---
 name: pr-review
-description: Use when reviewing a pull request, diff, or changeset and producing author-facing review feedback with an approve / request-changes / comment verdict. Do not use for whole-codebase quality or security review (use `code-review`), test coverage review (use `test-strategy`), infrastructure review (use `operations`), or fetching Azure DevOps PR discussion data (use `azure-devops` for the fetch, then return here for the review).
+description: Use when reviewing a pull request, diff, or changeset and producing author-facing review feedback with an approve / request-changes / comment verdict. Do not use for whole-codebase quality or security review (use `codebase-audit`), test coverage review (use `test-strategy`), infrastructure review (use `operations`), or fetching Azure DevOps PR discussion data (use `azure-devops` for the fetch, then return here for the review).
 allowed-tools: read_file
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: PR Review
-  version: "3.0.0"
+  version: "5.0.0"
   summary: Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict.
 ---
 
@@ -19,16 +19,16 @@ Review pull requests, diffs, and changesets. Inspect what actually changed, prod
 
 ## Workflow
 
-1. MUST scope the review to the changeset: read the diff first; open surrounding files to understand the changed lines and to check every caller of a changed contract (`rules/blast-radius.md`). If the diff is unavailable or truncated, ask for it before reviewing.
+1. MUST scope the review to the changeset: obtain and read the full diff first; open surrounding files to understand changed lines and check every caller of a changed contract (`rules/blast-radius.md`). Investigate available refs/files before asking for missing context. Use `clarify-change` only if a material target or intent choice remains; a missing inaccessible diff is a blocker, not evidence.
 2. MUST verify each finding against the actual code before reporting it and state a concrete case: the input or state and the wrong result it produces. If a finding cannot be confirmed from the available context, mark it as a question, not a defect.
 3. MUST sort findings by severity: blocker → major → minor → nit, and number them F1…Fn in that order so authors and fix commits can cite them.
 4. MUST keep pre-existing, untouched code out of findings; list it under out-of-scope instead.
 5. MUST issue exactly one verdict: `approve` only when no blocker or major findings remain; `request-changes` whenever any blocker or major finding exists; `comment` only for informational reviews with no blocker or major finding. A clean review MUST use `findings: - none` and still provide a substantive summary and residual-risk statement.
-6. MUST list what mattered but could not be checked under `not-checked:`, and state residual risk that remains even if the changeset merges as-is.
+6. MUST list what mattered but could not be checked under `not-checked:`, and state residual risk that remains even if the changeset merges as-is. Use `workflow-authorization` for any execution or publication; a review request does not authorize implementation, test/build/restore execution, or posting.
 
 ## Output Contract
 
-Default:
+Complete review payload; human delivery follows `concise-output`. An authorized report-file write does not permit code, Git, or external changes. Without output-write scope, return the required payload inline/internal. Default:
 
 ```text
 verdict: approve | request-changes | comment
@@ -55,7 +55,10 @@ When the changeset is clean, `findings:` contains a single `- none` line instead
 
 - Accepts work from `codebase-onboarding` once the changeset to review is identified.
 - Accepts GitHub or Azure DevOps pull request review requests routed from `azure-devops`.
-- Hand off to `code-review` when the review surfaces systemic code issues beyond the diff.
+- Recommend `codebase-audit` for systemic code issues beyond the diff; keep this review scoped.
+- Use `workflow-authorization` for execution and external posting boundaries.
+- Use `clarify-change` for genuine user-owned scope/intent decisions left after inspection, then resume review. Preserve confirmed findings and their required verdict.
+- When the requested review includes work-item fulfillment, use `work-item-alignment` for the source baseline and complete alignment evidence in the caller's addendum; do not infer fulfillment from a linked title or rewritten spec.
 - Hand off to `test-strategy` when the changeset lacks meaningful coverage for its behavior.
 - Hand off to `review-response` when the author asks you to act on review feedback received from others.
 - Terminal skill for the review artifact itself — the verdict and findings are the final output.
@@ -68,10 +71,11 @@ When the changeset is clean, `findings:` contains a single `- none` line instead
 
 ## Human-in-the-Loop
 
-Request explicit approval before:
-
-- Posting review comments or a verdict to an external system (GitHub, Azure DevOps).
-- Approving a changeset that touches authentication, authorization, payments, or data deletion paths.
+The local advisory verdict needs no human approval, including reviews of
+authentication, authorization, payments, or data deletion. Its evidence and
+severity rules still apply. Posting comments, votes, or verdicts is a separate
+external write: use `workflow-authorization` for that exact target and payload,
+reusing a matching explicit grant rather than asking twice.
 
 ## Validation
 

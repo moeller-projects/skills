@@ -1,11 +1,11 @@
 ---
 name: operations
-description: Use when planning or reviewing CI/CD, infrastructure, containers, Kubernetes, rollout safety, or operational risk. Do not use when the task is pure application refactoring or documentation-only work, or when reviewing application/library security (use `code-review`; operations covers infrastructure, deployment, and cluster security).
+description: Use when planning or reviewing CI/CD, infrastructure, containers, Kubernetes, rollout safety, or operational risk. Do not use when the task is pure application refactoring or documentation-only work, or when reviewing application/library security (use `codebase-audit`; operations covers infrastructure, deployment, and cluster security).
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Operations
-  version: "1.0.7"
+  version: "2.0.1"
   summary: Plan safer delivery across CI/CD, containers, Kubernetes, reliability, threat modeling, and rollback decisions.
 ---
 
@@ -16,12 +16,12 @@ metadata:
 Handle DevOps, CI/CD, containers, Kubernetes, reliability, threat modeling, deployment safety, and operational risk with explicit safeguards.
 
 ## Workflow
-1. MUST define the system boundary, change surface, and operational risk; if scope is unclear, stop until confirmed.
+1. Define the system boundary, target environment, change surface, and operational risk from evidence; use `clarify-change` for material target or risk-tolerance decisions still unresolved.
 2. MUST identify delivery, security, and runtime failure modes.
 3. MUST design the safest plan for build, release, runtime, and rollback.
 4. MUST verify reproducibility, least privilege, and observability needs.
-5. MUST deliver the plan with checks, rollback, and security notes. Each destructive step MUST carry its own explicit human approval; approval for another step or the word production MUST NOT substitute for it.
-6. MUST stop with an explicit `BLOCKED`/`ABORT` representation when prerequisites are absent; do not present executable steps after the abort.
+5. Deliver the plan with checks, rollback, security notes, and step-specific execution gates. Drafting or reviewing a plan does not require deployment approval and does not execute its commands; record existing grants or still-required approval on the affected steps.
+6. Stop dependent execution with an explicit `BLOCKED`/`ABORT` representation when safety prerequisites are absent; list only unblock conditions, not executable deployment steps. Missing execution permission alone may remain a gate in an otherwise safe draft.
 7. MUST preserve the production artifact before destructive work and tie rollback to its exact namespace, cluster/context, and environment. Rollback MUST include a recovery check.
 
 ## Output Contract
@@ -47,28 +47,32 @@ security:
 
 ## Handoffs
 
+- Use `workflow-authorization` for scoped edits, execution grants, and permission reuse; the production/destructive gates below remain mandatory.
+- Use `clarify-change` for remaining material operational decisions, then return to the authorized caller.
 - Accepts work from `codebase-onboarding` once the operational or deployment surface is identified.
 - Accepts work from `spec-writing` when an approved spec includes infrastructure or deployment requirements.
-- Terminal skill — output is the final artifact; no downstream handoff.
+- Return the operational plan/evidence to the caller; perform internal safety and evidence reviews without another human approval round.
 
 ## Error Handling
 
-1. Local: If a check command fails, retry once with verbose output before escalating.
+1. Local: If an authorized check fails, inspect the result and retry only when safe within its grant; reconcile uncertain remote outcomes before retrying.
 2. Flow: Abort the plan if threat model surfaces an unacceptable risk without a mitigation path.
-3. Recovery: Roll back to the last known-good state; preserve rollback artifacts before any destructive step.
+3. Recovery: Preserve rollback artifacts before destructive work. Execute rollback only within the applicable step-specific grant; if absent, hold changes and escalate with the exact recovery plan.
 
 ## Human-in-the-Loop
 
-Stop and request explicit human approval before each affected step:
-- Executing any production deployment or migration; approval MUST be recorded on that step.
-- Running destructive operations (delete, overwrite, drain, scale to zero).
-- Finalizing a rollback that cannot be reversed; preserve artifact and recovery context.
+At execution time, each affected step needs a matching explicit human grant recorded through `workflow-authorization`:
+- Production deployment or migration, with its exact target and consequences.
+- Destructive operations (delete, overwrite, drain, scale to zero), each with its own blast radius and recovery path.
+- Irreversible rollback, with the artifact and recovery context preserved.
+
+Reuse an already-applicable specific grant; another step's approval is not a substitute. Neither approval nor a draft verdict can make failed safeguards or unrun checks pass.
 
 ## Validation Checklist
 
 - [ ] Risks listed before the plan with likelihood and impact.
 - [ ] Every destructive step has a rollback entry with artifact.
-- [ ] Human approval gate present before any production or destructive step.
+- [ ] Execution gates are attached to production/destructive steps; planning was not blocked merely to obtain execution approval.
 - [ ] Unacceptable risk without mitigation aborts the plan.
 - [ ] Every check is a concrete, executable command.
 

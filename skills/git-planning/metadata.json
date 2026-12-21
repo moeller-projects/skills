@@ -1,0 +1,23 @@
+{
+  "name": "git-planning",
+  "title": "Git Planning",
+  "version": "2.1.0",
+  "summary": "Plan safe, disciplined Git history, branching, commit, rebase, recovery, and stacked PR operations.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode"
+  ],
+  "requires": [
+    "clarify-change",
+    "skill-routing",
+    "workflow-authorization"
+  ],
+  "type": "hybrid",
+  "risk_level": "high",
+  "requires_network": false,
+  "maintainer": "Lukas"
+}

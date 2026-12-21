@@ -20,6 +20,18 @@ SCRIPTS = SKILL_DIR / "scripts"
 spec = importlib.util.spec_from_file_location("forge_validator", SCRIPTS / "validate_skill.py")
 validator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validator)
+manifest_spec = importlib.util.spec_from_file_location("forge_manifests", SCRIPTS / "sync_manifests.py")
+manifests = importlib.util.module_from_spec(manifest_spec)
+manifest_spec.loader.exec_module(manifests)
+INSTALLER_PATH = SKILL_DIR.parents[1] / "scripts" / "install.py"
+installer = None
+if INSTALLER_PATH.is_file():
+    installer_spec = importlib.util.spec_from_file_location("skill_installer", INSTALLER_PATH)
+    installer = importlib.util.module_from_spec(installer_spec)
+    installer_spec.loader.exec_module(installer)
+lint_spec = importlib.util.spec_from_file_location("forge_repo_lint", SCRIPTS / "repo_lint.py")
+repo_lint = importlib.util.module_from_spec(lint_spec)
+lint_spec.loader.exec_module(repo_lint)
 INCLUDE_PACKAGING = "--include-packaging" in sys.argv
 
 
@@ -133,6 +145,147 @@ class ForgeValidationTests(unittest.TestCase):
                 self.assertEqual(set(archive.namelist()), {"example-skill/SKILL.md", "example-skill/metadata.json"})
                 self.assertEqual(json.loads(archive.read("example-skill/metadata.json")), self.manifest)
             self.assertEqual(report["file_count"], 2)
+
+
+class ExplicitDependencyTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.invocations = {
+            "consumer-skill": "model", "needed-skill": "model",
+            "leaf-skill": "model", "mentioned-skill": "model", "user-flow": "user",
+        }
+        self.catalog = {}
+        self.capabilities = {}
+        for name, invocation in self.invocations.items():
+            directory = self.root / "skills" / name
+            directory.mkdir(parents=True)
+            (directory / "SKILL.md").write_text(
+                f'---\nname: {name}\ndescription: "Use when checking explicit dependency declarations in this fixture."\n'
+                f'metadata:\n  title: "Fixture"\n  version: "1.0.0"\n  summary: "Dependency fixture."\n  invocation: {invocation}\n'
+                '---\n# Fixture\n\n## Handoffs\n\n- Use `mentioned-skill` as an example, not a dependency declaration.\n',
+                encoding="utf-8",
+            )
+            self.catalog[name] = {"type": "rule", "risk_level": "low", "requires_network": False,
+                                  "maintainer": "Test", "requires": []}
+        self.catalog["consumer-skill"]["requires"] = ["needed-skill"]
+        self.catalog["needed-skill"]["requires"] = ["leaf-skill"]
+        self.save_manifests()
+
+    def save_manifests(self):
+        (self.root / "catalog.json").write_text(json.dumps({"skills": self.catalog, "capabilities": self.capabilities}), encoding="utf-8")
+        for name, block in self.catalog.items():
+            directory = self.root / "skills" / name
+            manifest = manifests.build_manifest(directory, block, self.invocations)
+            (directory / "metadata.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    def test_explicit_dependencies_do_not_depend_on_handoff_wording(self):
+        directory = self.root / "skills" / "consumer-skill"
+        result = manifests.build_manifest(directory, self.catalog[directory.name], self.invocations)
+        self.assertEqual(result["requires"], ["needed-skill"])
+        (directory / "SKILL.md").write_text(
+            (directory / "SKILL.md").read_text(encoding="utf-8").replace("Use `mentioned-skill`", "Recommend `user-flow`"),
+            encoding="utf-8",
+        )
+        self.assertEqual(manifests.build_manifest(directory, self.catalog[directory.name], self.invocations)["requires"], ["needed-skill"])
+
+    def test_invalid_missing_or_user_invoked_dependencies_are_rejected(self):
+        directory = self.root / "skills" / "consumer-skill"
+        for value in (None, "needed-skill", [7], [""], ["missing-skill"], ["user-flow"],
+                      ["consumer-skill"], ["needed-skill", "needed-skill"]):
+            with self.subTest(requires=value):
+                block = {**self.catalog[directory.name], "requires": value}
+                with self.assertRaises(ValueError):
+                    manifests.build_manifest(directory, block, self.invocations)
+        block = dict(self.catalog[directory.name])
+        del block["requires"]
+        with self.assertRaises(ValueError):
+            manifests.build_manifest(directory, block, self.invocations)
+
+    @unittest.skipIf(installer is None, "repository installer is not bundled with a standalone skill")
+    def test_install_closure_uses_generated_transitive_dependencies(self):
+        skills = installer.load_skills(self.root)
+        self.assertEqual(installer.closure(["consumer-skill"], skills),
+                         ["consumer-skill", "leaf-skill", "needed-skill"])
+
+    def test_repo_lint_detects_dependency_drift(self):
+        self.assertFalse(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
+        path = self.root / "skills" / "consumer-skill" / "metadata.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        manifest["requires"] = []
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertTrue(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
+
+    def add_routing_registry(self):
+        directory = self.root / "skills" / "skill-routing"
+        directory.mkdir()
+        template = (self.root / "skills" / "consumer-skill" / "SKILL.md").read_text(encoding="utf-8")
+        (directory / "SKILL.md").write_text(template.replace("consumer-skill", "skill-routing"), encoding="utf-8")
+        self.invocations["skill-routing"] = "model"
+        self.catalog["skill-routing"] = {**self.catalog["consumer-skill"], "requires": ["needed-skill"]}
+        self.capabilities = {"example.resolve": [{"skill": "mentioned-skill"}],
+                             "example.user": [{"skill": "user-flow"}]}
+        self.save_manifests()
+        path = directory / "assets" / "routes.json"
+        path.parent.mkdir()
+        path.write_text(manifests.manifest_text(manifests.build_routing_registry(self.capabilities, self.invocations)), encoding="utf-8")
+        return path
+
+    def test_capability_registry_keeps_user_invocation_and_does_not_replace_dependencies(self):
+        self.add_routing_registry()
+        registry = manifests.build_routing_registry(self.capabilities, self.invocations)
+        self.assertEqual(registry["skills"]["user-flow"]["invocation"], "user")
+        self.assertEqual(set(registry["skills"]), {"mentioned-skill", "user-flow"})
+        self.assertEqual(manifests.build_manifest(self.root / "skills" / "skill-routing",
+                         self.catalog["skill-routing"], self.invocations)["requires"], ["needed-skill"])
+
+    def test_invalid_or_overlapping_capability_registrations_are_rejected(self):
+        for capabilities in (None, {}, {"not-a-capability": [{"skill": "needed-skill"}]},
+                             {"example.resolve": []}, {"example.resolve": [{"skill": "missing-skill"}]},
+                             {"example.resolve": [{"skill": "needed-skill", "when": {"forge": True}}]},
+                             {"example.resolve": [{"skill": "needed-skill", "priority": 1}]},
+                             {"example.resolve": [{"skill": "needed-skill"}, {"skill": "leaf-skill"}]},
+                             {"example.resolve": [{"skill": "needed-skill", "when": {"forge": "github"}},
+                                                  {"skill": "leaf-skill", "when": {"stacked_prs": "enabled"}}]},
+                             {"example.resolve": [{"skill": "skill-routing"}]}):
+            with self.subTest(capabilities=capabilities):
+                with self.assertRaises(ValueError):
+                    manifests.build_routing_registry(capabilities, {**self.invocations, "skill-routing": "model"})
+
+    def test_capability_lint_detects_bundle_drift_but_does_not_require_universal_routing(self):
+        path = self.add_routing_registry()
+        checks = {"capability-registry", "graph-cycle", "graph-user-invoked-handoff"}
+        self.assertFalse(repo_lint.lint(self.root, checks).findings)
+        path.write_text("{}", encoding="utf-8")
+        self.assertTrue(repo_lint.lint(self.root, {"capability-registry"}).findings)
+        path.unlink()
+        self.assertTrue(repo_lint.lint(self.root, {"capability-registry"}).findings)
+
+    @unittest.skipIf(installer is None, "repository installer is not bundled with a standalone skill")
+    def test_router_install_carries_the_registry_without_installing_recommendations(self):
+        self.add_routing_registry()
+        skills = installer.load_skills(self.root)
+        self.assertEqual(installer.closure(["skill-routing"], skills), ["leaf-skill", "needed-skill", "skill-routing"])
+        destination = self.root / "installed"
+        installer.copy_skill("skill-routing", skills, destination, "pi", False)
+        self.assertTrue((destination / "skill-routing" / "assets" / "routes.json").is_file())
+        self.assertNotIn("disable-model-invocation", (destination / "skill-routing" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertFalse((destination / "mentioned-skill").exists())
+        self.assertFalse((destination / "user-flow").exists())
+
+    @unittest.skipIf(installer is None, "repository installer is not bundled with a standalone skill")
+    def test_reinstall_replaces_stale_pi_user_invocation_overlay(self):
+        destination = self.root / "installed"
+        target = destination / "consumer-skill"
+        target.mkdir(parents=True)
+        (target / "SKILL.md").write_text("---\ndisable-model-invocation: true\n---\nold", encoding="utf-8")
+        installer.copy_skill("consumer-skill", installer.load_skills(self.root), destination, "pi", True)
+        self.assertNotIn("disable-model-invocation", (target / "SKILL.md").read_text(encoding="utf-8"))
+        user_text = (self.root / "skills" / "user-flow" / "SKILL.md").read_text(encoding="utf-8")
+        overlaid = installer.overlay(user_text, "pi", "user")
+        self.assertEqual(overlaid.count("disable-model-invocation: true"), 1)
+        self.assertEqual(installer.overlay(overlaid, "pi", "user"), overlaid)
 
 
 if __name__ == "__main__":

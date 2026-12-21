@@ -1,7 +1,7 @@
 {
   "name": "debugging",
   "title": "Debugging",
-  "version": "1.2.0",
+  "version": "2.0.2",
   "summary": "Find and verify root causes of local development failures through deterministic reproduction and evidence.",
   "invocation": "model",
   "compatibility": [
@@ -12,7 +12,9 @@
     "opencode"
   ],
   "requires": [
-    "verification-before-completion"
+    "clarify-change",
+    "verification-before-completion",
+    "workflow-authorization"
   ],
   "type": "hybrid",
   "risk_level": "medium",

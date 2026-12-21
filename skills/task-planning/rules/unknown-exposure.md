@@ -13,7 +13,7 @@ Every unresolved question that affects scope, feasibility, or estimate reliabili
 ## Checks
 
 - Unknowns are collected in a dedicated section with unique IDs (U-01, U-02, ...).
-- Each unknown names what must be resolved and who can resolve it.
+- Each unknown names what must be resolved and who can resolve it. Inspect available facts; use `discovery` for investigation/tradeoffs and `clarify-change` for material human decisions, not a local interview.
 - Tasks that depend on an unresolved unknown are marked as blocked until it is resolved.
 - If an unknown blocks all tasks, the plan stops at surfacing the unknown — no fabricated plan is produced.
 

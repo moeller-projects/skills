@@ -11,7 +11,7 @@ Run this checklist before accepting a spec as complete.
 
 - [ ] Every requirement is testable (no "should", "might", "as needed", "where appropriate").
 - [ ] Every requirement has a unique identifier (REQ-XX).
-- [ ] Conflicting requirements are surfaced as open questions, not silently resolved.
+- [ ] Material behavior/term/audience conflicts use `clarify-change`; facts and settled scope are not re-asked.
 
 ## Acceptance Criteria Check
 
@@ -23,6 +23,8 @@ Run this checklist before accepting a spec as complete.
 
 - [ ] IN scope is explicit.
 - [ ] OUT scope is explicit; nothing is left ambiguous.
+- [ ] Work-item requirements/criteria map through `work-item-alignment`; owner acknowledgment and source/evidence gaps are preserved.
+- [ ] Requested targeted revisions preserve user changes without another overwrite approval; unrequested wholesale replacement uses `workflow-authorization`.
 
 ## Quality Gates Check
 
@@ -32,7 +34,8 @@ Run this checklist before accepting a spec as complete.
 ## Open Questions Check
 
 - [ ] Every unresolved decision is listed as OQ-XX with an owner and due date.
-- [ ] No open questions are resolved by assumption.
+- [ ] No open questions are resolved by assumption; an owner/date alone does not clear a blocking decision.
+- [ ] Internal source/review checks run automatically within their authority; planned or unrun checks are not passing evidence.
 
 ## Error Format
 

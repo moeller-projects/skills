@@ -16,7 +16,7 @@ license: MIT
 compatibility: Requires Python 3.8+ to run scripts/ste_lint.py (stdlib only). The rewriting guidance works without it.
 metadata:
   title: STE Clarity
-  version: "1.0.1"
+  version: "1.1.0"
   summary: Rewrite and lint technical English with ASD-STE100-inspired clarity rules.
   origin: Synthesized from danyuchn/asd-ste100-skill and prithivrajmu/asd-ste100 (both MIT)
 ---
@@ -99,7 +99,9 @@ tense and safety-text details, or source citations.
 ## Process
 
 1. Pick the level (Standard or Strict).
-2. Read the whole input for meaning before rewriting anything.
+2. Read the whole input for meaning before rewriting anything. If a material
+   meaning cannot be recovered from the source, use `clarify-change` before
+   rewriting that passage; do not manufacture a substantive decision.
 3. Scan for the six mechanical habits that make prose hard to parse: synonym
    rotation, hedge stacking, nominalization, marketing adjectives, run-on
    sentences (semicolons, em dashes joining ideas), soft phrasal verbs.
@@ -112,7 +114,10 @@ tense and safety-text details, or source citations.
    echo "$REWRITTEN_TEXT" | python3 scripts/ste_lint.py
    ```
 
-   Fix every advisory-free finding and re-run until clean (exit 0). Review
+   Use `workflow-authorization` for the linter's actual effects. Ordinary static
+   lint needs no new approval round; `--selftest` is test execution and requires
+   applicable test permission. Fix every advisory-free finding and re-run until
+   clean (exit 0). Review
    advisory findings (passive voice, compound tenses) one by one: fix them
    unless a guard rail says to keep them. The linter checks structure only —
    it cannot verify that meaning survived, which is what step 4 is for. Use
@@ -155,6 +160,13 @@ parts and a diagram would obviously beat prose — read
 formats (labels, captions, narration) follows the same STE rules and guard
 rails. Do not build HTML or video unless asked; offering it in one line is
 allowed.
+
+## Handoffs
+
+- Use `clarify-change` for a source-meaning decision that remains unresolved
+  after inspection; preserve the source's confidence and qualifiers.
+- Use `workflow-authorization` before executing helpers; keep static lint
+  distinct from tests, paid services, installs, and rendering side effects.
 
 ## Boundaries
 

@@ -6,7 +6,7 @@ A new API branch was added. Use this skill to propose unit tests for branching l
 
 ## Example 2
 
-A Playwright suite is flaky in CI. Use this skill to stabilize selectors, state setup, and timing so failures become actionable.
+A Playwright suite is flaky in CI. Use this skill to plan deterministic selectors, state setup, and timing remedies; hand test edits to `test-driven-development`.
 
 ## Example 3
 

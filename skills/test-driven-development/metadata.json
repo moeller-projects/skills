@@ -1,7 +1,7 @@
 {
   "name": "test-driven-development",
   "title": "Test-Driven Development",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "summary": "Drive behavior implementation with a failing test first, then minimal passing code and refactoring; use for feature, bugfix, and behavior-change tests.",
   "invocation": "model",
   "compatibility": [
@@ -12,8 +12,12 @@
     "opencode"
   ],
   "requires": [
+    "clarify-change",
+    "codebase-design",
     "test-strategy",
-    "verification-before-completion"
+    "verification-before-completion",
+    "work-item-alignment",
+    "workflow-authorization"
   ],
   "type": "hybrid",
   "risk_level": "medium",

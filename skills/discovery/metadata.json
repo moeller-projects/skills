@@ -1,8 +1,8 @@
 {
   "name": "discovery",
   "title": "Discovery",
-  "version": "1.1.5",
-  "summary": "Explore ambiguous problems, test assumptions, compare options, and produce decision-ready plans.",
+  "version": "2.0.0",
+  "summary": "Investigate unclear problems, pressure-test assumptions, and compare tradeoffs; compose clarify-change for human decisions.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
@@ -11,7 +11,11 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "domain-modeling",
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "medium",
   "requires_network": false,

@@ -11,7 +11,8 @@ timeline:
 - HH:MMZ <actor> — <action/observation>
 
 mitigation:
-1. <what was done to stop the impact>
+1. <what was done or remains proposed, with execution grant/rollback reference>
+- recovery: verified|unverified|unresolved — <observed metric, baseline/threshold, window, or exact gap>
 
 root-cause:
 - trigger: <what started it>
@@ -31,4 +32,5 @@ Rules:
 - Timeline entries are UTC; reconstructed entries are marked `(est.)`.
 - `root-cause:` may say `unknown` — never invent one.
 - Every follow-up has an owner.
-- During live response, re-emit the contract after each status change.
+- `resolved` requires verified recovery evidence; approval cannot waive unresolved symptoms or unrun checks. Unknown root cause remains `monitoring` with a monitoring rule and owned investigation.
+- Update this record after status changes; compose primitive decisions/authorization/evidence here rather than requiring multiple exact output blocks.

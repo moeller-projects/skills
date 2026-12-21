@@ -1,11 +1,11 @@
 ---
 name: incident-response
-description: Use when responding to a live production incident — triage, mitigation-first stabilization, timeline capture, comms, and postmortem follow-ups. Do not use when the task is planned deployment or rollback design (use `operations`), non-urgent code defects (use `code-review`), or writing specs for permanent fixes before the incident is stable.
+description: Use when responding to a live production incident — triage, mitigation-first stabilization, timeline capture, comms, and postmortem follow-ups. Do not use when the task is planned deployment or rollback design (use `operations`), non-urgent code defects (use `codebase-audit`), or writing specs for permanent fixes before the incident is stable.
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Incident Response
-  version: "2.1.4"
+  version: "3.0.2"
   summary: Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups.
 ---
 
@@ -17,11 +17,11 @@ Respond to live production incidents: stabilize first, capture a trustworthy tim
 
 ## Workflow
 1. MUST declare the incident: state severity (SEV1 / SEV2 / SEV3), current impact, and who is affected; if severity cannot be determined, declare the higher severity and downgrade later.
-2. MUST mitigate before diagnosing: stop the bleeding (rollback, feature flag, failover, rate limit) before hunting root cause. If no safe mitigation exists, say so and escalate rather than experimenting in production.
+2. Mitigate before diagnosing: prioritize a safe rollback, feature flag, failover, or rate limit within the applicable production grant. Use `workflow-authorization` before execution; urgency is not authority. If no authorized safe mitigation exists, state the gap and escalate rather than experimenting in production.
 3. MUST capture the timeline as events happen: UTC timestamp, actor, action, observation. Reconstructed timelines are marked as estimates.
 4. MUST keep comms factual: what is impacted, what is being done, next update time. No speculation, no blame.
 5. MUST identify root cause only after mitigation is verified; distinguish trigger, root cause, and contributing factors.
-6. MUST end with follow-ups that have owners; an incident without follow-ups is not closed.
+6. End with owned follow-ups and evidence-based status. Keep an incident investigating/monitoring while symptoms or required evidence remain unresolved; human approval cannot turn an unresolved incident into a resolved one.
 
 ## Severity Guide
 
@@ -47,6 +47,7 @@ timeline:
 
 mitigation:
 1. ...
+- recovery: verified|unverified|unresolved — <on this line, give the observed metric, baseline/threshold and window, or exact gap>
 
 root-cause:
 - ...
@@ -58,29 +59,33 @@ comms:
 - ...
 ```
 
-During live response, emit the contract after each status change. Post-incident, emit it once in resolved form.
+During live response, update the incident record after each status change. Compose authorization, decisions, and verification evidence into this record rather than adding separate exact output blocks. Post-incident, report the actual supported status; do not force `resolved`. A resolved record requires `recovery: verified` with actual baseline/threshold/window evidence; unresolved or unrun recovery checks block resolution.
 
 ## Handoffs
 
+- Use `workflow-authorization` for scoped production actions, destructive mitigations, and external communications; keep the execution gates below.
+- Use `clarify-change` for material impact, target, or mitigation choices that evidence cannot settle; return promptly to the authorized response.
+- Use `verification-before-completion` for mitigation/recovery claims and incorporate its evidence or gaps into the incident record.
 - Hand off to `operations` for permanent infrastructure, deployment, or reliability fixes once the incident is stable.
-- Hand off to `code-review` for the permanent code fix once the fire is out.
+- Hand off to `codebase-audit` for systemic code findings, or `debugging`/`test-driven-development` for a concrete permanent code fix once the fire is out.
 - Hand off to `technical-writing` when the postmortem must become a durable document for a wider audience.
-- Hand off agent-environment lessons from the incident to `session-retro`.
-- Terminal skill during live response — nothing outranks stabilization.
+- Recommend `session-retro` for agent-environment lessons; initiation remains the human's choice.
+- Prioritize stabilization during live response without bypassing authority, rollback, security, or evidence checks.
 
 ## Error Handling
 
-1. Local: If observability is unavailable (no logs, no dashboards), state the blind spot explicitly and fall back to user reports and synthetic checks.
-2. Flow: If a mitigation makes things worse, revert it immediately, record it on the timeline, and return to the last known-good state before trying anything new.
+1. Local: If observability is unavailable, state the blind spot and retain user reports; use synthetic checks only within the applicable execution/access grants and label unrun checks.
+2. Flow: If a mitigation worsens impact, prioritize its recorded rollback within the matching grant and record the result. If rollback is unauthorized or unsafe, stop new changes and escalate immediately.
 3. Recovery: If root cause remains unknown, status MUST remain `monitoring`, include an explicit symptom/baseline/threshold monitoring rule, and assign an owned investigation follow-up — never fabricate a cause or declare `resolved`.
 
 ## Human-in-the-Loop
 
-Request explicit approval before:
+Use `workflow-authorization` at execution time for:
 
-- Any destructive mitigation (data deletion, mass session revocation, draining a region).
-- Declaring an incident resolved while monitoring shows unresolved symptoms.
-- Publishing external communications (status page, customer email).
+- Each production change or destructive mitigation (data deletion, mass session revocation, draining a region), with the exact target, blast radius, and rollback/security review.
+- Publishing external communications, with the exact audience/channel and payload. Drafting an update is not publishing it.
+
+Reuse an applicable specific grant; request only missing authority. Resolution is an evidence gate, not an approvable exception: unresolved symptoms block `resolved` regardless of approval.
 
 ## Validation Checklist
 
@@ -89,7 +94,8 @@ Request explicit approval before:
 - [ ] Timeline entries carry UTC timestamps.
 - [ ] No speculative root cause stated as fact.
 - [ ] Every follow-up has an owner.
-- [ ] Destructive mitigations had explicit approval.
+- [ ] Executed production/destructive mitigations and external communications had matching explicit grants.
+- [ ] Recovery evidence supports the status; unresolved symptoms or unrun checks were not approved into success.
 
 See `tests/validation-checklist.md` for the full checklist.
 
@@ -98,7 +104,7 @@ See `tests/validation-checklist.md` for the full checklist.
 - `assets/templates/output.md` — read during response output formatting.
 - `assets/examples/happy-path.md` — read during a normal incident from declaration through resolution.
 - `assets/examples/edge-case.md` — read when observability is unavailable or the root cause is unknown.
-- `scripts/validate-output.py` — run when validating an incident artifact.
+- `scripts/validate-output.py` — run with UTF-8 input when validating an incident artifact.
 - `tests/run-validation.py` — run only when test execution is explicitly authorized to validate skill output.
 - `tests/validation-checklist.md` — read when checking incident response requirements.
 

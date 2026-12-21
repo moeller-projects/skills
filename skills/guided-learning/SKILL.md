@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Guided Learning
-  version: "1.0.3"
+  version: "2.0.0"
   summary: Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records.
   invocation: user
 ---
@@ -30,13 +30,13 @@ State lives in the directory the skill was started in:
 
 ## Workflow
 
-1. Establish or revisit the mission; confirm before changing it, and log the change as a learning record.
+1. Establish or revisit the mission from the request and workspace. Use `clarify-change` for an unresolved learning goal or preference, not to re-confirm an explicit choice; log an actual mission change within the requested workspace scope. Use `workflow-authorization` for artifact and execution boundaries; a discussion about learning does not itself authorize workspace edits.
 2. Judge the zone of proximal development from `learning-records/` — the next lesson should challenge just enough. If the user names exactly what they want next, teach that.
 3. Gather knowledge from trusted sources (update `RESOURCES.md`); cite them in the lesson.
 4. Build the lesson: short enough to complete in minutes, one tangible win, tied to the mission. For knowledge, minimize difficulty — it eats working memory needed for understanding. For skills, difficulty is the tool — design **effortful retrieval** (recall from memory), spacing across sessions, and interleaving of related topics, with the tightest possible feedback loop (immediate, ideally automatic, feedback on every attempt).
 5. After each lesson, record separate facts: `delivered` (what the lesson presented), `practice_attempted` (what the learner tried), `feedback` (what was corrected), and `demonstrated` (observable evidence the learner can perform or explain the outcome). Never mark an outcome demonstrated merely because a lesson was authored or delivered; advance difficulty only from demonstrated evidence.
 6. Every lesson links related lessons and references, recommends one primary source, and reminds the user to ask follow-up questions.
-7. For quiz questions: answer options of equal length and format, correct position varied — no formatting tells.
+7. For quiz questions: answer options of equal length and format, correct position varied — no formatting tells. Do not route quizzes, retrieval checks, or practice responses through `clarify-change`: its recommendation would reveal the answer. Wait for the learner's attempt before revealing correctness and feedback.
 
 ## Fluency vs Storage
 
@@ -50,12 +50,12 @@ When a question needs real-world judgment, answer what you can, then point at a 
 
 ```text
 lesson:
-  path: <lessons/NNNN-title.html>
+  path: <lessons/NNNN-title.html when written, or not written — discussion only>
   teaches: <the single outcome>
   mission_link: <why this lesson serves the mission>
 practice: <the interactive element and its feedback loop>
 learning_record:
-  path: <path written>
+  path: <path written, or not written — discussion only>
   delivered: <what lesson presented>
   practice_attempted: <what learner tried>
   feedback: <corrections or "none">
@@ -67,12 +67,14 @@ next: <suggested next lesson and why it fits the zone of proximal development>
 
 ## Handoffs
 
+- Use `workflow-authorization` for requested workspace writes or executable practice; lesson creation does not grant test/build/install or external-write permission.
+- Use `clarify-change` only for mission, scope, or teaching preferences after inspection; resume teaching without another confirmation. Keep exercises in this skill's teaching loop.
 - Hand off project documentation requests to `technical-writing`.
 - Hand off fact-gathering the lesson depends on to `research`.
 
 ## Error Handling
 
-1. If the mission is unclear, interview before building any lesson.
+1. If the mission remains unclear after reading the request and records, resolve it with `clarify-change` before building a lesson.
 2. If no trusted sources exist for a claim, mark it as unverified in the lesson rather than asserting it.
 
 ## Validation Checklist
@@ -81,4 +83,5 @@ next: <suggested next lesson and why it fits the zone of proximal development>
 - [ ] One tangible win, completable in minutes, printable and self-contained.
 - [ ] Skills practice uses retrieval, spacing, and immediate feedback.
 - [ ] Claims are cited to sources from `RESOURCES.md`.
-- [ ] A learning record was written and shared components reused.
+- [ ] A learning record was written within the requested workspace scope and shared components reused.
+- [ ] Quiz answers were not exposed through recommendations or clarification menus.

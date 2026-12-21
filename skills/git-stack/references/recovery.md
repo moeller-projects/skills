@@ -59,8 +59,9 @@ policies that reset votes. Tell the owning layer's reviewers what changed.
 
 ## Split, reorder, or drop a layer
 
-These change the chain itself, so plan them with `git-workflow` before touching branches. Bring the
-affected layers, their PRs, and which PRs to retarget or abandon. Typical outcomes:
+These change the chain itself: use `stack-design` for the intended boundaries and `git-planning`
+for safe history changes before touching branches. Bring the affected layers, their PRs, and which
+PRs to retarget or abandon; apply `SKILL.md`'s authorization boundary to those writes. Typical outcomes:
 
 - **Insert** a layer between k and k+1: branch it from layer k and name it `<k>a-<concern>` instead
   of renumbering, because a PR's source branch cannot be renamed. Commit, merge it into layer k+1,
@@ -71,8 +72,9 @@ affected layers, their PRs, and which PRs to retarget or abandon. Typical outcom
 
 ## A pushed layer was rewritten
 
-Someone amended, rebased, or reset a layer that was already pushed, so local and remote disagree. Find
-out which side has what, then ask the user which one wins:
+Someone amended, rebased, or reset a layer that was already pushed, so local and remote disagree.
+Inspect which side has what; honor a settled resolution or use `clarify-change` if ownership/intent
+remains genuinely ambiguous:
 
 ```bash
 git fetch origin
@@ -81,8 +83,8 @@ git log --oneline <layer>..origin/<layer>     # only remote
 ```
 
 Keeping the remote and replaying local work on top of it, or force-pushing the local version, are both
-history rewrites. Follow `git-workflow`'s `rules/history-safety.md`: rescue branch
-(`git branch rescue/<layer> <layer>`), the user's confirmation, and `git push --force-with-lease` only.
+history rewrites. Follow `git-planning`'s history-safety discipline: rescue branch
+(`git branch rescue/<layer> <layer>`), matching rewrite authorization, and `git push --force-with-lease` only.
 
 ## Undo a landing
 

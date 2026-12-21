@@ -1,7 +1,7 @@
 {
   "name": "daily-work-review",
   "title": "Daily Work Review",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "summary": "Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions.",
   "invocation": "user",
   "compatibility": [
@@ -11,7 +11,11 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "toggl-track",
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "high",
   "requires_network": true,

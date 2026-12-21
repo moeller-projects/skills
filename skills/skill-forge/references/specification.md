@@ -30,8 +30,14 @@ Only `SKILL.md` is required. Create optional directories only when used.
 | `metadata` | No | Map of string keys to string values; use reasonably unique keys |
 | `allowed-tools` | No | Space-separated pre-approved tools, e.g. `Bash(git:*) Read` (experimental) |
 
-No other fields are allowed. Parsing note: official tooling uses strict YAML —
-quote values containing `:` and prefer folded blocks (`>`) for long descriptions.
+No other fields are allowed. Repository dependency declarations belong in
+`catalog.json` `requires`, not a new frontmatter list or inferred prose. The
+manifest generator checks that each dependency exists and is model-invoked.
+Repository capability mappings also live in `catalog.json`, not frontmatter;
+`sync_manifests.py` compiles their targets and invocation classes into the routing
+registry without adding optional targets to the installation closure.
+Parsing note: official tooling uses strict YAML — quote values containing `:`
+and prefer folded blocks (`>`) for long descriptions.
 
 ## Body
 

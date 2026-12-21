@@ -1,7 +1,7 @@
 {
   "name": "codebase-onboarding",
   "title": "Codebase Onboarding",
-  "version": "1.0.6",
+  "version": "3.0.0",
   "summary": "Map repository architecture, entry points, conventions, hotspots, and onboarding artifacts for fast execution.",
   "invocation": "model",
   "compatibility": [
@@ -11,7 +11,11 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "concise-output",
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "medium",
   "requires_network": false,

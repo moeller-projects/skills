@@ -57,6 +57,9 @@ When non-interactive, `sync` prints both chains, changes nothing, and exits **0*
 `Sync aborted`. Success here does not mean the sync happened; the required check is for that marker.
 Re-running `gh stack view --json` and comparing state is supplemental diagnostic evidence only.
 
+Inspect both chains and honor an already selected resolution. If a material choice remains,
+use `clarify-change`; apply the chosen path only within `SKILL.md`'s authorization boundary.
+
 Two resolution paths:
 
 - **Keep the remote version.** Drop local tracking and pull the stack back down.
@@ -80,7 +83,8 @@ stacked. If needed, clear that state before retrying.
 ## Restructuring a stack
 
 There is no non-interactive reorder, rename, or removal. `add` run from the wrong branch suggests
-`gh stack modify`, but that is TUI-only. Tear the stack down and rebuild it instead:
+`gh stack modify`, but that is TUI-only. Use `stack-design` for the intended chain and `git-planning`
+for safe history changes, then rebuild only within the authorized local/external mutation scope:
 
 ```bash
 gh stack unstack                       # removes local tracking and the GitHub grouping

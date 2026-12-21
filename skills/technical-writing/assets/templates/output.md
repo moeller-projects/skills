@@ -68,6 +68,6 @@ decision:
 ## Rules
 
 - State purpose and audience before expanding any prose.
-- Use diff format for changes to existing documents.
+- Apply requested targeted revisions in place and show the material diff; preserve unrelated/user-owned content. `workflow-authorization` governs unrequested wholesale replacement.
 - List every gap explicitly; do not silently omit missing information.
-- Every command, path, and step in the output must be verified as accurate.
+- Check every command, path, and step against source; distinguish runtime-verified results from unrun guidance and report exact gaps. Compose primitive evidence into the caller's report.

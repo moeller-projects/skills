@@ -7,7 +7,7 @@ Pager alert: checkout-api 5xx rate jumped from 0.1% to 18% at 14:07Z. Deploy 1f4
 ## Process
 
 1. Declared SEV2 — checkout degraded for a significant subset, no data loss observed.
-2. Mitigated before diagnosing: rolled back 1f42c at 14:16Z, the only change in the window.
+2. With the incident lead's exact production rollback grant and preserved release artifact, rolled back 1f42c at 14:16Z before diagnosing.
 3. Timeline captured live; each mitigation attempt and its effect recorded.
 4. Diagnosis after stabilization: deploy 1f42c required a config key present in staging, absent in production.
 5. Resolved after 9 stable minutes; follow-ups with owners; comms posted to the status page.
@@ -31,7 +31,8 @@ timeline:
 - 14:31Z on-call — declared resolved after 9 stable minutes
 
 mitigation:
-1. Rolled back deploy 1f42c via the standard pipeline (reversible, no data migration involved)
+1. Rolled back deploy 1f42c via the standard pipeline (incident lead's matching production grant; preserved prior release, reversible, no data migration)
+- recovery: verified — checkout 5xx at 0.1% baseline for 9 minutes, 14:22Z–14:31Z
 
 root-cause:
 - trigger: deploy 1f42c introduced a required config key that staging had but production lacked
@@ -41,8 +42,8 @@ root-cause:
 follow-ups:
 - Add config-key validation to the deploy pipeline — owner: platform team
 - Audit staging/prod config drift — owner: platform team
-- Permanent fix for the 1f42c feature behind a flag — owner: checkout team (handed to `code-review`)
+- Permanent fix for the 1f42c feature behind a flag — owner: checkout team (handed to `test-driven-development`)
 
 comms:
-- Status page: "Elevated checkout errors 14:07–14:31Z, resolved by rollback. No payment data lost."
+- Status page: "Elevated checkout errors 14:07–14:31Z, resolved by rollback. No payment data lost." — exact payload/channel approved before publication
 ```

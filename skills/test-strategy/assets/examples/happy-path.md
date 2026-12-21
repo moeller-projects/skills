@@ -2,7 +2,7 @@
 
 ## Scenario
 
-Developer says: "Write tests for the `calculateDiscount(price, couponCode)` function."
+Developer says: "Plan test coverage for `calculateDiscount(price, couponCode)`." Test writing is handed to `test-driven-development`.
 
 ## Input Context
 
@@ -68,4 +68,4 @@ risk:
 - Happy path and edge cases both covered.
 - Coverage gaps are explicit, not hidden.
 - Every case follows GIVEN/WHEN/THEN.
-- Each case is independently runnable.
+- Each case is independently runnable; none is claimed written or passing. Any material ambiguity in negative-price behavior goes through `clarify-change` before choosing its expected result.

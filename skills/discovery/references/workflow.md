@@ -2,10 +2,10 @@
 
 ## Default Flow
 
-1. Frame the problem, scope, and decision that must be made.
-2. Audit assumptions, constraints, blind spots, and missing evidence.
-3. Generate a few strong options and compare tradeoffs.
-4. Recommend the best path and define next actions.
+1. Frame the problem and reuse the supplied scope, constraints, and settled decisions.
+2. Investigate available evidence and audit assumptions, blind spots, and dependencies.
+3. Generate viable options and compare tradeoffs. Supply evidence and the resume point to `clarify-change` for material human choices; do not run a separate discovery interview.
+4. Reconcile returned decisions, recommend the best path, and identify blockers/next actions. Resume the authorized caller without a final reconfirmation round; `workflow-authorization` governs any execution.
 
 ## Fast Path
 

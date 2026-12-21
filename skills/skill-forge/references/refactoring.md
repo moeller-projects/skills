@@ -53,7 +53,13 @@ fields.
 
 ### 5. Scripts
 
-When the user explicitly requests script execution, run each script (or a representative sample). Otherwise inspect scripts statically without running them. In either case, check: non-interactive; `--help`; actionable error messages; structured stdout vs diagnostics on stderr; pinned dependencies; idempotency; bounded output. If the agent would rewrite the same helper logic on every run, extract it into a tested script.
+Inspect each relevant script before choosing how to exercise it. Use
+`workflow-authorization` to classify actual effects and reuse operation grants;
+static lint is not test execution. Do not run unauthorized tests, installs,
+packaging, experiments, or writes merely because refactoring was requested.
+Check non-interactive input, `--help`, actionable errors, structured stdout,
+redacted diagnostics, dependencies, idempotency, and bounded output. Repeated
+helper logic may earn a tested script; record unrun verification honestly.
 
 ### 6. Anti-patterns to fix on sight
 
@@ -66,6 +72,10 @@ When the user explicitly requests script execution, run each script (or a repres
   replace with the specific practice, or delete.
 - A rule stated twice in different files or sections → keep the canonical
   statement and replace every copy with a pointer.
+- Competing interviews or repeated continuation approvals → use `clarify-change`
+  and `workflow-authorization`; keep automatic quality/evidence gates automatic.
+- Installation dependencies guessed from prose → declare composed model
+  primitives in `catalog.json` and regenerate manifests; exclude recommendations.
 
 ## Evaluation-driven iteration
 

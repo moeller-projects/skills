@@ -5,7 +5,7 @@ Run this checklist before accepting a pull request review as complete.
 ## Trigger Check
 
 - [ ] Task is reviewing a pull request, diff, patch, or changeset.
-- [ ] Task is NOT whole-codebase review (`code-review`), test coverage review (`test-strategy`), or infrastructure review (`operations`).
+- [ ] Task is NOT whole-codebase review (`codebase-audit`), test coverage review (`test-strategy`), or infrastructure review (`operations`).
 
 ## Diff Check
 
@@ -39,5 +39,7 @@ Run this checklist before accepting a pull request review as complete.
 
 ## Approval Gate Check
 
-- [ ] External posting of comments or verdicts had explicit user approval.
-- [ ] Approvals on auth, payments, or data-deletion paths had explicit user approval.
+- [ ] External posting of comments, votes, or verdicts had a matching explicit grant; unchanged exact-action approval was not requested again.
+- [ ] Local advisory verdicts, including on auth, payments, and data-deletion paths, did not require human approval.
+- [ ] Unresolved material user decisions used `clarify-change` after inspection without weakening confirmed findings or the verdict.
+- [ ] Work-item fulfillment claims used `work-item-alignment`; missing evidence remained explicit.

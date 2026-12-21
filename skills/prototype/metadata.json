@@ -1,8 +1,8 @@
 {
   "name": "prototype",
   "title": "Prototype",
-  "version": "1.0.2",
-  "summary": "Answer one design question with throwaway, trivially-runnable code, then record the verdict in its spec or ticket; production edits require a separate implementation scope.",
+  "version": "2.0.0",
+  "summary": "Answer one design question with throwaway code; distinguish observed results from unrun experiments and separately scoped design capture.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
@@ -11,7 +11,11 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "discovery",
+    "workflow-authorization"
+  ],
   "type": "hybrid",
   "risk_level": "low",
   "requires_network": false,

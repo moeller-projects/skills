@@ -22,7 +22,7 @@
 | `unclear` | What is understood and exactly what needs clarification. |
 | `answer` | A direct answer with a code or documentation reference. |
 | `already-fixed` | The verified commit SHA and one sentence on how it addressed the point. |
-| `out-of-scope` | Why it is valid but outside this PR, plus the follow-up and whether to record it. |
+| `out-of-scope` | Why it is valid but outside this PR, plus a proposed follow-up; never imply an unapproved follow-up was created. |
 
 ## Optional humanizer pass
 

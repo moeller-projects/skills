@@ -13,7 +13,7 @@ Write-mode support is limited to a fixed set of dry-run-first Azure DevOps creat
 ## Checks
 
 - Supported write behavior stays limited to `scripts/create-work-item.py`, `scripts/create-work-item-comment.py`, `scripts/create-pull-request.py`, and `scripts/create-pr-comment.py`.
-- Write scripts default to dry-run and require explicit confirmation before execution.
+- Write scripts default to dry-run and require `--confirm` for execution; use `workflow-authorization` for the actual scoped grant, without repeating an unchanged exact-action approval.
 - Dry-runs emit a JSON action plan before any mutation.
 - Scripts use fixed Azure DevOps endpoint templates only.
 - Scripts do not accept arbitrary URLs, arbitrary HTTP methods, DELETE, or PR vote/merge/abandon operations.

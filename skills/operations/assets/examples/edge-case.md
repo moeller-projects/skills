@@ -24,8 +24,8 @@ ABORT: deploying without mitigation paths for critical risks is not safe.
 Required before reopening the plan:
 - Charge-flow integration checks pass in staging after separately authorized test execution.
 - A canary or feature-flag strategy limits blast radius.
-- A rollback script exists and its staging verification is separately authorized.
-- The next production deployment has explicit human approval.
+- A rollback script exists with observed staging verification from authorized checks; permission alone is not evidence that recovery works.
+- Before execution, the next production deployment has its matching explicit human grant through workflow-authorization.
 
 checks:
 - [ ] Integration tests pass in CI for payments-service
@@ -44,5 +44,5 @@ security:
 
 - Threat model identified critical risks with no mitigation path.
 - Plan is explicitly aborted, not silently degraded.
-- Abort reason is stated clearly with three concrete resolution items.
+- Abort reason names concrete safety-evidence gaps; even a deployment approval cannot clear them by itself.
 - Does not proceed to partial steps that would leave the system in an inconsistent state.

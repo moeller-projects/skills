@@ -1,0 +1,21 @@
+{
+  "name": "stack-design",
+  "title": "Stack Design",
+  "version": "1.0.0",
+  "summary": "Plan dependency-ordered PR layers and change ownership independently of the hosting tool.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode"
+  ],
+  "requires": [
+    "clarify-change"
+  ],
+  "type": "rule",
+  "risk_level": "low",
+  "requires_network": false,
+  "maintainer": "Lukas"
+}

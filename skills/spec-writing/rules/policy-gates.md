@@ -12,8 +12,8 @@ Identify any governance, compliance, safety, or approval gates that must be sati
 
 ## Checks
 
-- Required reviews or approvals are named clearly.
-- Blocking gates are separated from optional follow-up items.
+- Name actual policy-required approvals; ordinary source/evidence review is automatic, not a new human checkpoint.
+- Separate blocking gates from optional follow-ups. `workflow-authorization` handles permission reuse; `clarify-change` handles material human decisions.
 
 ## Anti-Pattern
 

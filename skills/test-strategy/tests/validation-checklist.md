@@ -4,7 +4,8 @@ Run this checklist before accepting a test plan as complete.
 
 ## Trigger Check
 
-- [ ] Task involves planning, reviewing, or improving test coverage or test quality.
+- [ ] Task involves planning/reviewing coverage or test quality; test writing/behavior implementation goes to `test-driven-development`.
+- [ ] Material expected-behavior decisions use `clarify-change`, not invented outcomes or reconfirmation of settled criteria.
 
 ## Test Plan Check
 
@@ -28,6 +29,8 @@ Run this checklist before accepting a test plan as complete.
 
 - [ ] Remaining coverage risk is stated after the plan.
 - [ ] Gaps that block a release are clearly distinguished from optional coverage.
+- [ ] Planned cases are not claimed written or passing; execution/edit authority uses `workflow-authorization`.
+- [ ] Work-item criterion/source IDs and unverified evidence gaps use `work-item-alignment` within the caller's existing report.
 
 ## Error Format
 

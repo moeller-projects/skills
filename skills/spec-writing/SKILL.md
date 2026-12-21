@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Spec Writing
-  version: "1.1.5"
+  version: "3.0.0"
   summary: Turn requests or azure-devops handoffs into structured, version-aware specs with risk tiers, acceptance criteria, policy gates, and optional OpenSpec proposal output.
 ---
 
@@ -31,14 +31,14 @@ Extract requirements, create structured specs, validate requirement quality whil
 
 ## Workflow
 
-1. Capture goals, constraints, and scope, then choose freeform or OpenSpec output.
-2. Write testable requirements and GIVEN/WHEN/THEN acceptance criteria.
-3. Check ambiguity, policy gaps, risk tier, open questions, and required handoffs.
-4. Deliver the spec, preserving prior versions when changing an existing spec.
+1. Read the supplied goals, constraints, and settled scope; establish work-item authority through `work-item-alignment` when applicable. Choose freeform or OpenSpec output without reconfirming known decisions.
+2. Use `clarify-change` for material behavior, terminology, audience, or scope decisions not settled by evidence. Keep unresolved requirements visibly blocked rather than inventing answers.
+3. Write testable requirements and GIVEN/WHEN/THEN acceptance criteria; review ambiguity, policy gaps, risk tier, and source traceability automatically.
+4. Deliver or apply the requested spec edits through `workflow-authorization`, preserving unrelated content and the baseline/change trail. Report remaining blockers and planned checks, not fictional execution results.
 
 ## Output Contract
 
-Default:
+Complete spec/handoff payload; use `concise-output` for human delivery. Keep requested spec/OpenSpec artifacts at their canonical paths rather than repeating the written spec in completion chat. Default:
 
 ```text
 spec:
@@ -76,16 +76,19 @@ openspec_proposal:
 
 ## Handoffs
 
+- Use `workflow-authorization` for scoped edits and any execution permissions; requested targeted revisions do not need an extra overwrite confirmation.
+- Use `clarify-change` for remaining material human decisions, then resume authoring without a final reconfirmation round.
+- Use `work-item-alignment` for work-item baselines, requirement/criterion mapping, scope-owner acknowledgment, and source freshness. Include its evidence in the spec/report, not a second mandatory output block.
 - Accept normalized `azure-devops` handoff JSON when Azure DevOps context must be converted into a spec or OpenSpec proposal.
 - Hand off to `task-planning` when the spec is stable and the next output must be an executable task breakdown with dependencies and done criteria.
 - Hand off OpenSpec lifecycle work (continue, apply, verify, sync, archive) to the official `openspec-*` skills from `Fission-AI/OpenSpec`; this skill only authors the spec and serializes it into proposal shape.
 
 ## Error Handling
 
-1. Local: If requirements conflict, surface the conflict as an open question rather than resolving it by assumption.
+1. Local: If requirements conflict, preserve both positions and route the actual decision through `clarify-change`; an owner/date alone does not make the spec implementation-ready.
 2. Flow: Skip policy gate checks when no governance rules are defined; note the omission explicitly.
 3. Recovery: Preserve the prior spec version as a baseline when diffing or versioning changes.
-4. Overwrite: If a spec file with the same name already exists, stop and request explicit approval before overwriting. Present a summary of what will change. Do not silently replace existing content.
+4. Existing files: Apply authorized targeted revisions in place and preserve user changes. Use `workflow-authorization` for an unrequested wholesale replacement or newly expanded scope; a matching filename alone is not a new approval gate.
 
 ## Validation Checklist
 
@@ -93,7 +96,8 @@ openspec_proposal:
 - [ ] Every AC follows GIVEN/WHEN/THEN format (see `rules/acceptance-criteria.md`).
 - [ ] Conflicting requirements surfaced as open questions, not resolved by assumption.
 - [ ] IN and OUT scope are both explicit.
-- [ ] Every open question has an owner and due date.
+- [ ] Every open question has an owner and due date; unresolved in-scope decisions block readiness unless explicitly excluded by the user.
+- [ ] Work-item requirements remain authoritative and traceable; requested targeted edits preserve unrelated content.
 
 See `tests/validation-checklist.md` for the full checklist.
 

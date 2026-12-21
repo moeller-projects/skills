@@ -1,11 +1,11 @@
 ---
 name: gh-stack
-description: Manage stacked pull requests with the gh stack GitHub CLI extension — creating, viewing, editing, pushing, submitting, syncing, rebasing, and merging stacks of dependent branches and PRs. Use when asked to split multi-part work into reviewable branch layers, when a user mentions a stack, branch layers, dependent PRs, or gh stack, or when a gh-stack stack is checked out. Do not use for general Git history, branching, or recovery planning without gh stack (use git-workflow), for stacked branches on Azure DevOps or other non-GitHub remotes (use git-stack), or for reviewing PR content (use pr-review).
+description: Manage stacked pull requests with the gh stack GitHub CLI extension — creating, viewing, editing, pushing, submitting, syncing, rebasing, and merging stacks of dependent branches and PRs. Use when asked to split multi-part work into reviewable branch layers, when a user mentions a stack, branch layers, dependent PRs, or gh stack, or when a gh-stack stack is checked out. Do not use for general Git history, branching, or recovery planning without gh stack (use git-planning), for stacked branches on Azure DevOps or other non-GitHub remotes (use git-stack), or for reviewing PR content (use pr-review).
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: GH Stack
-  version: "1.0.5"
+  version: "2.0.0"
   summary: Create, maintain, and merge stacked pull requests with the gh stack CLI extension.
 ---
 
@@ -13,7 +13,11 @@ metadata:
 
 `gh stack` manages an ordered chain of dependent branches and pull requests. Each branch has one PR
 based on the branch below it, so reviewers see only that layer's diff. Use `gh stack view --json` to
-inspect the chain. Before creating a stack, read `references/stack-design.md` to decide its layers.
+inspect the chain. Compose `stack-design` before creating layers or changing their ownership.
+
+Use `workflow-authorization` before mutations or permission requests. Account for compound effects:
+`init` enables rerere, `sync` rebases and pushes, `submit` pushes and creates/updates PRs, and
+`--prune` deletes local branches. Command examples and non-interactive flags are not grants.
 
 ## Setup
 
@@ -26,12 +30,14 @@ git config --get remote.pushDefault    # inspect; do not overwrite existing poli
 git remote -v                          # identify the intended push remote
 ```
 
-If `remote.pushDefault` is unset, choose the intended remote from the repository's documented remote policy or ask before mutating configuration. Verify it exists with `git remote get-url <name>`, then pass `--remote <name>` to every command that supports it. Do not assign `origin` merely because it is conventional; preserve an existing `remote.pushDefault` and never overwrite it implicitly.
-For `checkout` or `trunk` in a multiple-remote repository, an unset
-`remote.pushDefault` is a blocker because those commands lack `--remote`.
-After the intended remote is confirmed, request explicit consent before running
-`git config --local remote.pushDefault <confirmed-name>`; otherwise leave the
-configuration unchanged and do not run the remote-dependent command.
+If `remote.pushDefault` is unset, resolve the intended remote from the request and repository policy;
+use `clarify-change` only if distinct plausible targets remain. Verify it exists with
+`git remote get-url <name>`, then pass `--remote <name>` wherever supported. Do not choose `origin`
+by convention alone or overwrite existing configuration.
+For `checkout` or `trunk` in a multiple-remote repository, an unset `remote.pushDefault` is a blocker
+because those commands lack `--remote`. Use `workflow-authorization` for the specific local config
+change before `git config --local remote.pushDefault <resolved-name>`; an existing matching grant
+suffices. Otherwise leave configuration unchanged and block only the dependent command.
 
 ## Non-interactive use
 
@@ -64,12 +70,10 @@ Agent harnesses differ, so always pass the flags below instead of relying on tha
 
 ## Branch placement
 
-- **Starting multi-part work:** create the stack before writing files. Do not implement every
-  concern on trunk and split it later. Put one dependent concern in each layer, bottom to top.
-- **Editing an existing stack:** check out the layer that owns the change before editing. Never
-  commit a lower layer's concern on the current top branch. Run `gh stack view --json`; if
-  ownership is unclear, inspect `git log --all -- <path>`. Then check out the owner, edit, commit,
-  rebase upstack, and return to top.
+Use `stack-design` for concern boundaries and ownership. Inspect `gh stack view --json` and
+`git log --all -- <path>` before choosing an existing layer. In this GitHub workflow, check out the
+owner, apply its authorized change, commit, rebase upstack, and return to top; do not substitute the
+merge-ripple policy of `git-stack`.
 
 ```bash
 gh stack down                   # or: gh stack checkout api
@@ -184,10 +188,8 @@ an ancestor of the branch.
 `gh stack <command> --help` is authoritative for flags and arguments. Note that
 `gh stack help <command>` does **not** work — it prints the top-level help.
 
-Open the reference whose trigger matches the task; no need to preload all three.
+Open the reference whose trigger matches the task; no need to preload both.
 
-- `references/stack-design.md` — read before creating a stack, when deciding how many layers to
-  use, what belongs in each one, or whether work belongs in a new stack.
 - `references/commands.md` — read when a command fails unexpectedly or you need its preconditions,
   side effects, atomicity, or ordering guarantees.
 - `references/troubleshooting.md` — read on a rebase conflict, after a squash-merge, on local and
@@ -195,8 +197,11 @@ Open the reference whose trigger matches the task; no need to preload all three.
 
 ## Handoffs
 
+- Use `stack-design` for tool-neutral layers and change ownership.
+- Use `workflow-authorization` for operation scope, including config, pushes, PR writes, merging, and cleanup.
+- Use `clarify-change` for a remaining material remote, scope, or recovery choice; resume this workflow afterward without repeating settled choices.
 - Hand off general Git history, branching, commit, rebase, and recovery planning that does not
-  involve the `gh stack` CLI to `git-workflow`.
+  involve the `gh stack` CLI to `git-planning`.
 - Hand off stacked branches on Azure DevOps or plain git remotes to `git-stack`.
 - Hand off pull-request content review to `pr-review`.
 - Hand off live production stabilization to `incident-response`.

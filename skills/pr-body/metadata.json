@@ -1,7 +1,7 @@
 {
   "name": "pr-body",
   "title": "PR Body",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "summary": "Write PR bodies with the smallest clarifying visual, before/after evidence, and an honest call on what merging risks, including explicit verification gaps when proof is not authorized.",
   "invocation": "model",
   "compatibility": [
@@ -15,7 +15,10 @@
     "read_file"
   ],
   "requires": [
-    "verification-before-completion"
+    "clarify-change",
+    "verification-before-completion",
+    "work-item-alignment",
+    "workflow-authorization"
   ],
   "type": "hybrid",
   "risk_level": "low",

@@ -47,6 +47,7 @@ def main() -> None:
     while True:
         updates_url = (
             f"{base_url}/{org_path}/{project_path}/_apis/wit/workitems/{work_item_id}/updates"
+            f"?api-version={lib.API_VERSION}&$top={page_size}&$skip={skip}"
         )
         updates_payload = lib.http_get_json(
             updates_url,

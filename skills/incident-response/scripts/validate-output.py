@@ -2,7 +2,7 @@
 """validate-output.py
 
 Purpose: Validate Incident Response output against the status/severity/impact/timeline/mitigation/root-cause/follow-ups/comms contract.
-Inputs: Contract text on stdin. Use --help for the stdin contract and exit behavior.
+Inputs: UTF-8 contract text on stdin. Use --help for the stdin contract and exit behavior.
 Outputs: "OK" on stdout when valid; diagnostics on stderr and exit status 1 when invalid.
 Side effects: None.
 
@@ -53,6 +53,13 @@ def validate_output(input_text: str) -> list[str]:
             errors.append(f"follow-up missing owner: {line.strip()}")
 
     root_body = sections.get("root-cause", "")
+    if statuses and statuses[0] == "resolved":
+        recovery = re.search(
+            r"(?im)^[ \t]*-[ \t]*recovery:[ \t]*verified[ \t]+—[ \t]+(\S[^\r\n]*)$",
+            sections.get("mitigation", ""),
+        )
+        if not recovery or re.search(r"\b(?:not run|unrun|not authorized)\b", recovery.group(1), re.IGNORECASE):
+            errors.append("resolved requires recovery: verified — <observed baseline/threshold/window evidence>; approval cannot waive unresolved or unrun recovery")
     if statuses and statuses[0] == "resolved" and not root_body.strip():
         errors.append("resolved incident must state a root cause or explicitly say unknown")
     if statuses and statuses[0] == "resolved" and re.search(r"\bunknown\b", root_body, re.IGNORECASE):
@@ -68,10 +75,11 @@ def validate_output(input_text: str) -> list[str]:
 def main() -> None:
     if "--help" in sys.argv[1:]:
         print("Usage: python scripts/validate-output.py < incident-artifact.txt")
-        print("Reads the status, severity, impact, timeline, mitigation, root-cause, follow-ups, and comms sections from stdin.")
+        print("Reads UTF-8 status, severity, impact, timeline, mitigation, root-cause, follow-ups, and comms sections from stdin.")
         print("On valid input prints OK and exits 0; invalid-input diagnostics go to stderr and exit 1.")
         return
 
+    sys.stdin.reconfigure(encoding="utf-8")
     errors = validate_output(sys.stdin.read())
     if errors:
         sys.stderr.reconfigure(encoding="utf-8")

@@ -59,4 +59,5 @@ next:
 - State assumptions before options; options built on unaudited assumptions are unreliable.
 - Generate at least 2 materially different options unless only one is viable.
 - State blind spots explicitly; do not omit risks to make the recommendation look cleaner.
-- Open questions must block or gate the recommendation; list them last.
+- Distinguish unresolved evidence from user decisions; `clarify-change` owns the latter. List blockers last and do not reconfirm settled answers.
+- Proposed experiments/actions remain planned until authorized through `workflow-authorization`; returning to an authorized caller needs no extra approval.

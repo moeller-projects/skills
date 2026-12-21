@@ -15,6 +15,7 @@ The skill must state this explicitly rather than manufacturing false alternative
 - Timeline: must ship in 3 days.
 - Infra budget: $0 additional (no new services this quarter).
 - Current stack: Postgres already in use; no Redis instance.
+- Available job telemetry shows fewer than 1000 jobs/day. The future growth/retention policy is not settled.
 
 ## Expected Output
 
@@ -25,7 +26,7 @@ problem:
 - success-bar: jobs enqueue and process reliably without dropping work on restart
 
 assumptions:
-- job volume is low-to-medium (< 1000 jobs/day) — risk: high if volume spikes; revalidate
+- current volume is below 1000 jobs/day per telemetry; assuming it stays there is high risk if growth accelerates
 - Postgres transactional guarantees are sufficient for at-least-once delivery — risk: low
 - no Redis means provisioning Redis is not an option this sprint — risk: low (budget constraint confirmed)
 
@@ -45,9 +46,8 @@ recommendation:
 - blind-spots: monitor DB load and revisit if volume trends toward >10k jobs/day
 
 next:
-- evaluate pg-boss vs custom advisory lock implementation (2 hours)
-- open: what is the expected job volume per day? (determines whether Postgres queue
-  is safe long-term or a 6-month bridge solution)
+- inspect existing queue/library constraints before selecting implementation details; any experiment stays planned until authorized
+- open: use clarify-change for the required growth/retention horizon after inspecting available volume evidence; return the decision to the caller
 ```
 
 ## Why This Is Correct
@@ -55,4 +55,4 @@ next:
 - Only one viable option given hard constraints.
 - Alternatives ruled out are stated with explicit reasons, not silently dropped.
 - Blind spots are called out.
-- Open question surfaces the volume assumption that determines long-term viability.
+- Available volume facts are inspected by the agent; the remaining policy decision uses `clarify-change`.

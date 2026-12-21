@@ -32,9 +32,9 @@ changes:
 - AGENTS.md — added "Database Migrations" section (skeleton with gaps marked)
 
 gaps:
-- migration tool not identified (Flyway? Liquibase? custom script?) — ask developer
-- rollback command not confirmed — do not document until verified
-- test environment migration behavior unknown — needs clarification
+- migration tool not identified after inspecting repository config/CI — unavailable source, not a user lookup task
+- rollback command not established from source — do not invent or execute it
+- test-environment migration policy remains material and user-owned — use clarify-change, then return to this authorized targeted update
 
 DRAFT SKELETON (do not publish until gaps are filled):
 
@@ -57,4 +57,4 @@ DRAFT SKELETON (do not publish until gaps are filled):
 - Delivers a useful skeleton without fabricating unverified steps.
 - Marks every gap explicitly with TODO comments.
 - Does not publish speculative commands that could break production.
-- Flags the draft status clearly so it is not used prematurely.
+- Flags the draft status clearly so it is not used prematurely; the targeted AGENTS.md edit needs no redundant overwrite approval and preserves unrelated text.

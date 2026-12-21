@@ -1,9 +1,9 @@
 {
   "name": "clarify-change",
   "title": "Clarify Change",
-  "version": "1.1.1",
-  "summary": "Resolve scope, unknowns, and user decisions through an illustrated, one-question-at-a-time interview before or after spec/OpenSpec artifact creation.",
-  "invocation": "user",
+  "version": "2.0.0",
+  "summary": "Resolve genuine user decisions with examples and a recommendation, then return to the authorized workflow without redundant confirmation.",
+  "invocation": "model",
   "compatibility": [
     "chatgpt",
     "codex",
@@ -12,10 +12,9 @@
     "opencode"
   ],
   "requires": [
-    "discovery",
-    "verification-before-completion"
+    "work-item-alignment"
   ],
-  "type": "hybrid",
+  "type": "rule",
   "risk_level": "low",
   "requires_network": false,
   "maintainer": "Lukas"

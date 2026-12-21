@@ -1,0 +1,24 @@
+{
+  "name": "codebase-audit",
+  "title": "Codebase Audit",
+  "version": "3.0.0",
+  "summary": "Audit subsystem correctness, security, maintainability, and measured performance; return evidence-backed findings without applying fixes.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode"
+  ],
+  "requires": [
+    "clarify-change",
+    "codebase-design",
+    "concise-output",
+    "workflow-authorization"
+  ],
+  "type": "rule",
+  "risk_level": "medium",
+  "requires_network": false,
+  "maintainer": "Lukas"
+}

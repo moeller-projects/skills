@@ -14,6 +14,7 @@ Every operational plan MUST define failure handling, rollback triggers, and reco
 
 - Rollback steps are realistic for the proposed change.
 - Recovery checks and stop conditions are clear.
+- Preserve the exact artifact plus cluster/context, namespace, and environment before destructive work; the rollback grant and its recovery evidence are assessed separately from drafting the plan.
 
 ## Anti-Pattern
 

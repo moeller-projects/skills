@@ -29,7 +29,7 @@ entrypoints:
 - <main entry point> — <what it starts>
 
 conventions:
-- build/test/lint — <verified commands or "unavailable">
+- build/test/lint — <source-inspected commands, observed results if supplied, or "unavailable">
 
 hotspots:
 - <top file or area> — <why it matters first>
@@ -43,4 +43,5 @@ agent_artifacts:
 - State inaccessible paths explicitly; do not silently skip them.
 - Base conventions only on observed patterns, not assumptions.
 - Hotspots must have a concrete reason (high churn, cross-cutting, critical path).
-- Agent artifacts must be immediately usable without further clarification.
+- Point to immediately usable observed artifacts; do not silently create persistent docs or execute discovered commands (`workflow-authorization`).
+- Resolve material target/audience/term decisions through `clarify-change`; label remaining evidence gaps rather than fabricating a complete map.

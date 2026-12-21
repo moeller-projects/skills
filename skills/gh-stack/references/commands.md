@@ -31,8 +31,9 @@ branch does not exist, it is created from the trunk; each later new branch is cr
 branch immediately before it. There is no separate adopt mode — existence decides. `--base`
 selects a non-default trunk.
 
-`init` also enables `git rerere`. Under a TTY the first run in a repo asks for confirmation; set
-`git config rerere.enabled true` beforehand to skip it.
+`init` also enables `git rerere`; include that configuration side effect in `SKILL.md`'s authorization
+assessment. Under a TTY the first run asks for confirmation; with the matching configuration grant,
+set `git config rerere.enabled true` beforehand to avoid the tool prompt.
 
 ## add
 

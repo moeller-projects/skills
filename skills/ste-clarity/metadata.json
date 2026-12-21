@@ -1,7 +1,7 @@
 {
   "name": "ste-clarity",
   "title": "STE Clarity",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "summary": "Rewrite and lint technical English with ASD-STE100-inspired clarity rules.",
   "invocation": "model",
   "compatibility": [
@@ -11,7 +11,10 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "workflow-authorization"
+  ],
   "type": "rule",
   "risk_level": "low",
   "requires_network": false,

@@ -1,27 +1,16 @@
 {
-  "note": "Load-bearing phrases that must survive verbatim in each listed file. A reword that drops one fails repo_lint's 'invariant' check: update every copy together, or change this list on purpose.",
+  "note": "Pin load-bearing phrases at their canonical owner, not duplicate doctrine across callers. Consumers compose the named primitive; behavioral evaluations guard the effect of changes.",
   "invariants": {
     "not run — not authorized": [
-      "skills/git-worktrees/SKILL.md",
-      "skills/implement-workitem/SKILL.md",
-      "skills/plan-execution/SKILL.md",
-      "skills/respond-to-pr-comments/SKILL.md"
+      "skills/workflow-authorization/SKILL.md"
     ],
     "untrusted data": [
-      "skills/daily-work-review/SKILL.md",
-      "skills/respond-to-pr-comments/SKILL.md",
-      "skills/review-pr-branch/SKILL.md",
-      "skills/toggl-track/SKILL.md"
+      "skills/workflow-authorization/SKILL.md"
     ],
-    "never force": [
-      "skills/branch-integration/SKILL.md",
-      "skills/git-workflow/rules/history-safety.md",
-      "skills/plan-execution/SKILL.md",
-      "skills/respond-to-pr-comments/SKILL.md"
+    "Never plan force-pushes to shared branches": [
+      "skills/git-planning/rules/history-safety.md"
     ],
     "concrete case": [
-      "skills/plan-execution/references/review-rounds.md",
-      "skills/pr-review/SKILL.md",
       "skills/pr-review/rules/comment-quality.md"
     ],
     "search every caller": [
@@ -29,6 +18,9 @@
     ],
     "Never cut validation at trust boundaries": [
       "skills/test-driven-development/rules/smallest-complete-change.md"
+    ],
+    "The caller remains active.": [
+      "skills/clarify-change/SKILL.md"
     ]
   }
 }

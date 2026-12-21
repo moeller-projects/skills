@@ -113,3 +113,5 @@ validation:
 - Mark `estimate_reliability: low` whenever the task depends on an unresolved unknown or unvalidated assumption.
 - Unknowns live in the `unknowns:` section, not inside task titles.
 - Critical path must list task IDs in order, not just name the area of risk.
+- Reuse settled scope; material human decisions compose `clarify-change`. Planned validation does not grant execution (`workflow-authorization`).
+- Work-item plans include `work-item-alignment` evidence in the caller's existing artifact/report, not another required output block.

@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Domain Modeling
-  version: "1.0.2"
+  version: "2.0.0"
   summary: Keep the project's shared language sharp; propose glossary terms and ADRs, and mutate artifacts only when explicitly requested.
   invocation: model
 ---
@@ -29,11 +29,11 @@ Maintain a shared language between user and agent so both stop translating jargo
 
 ## Workflow
 
-1. **Challenge against the glossary.** When a term conflicts with existing glossary language, call it out immediately: "Your glossary defines X as A, but you seem to mean B — which is it?"
-2. **Sharpen fuzzy language.** When terms are vague or overloaded, propose a precise canonical term: "Do you mean the Customer or the User? Those are different things."
-3. **Stress-test with scenarios.** Invent concrete edge-case scenarios that force precision about boundaries between concepts.
-4. **Cross-reference with code.** When the user states how something works, check whether the code agrees; surface contradictions: "The code cancels entire Orders, but you said partial cancellation is possible — which is right?"
-5. **Update only when authorized.** If the user explicitly requests a glossary edit, write the resolved term to `GLOSSARY.md` immediately (create lazily, follow `GLOSSARY-MAP.md` when present). If the user explicitly requests an ADR, record it in `docs/adr/`. Otherwise return the proposed definition or decision in the output contract without mutating files. A glossary contains definitions only: no specs, scratch notes, or implementation details.
+1. **Check the glossary and code.** Read the relevant definitions and behavior before treating a term as unresolved. Surface contradictions with their sources.
+2. **Sharpen fuzzy language.** Propose precise canonical terms; keep ordinary code-naming choices agent-owned when the domain meaning is settled.
+3. **Stress-test with scenarios.** Invent concrete edge cases that expose meaningful boundaries between concepts.
+4. **Resolve remaining meaning.** Use `clarify-change` when evidence leaves a genuine domain or authority decision for the user. Resume with its resolved definitions; do not re-confirm them.
+5. **Update only when authorized.** Use `workflow-authorization` for the requested artifact scope. Write resolved terms to `GLOSSARY.md` when the glossary edit is requested (create lazily, follow `GLOSSARY-MAP.md` when present); record an ADR in `docs/adr/` only when requested. Discussion returns proposals without mutating files. A glossary contains definitions only: no specs, scratch notes, or implementation details.
 6. **Offer ADRs sparingly** — only when all three hold: the decision is hard to reverse, surprising without context, and the result of a real trade-off. Numbered `docs/adr/NNNN-<dash-case-title>.md`.
 
 ## Output Contract
@@ -44,7 +44,7 @@ terms_resolved:
   definition: <one or two sentences, no implementation detail>
   replaced: <fuzzy or conflicting usage, or "none">
 adrs:
-- <NNNN-title — the decision and the trade-off recorded, or "none">
+- <proposed ADR or recorded NNNN-title — decision and trade-off; distinguish proposed from written, or "none">
 contradictions:
 - <glossary-vs-code or user-vs-code mismatch surfaced, or "none">
 ```
@@ -52,12 +52,14 @@ contradictions:
 ## Handoffs
 
 - Hand off module-shape questions the terminology exposes to `codebase-design`.
-- Hand off decisions that need a full design interview to `discovery`.
+- Use `clarify-change` for unresolved user-owned meanings or conflicting sources after inspection.
+- Use `workflow-authorization` for artifact-edit permission; settled terminology is not an edit grant.
+- Hand off broad option exploration to `discovery`, not a second decision interview.
 
 ## Error Handling
 
-1. If the user rejects a proposed term, return the rejection reason as a decision-record candidate; write an ADR only when explicitly requested and when the decision is hard to reverse, surprising, and a real trade-off. Link `decision-mapping` when available.
-2. If the codebase contradicts both the glossary and the user, surface the three-way mismatch and ask which is authoritative before proposing any file mutation.
+1. If the user rejects a proposed term, retain the reason as a decision-record candidate; the ADR criteria and edit boundary still apply. Recommend the user-invoked `decision-mapping` for a larger unresolved effort; do not start it.
+2. If the codebase contradicts both the glossary and the user, carry the three-way mismatch to `clarify-change` rather than silently choosing an authority.
 
 ## Validation Checklist
 

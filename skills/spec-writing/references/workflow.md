@@ -2,10 +2,10 @@
 
 ## Default Flow
 
-1. Capture the goal, scope, constraints, and stakeholders.
-2. Convert the request into explicit requirements and acceptance criteria.
-3. Audit for ambiguity, missing decisions, and policy gates.
-4. Document open questions and any required version or diff notes.
+1. Read the goal, settled scope, constraints, and stakeholders; do not reconfirm supplied decisions.
+2. Resolve remaining material behavior, audience, term, and scope decisions through `clarify-change`, then convert the request into requirements and acceptance criteria.
+3. Review ambiguity, policy gates, and source coverage automatically. A draft can show unresolved items; it is not implementation-ready while in-scope decisions remain open.
+4. Apply requested targeted revisions under `workflow-authorization`, preserving user changes and the baseline/diff trail; require matching authority for an unrequested wholesale replacement.
 5. If `output_format=openspec`, serialize the completed spec into an OpenSpec proposal folder shape and delta files.
 
 ## ADO Handoff Flow
@@ -13,8 +13,8 @@
 1. Validate the handoff JSON — confirm it is well-formed and `producer` is `azure-devops`.
 2. Extract `work_item.title`, `work_item.description`, and `work_item.acceptance_criteria` as the primary inputs.
 3. Extract `pr_comments[].content` as review context only — list it under Review Context in the spec, never under requirements.
-4. Treat the extracted fields as the inputs for Default Flow step 1 (goal, scope, constraints, stakeholders are satisfied by the handoff data), then continue from step 2 onward.
-5. If `work_item.acceptance_criteria` is empty or missing, skip AC generation and add an open question: "Acceptance criteria were missing from the handoff — confirm before implementation starts."
+4. Use `work-item-alignment` to establish source identity, authority, completeness, and traceability. The handoff does not automatically settle every scope or stakeholder decision; continue Default Flow using only supported inputs.
+5. If acceptance criteria are missing, inspect the available source or report them unavailable; do not invent criteria. Use `clarify-change` for remaining owner decisions and keep dependent readiness blocked.
 
 ## Fast Path
 

@@ -4,7 +4,7 @@ Run this checklist before accepting a delivery plan as complete.
 
 ## Trigger Check
 
-- [ ] Scope is confirmed — spec or brief exists before task breakdown begins.
+- [ ] Settled scope/spec/brief is reused without a new confirmation; unresolved material human choices use `clarify-change`.
 - [ ] Task is NOT writing requirements or acceptance criteria — use spec-writing first.
 
 ## Task Quality Check
@@ -40,7 +40,9 @@ Run this checklist before accepting a delivery plan as complete.
 ## Validation Check
 
 - [ ] Validation steps cover the full delivery, not just individual tasks.
-- [ ] Validation is concrete and executable.
+- [ ] Validation is concrete and executable, but remains planned until authorized through `workflow-authorization`.
+- [ ] Work-item tasks retain `work-item-alignment` source mapping and acknowledged scope deltas in the same report.
+- [ ] Internal coverage/evidence review is automatic; primitive reports are not duplicated as mandatory exact blocks.
 
 ## Error Format
 
