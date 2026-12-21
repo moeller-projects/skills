@@ -4,12 +4,12 @@ Procedure for step 7's whole-branch review. Adapted from the task-to-pr review l
 
 ## Reviewer independence
 
-Use, in order: a fresh reviewer subagent that receives no session history; a new headless run of the agent CLI given only the brief below; inline review recorded in the ledger and output as `not independent`. A forked context that carries this session is not fresh.
+Prefer a fresh reviewer subagent with no session history when the user/harness permits it. An already-authorized fresh headless run is another option; do not launch one to evade delegation or evaluation restrictions. Otherwise perform a separate inline pass recorded as `not independent`, without seeking approval merely for the substitution. A forked context carrying this session is not fresh. These internal reviews do not grant tests, builds, restores, or evaluations.
 
 ## Reviewer brief
 
 > Review the branch at `<workspace path>`: diff `<recorded base SHA>..HEAD` against the spec at `<spec path>`. This is review round `<N>`. Change no code and run nothing that writes.
-> Apply `pr-review`, including its `rules/blast-radius.md`, and return only its output block. Every defect needs a concrete case.
+> Apply `pr-review`, including its `rules/blast-radius.md`, and return findings, verdict, evidence limits, and risks for the controller's report. Every defect needs a concrete case.
 > These decisions are made; report one again only with a new concrete case: `<ledgered decisions, or none>`.
 
 ## Judge every finding
@@ -18,8 +18,8 @@ Use, in order: a fresh reviewer subagent that receives no session history; a new
 - **False positive:** prove it with a concrete case from the code; ledger `Decision: <finding> — false positive — <case>`.
 - **Intended:** cite the spec clause, acceptance criterion, or earlier ruling; ledger `Decision: <finding> — intended — <source>`.
 
-Do not accept a finding because it was written down, and do not reject one because it is extra work. When intent cannot be settled from the spec, ledger, or repository, ask that one question and continue with the rest.
+Do not accept a finding because it was written down, and do not reject one because it is extra work. Investigate facts first. When material intent remains unresolved, use `clarify-change`, preserve affected blockers, and continue independent authorized work. Resume covered fixes automatically once settled; scope-owner evidence and missing operation grants still follow their canonical primitives.
 
 ## Stop
 
-Stop when a round reports no `blocker` or `major` finding. After three rounds with such findings still open, stop and surface them with the round history; further rounds need the user's decision.
+Stop when a round reports no `blocker` or `major` finding. After three rounds with such findings still open, surface them and the round history. Use `clarify-change` for a genuinely unresolved scope/next-step decision, not a generic approval of the review; preserve confirmed defects and do not claim a clean final review.

@@ -1,11 +1,11 @@
 ---
 name: git-worktrees
-description: Set up an isolated workspace before feature work or plan execution so changes never touch the user's current checkout. Use when starting feature work that needs isolation, before executing an implementation plan, or when the user asks for a worktree. Detect existing isolation first, prefer the harness's native worktree tool, and fall back to git worktree only when no native tool exists. Do not use for branch, commit, rebase, or history planning (use git-workflow), for stacked PRs (use gh-stack or git-stack), or for deciding how finished work is integrated (use branch-integration).
+description: Set up an isolated workspace before feature work or plan execution so changes never touch the user's current checkout. Use when starting feature work that needs isolation, before executing an implementation plan, or when the user asks for a worktree. Detect existing isolation first, prefer the harness's native worktree tool, and fall back to git worktree only when no native tool exists. Do not use for branch, commit, rebase, or history planning (use git-planning), for stacked PRs (use gh-stack or git-stack), or for deciding how finished work is integrated (use branch-integration).
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Git Worktrees
-  version: "1.0.4"
+  version: "2.0.0"
   summary: Establish an isolated, verified-clean workspace before starting implementation work.
 ---
 
@@ -13,7 +13,7 @@ metadata:
 
 ## Purpose
 
-Ensure implementation happens in an isolated workspace, protecting the user's current checkout. Detect existing isolation first, prefer native harness tools, and fall back to git worktree — never fight the harness, never eyeball detection.
+Ensure implementation happens in an isolated workspace, protecting the user's current checkout. Detect and reuse existing isolation, prefer native harness tools, and fall back to git worktree. Use `workflow-authorization` for scoped creation/setup grants and `clarify-change` only for unresolved user decisions; neither a handoff nor a repeated check requires renewed permission.
 
 ## Workflow
 
@@ -25,20 +25,20 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 git rev-parse --show-superproject-working-tree 2>/dev/null   # submodule guard
 ```
 
-   If `GIT_DIR != GIT_COMMON` and not inside a submodule, you are already in a linked worktree — do not create another; report the path and branch and skip to step 4. A submodule checkout is a normal repo, not isolation.
-2. If not isolated, create a worktree only when the user explicitly requested one or consented to its creation. A location preference alone is not consent; ask before creating. If declined, work in place.
+   If `GIT_DIR != GIT_COMMON` and not inside a submodule, you are already in a linked worktree — do not nest another. Verify its repository/branch matches the caller's intended workspace, preserve existing provenance, then skip to step 4. Resolve genuine conflicts through `clarify-change`, not silent adoption. A submodule checkout is a normal repo, not isolation.
+2. If not isolated, reuse a matching explicit worktree-creation grant or collect the missing grant once through `workflow-authorization`. A location preference alone is not consent. Combine related known missing creation/setup permissions in one request, recording each operation separately. If creation is declined or denied, preserve the current checkout and report blocked; work in place only with explicit authorization for that target, never as a silent fallback.
 3. Create the workspace, in this order of preference:
    - Native harness tool first (an `EnterWorktree`-style tool, a `/worktree` command, or a `--worktree` flag). Native tools own placement, branching, and cleanup; bypassing them creates phantom state the harness cannot see or manage.
-   - Only with no native tool available, `git worktree add`. Directory choice: explicit user preference beats an existing project-local `.worktrees/` (preferred) or `worktrees/`, which beats the `.worktrees/` default at project root. For a project-local location, verify the directory is ignored (`git check-ignore`). If it is not ignored, request separate explicit consent before modifying the current checkout's `.gitignore`; do not commit that change without explicit consent. An external location is not subject to the repository's ignore rules and needs no ignore check or `.gitignore` consent.
-   - Record provenance immediately: `origin: native|git-worktree`, `owner: harness|this workflow|user`, `created_at`, absolute `path`, `branch`, and `base_branch` (or `detached`). A path alone is not proof of ownership. Pass this record unchanged to `branch-integration`; unknown, user-owned, host-managed, or missing provenance means preserve the workspace.
-4. Before any implementation or setup, run `git status --short` and inspect staged, modified, and untracked paths. If the workspace was pre-existing, do not begin unrelated implementation while it contains user changes; report the paths and ask whether to preserve, move, or stop. Cleanliness is independent of test authorization.
-5. Run project setup only when separately authorized: dependency installation/restores require an explicit request, and builds require an explicit request. Otherwise report those steps as not run.
-6. Verify a clean baseline only when test execution is explicitly authorized. Otherwise report the baseline exactly as `not run — not authorized`. If an authorized baseline fails, report the failures and ask whether to proceed — proceeding past a red baseline is the user's call, not yours.
-7. Report the workspace path, branch, provenance record, and baseline result.
+   - Only with no native tool available, `git worktree add`. Honor an authorized explicit location; otherwise prefer an existing ignored `.worktrees/` or `worktrees/`, then a safe external location allowed by repository policy and the creation grant. For a project-local path, verify it is ignored (`git check-ignore`). Prefer a safe external/native location over modifying the original checkout; external locations need no ignore check or `.gitignore` approval. If a pinned location requires a configuration change, collect only that missing explicit grant; committing it is a separate operation.
+   - Record provenance immediately: `origin: native|git-worktree`, `owner: harness|this workflow|user`, `created_at`, absolute `path`, `branch`, and `base_branch` (or `detached`). A path alone is not proof of ownership. Preserve existing provenance on reuse; never claim creation or ownership from detection alone. Pass the record unchanged to `branch-integration`; unknown, user-owned, host-managed, or missing provenance means preserve the workspace.
+4. Before any implementation or setup, run `git status --short` and inspect staged, modified, and untracked paths. Distinguish the caller's known work from unrelated/user-owned changes. Preserve all user work; block overlapping edits or unsafe setup. Use `clarify-change` only when a preservation or workspace choice remains unresolved after inspection. Cleanliness is independent of test authorization.
+5. Run project setup under matching explicit install/restore/build grants; reuse them without asking again at this handoff. Collect only missing operations when needed and otherwise report them as not run. Inspect indirect effects: test permission does not cover an implicit restore or build.
+6. Verify a clean baseline only when test execution and its command's other operations are authorized. Otherwise report the baseline exactly as `not run — not authorized`. If an authorized baseline fails, report the failures and use `clarify-change` for whether to investigate or proceed with the known red baseline, unless that decision is already explicit.
+7. Report the workspace path, branch, provenance record, and baseline result. When composed, contribute these fields to the caller's report rather than adding another exact output block.
 
 ## Output Contract
 
-Return exactly these fields:
+Use these fields when standalone; when composed, contribute them to the caller's report:
 
 ```text
 status: ready|in-place|blocked
@@ -56,32 +56,33 @@ workspace:
     recorded: yes|no
 baseline:
   command: <test command run, or "not run — not authorized">
-  result: <pass count / failures observed>
+  result: <observed pass count/failures, or not run — not authorized>
 notes:
 - <consent state, status paths, or deviation, or "none">
 ```
 
-`status` MUST be one of the three listed values. `in-place` requires an explicit reason (user declined, or sandbox denial). `ready` requires either an observed green baseline or an explicitly reported `not run — not authorized` baseline. An observed red baseline requires the user's explicit decision to proceed. `ready` also requires a recorded provenance record for a created workspace; otherwise use `blocked` or `in-place`.
+`status` MUST be one of the three listed values. `in-place` requires explicit authorization to work in that checkout; declining isolation or a sandbox denial is not authorization. `ready` requires either an observed green baseline, an explicitly reported `not run — not authorized` baseline, or an explicit user decision to proceed with a disclosed red baseline. A created workspace also requires recorded provenance; missing provenance on a reused workspace prevents cleanup, not safe reuse.
 
 ## Handoffs
 
-- Hand off branch naming, commit boundaries, and history planning to `git-workflow`.
+- Use `workflow-authorization` for permission scope/reuse and `clarify-change` for remaining user decisions, returning automatically to the authorized caller.
+- Hand off branch naming, commit boundaries, and history planning to `git-planning`.
 - Hand off execution of an implementation plan inside the workspace to `plan-execution`.
 - Hand off integration of the finished work and workspace cleanup to `branch-integration`, including the complete provenance record.
 
 ## Error Handling
 
-1. If `git worktree add` fails with a permission error (sandbox denial), tell the user the sandbox blocked creation and that you are working in place; run setup and baseline only if each operation was explicitly authorized.
-2. If an authorized baseline test suite fails, report the failures and ask whether to proceed or investigate first; do not silently build on a red baseline.
-3. If the chosen project-local worktree directory is not git-ignored, prefer another ignored or external location. External locations need no ignore check or `.gitignore` consent. Modifying the current checkout's `.gitignore` requires separate explicit consent and committing it requires separate explicit authorization.
-4. If both `.worktrees/` and `worktrees/` exist, use `.worktrees/`; if a declared user preference conflicts with observed state, the preference wins.
+1. If creation fails with a permission or sandbox error, preserve the checkout and report blocked. Use an already-authorized alternative only if it fits the grant; otherwise collect the missing permission or resolve a real workspace choice through `clarify-change`. Never silently implement in place.
+2. A red baseline follows step 6; do not silently treat it as green or repeatedly ask a settled proceed/investigate decision.
+3. Unsafe location/configuration choices follow step 3. Do not manufacture an ignore-file change when a safe native/external path avoids it.
 
 ## Validation Checklist
 
 - [ ] Isolation was detected with the git-dir checks, not assumed.
 - [ ] The submodule guard ran before concluding "already in a worktree".
 - [ ] An existing isolated workspace was reused, not duplicated.
-- [ ] The user explicitly requested a worktree or consented to its creation; a location preference alone was not treated as consent.
-- [ ] A native harness tool was preferred over manual `git worktree add`.
-- [ ] Dependency installation/restores, builds, and baseline tests were each run only with explicit authorization, or reported not run.
-- [ ] A red baseline was escalated to the user, not silently overridden.
+- [ ] A matching explicit creation grant was reused, or only missing permission was collected; a location preference alone was not consent.
+- [ ] A native harness tool was preferred over manual `git worktree add`; a safe external path avoided unnecessary ignore-file edits.
+- [ ] Dependency installation/restores, builds, and baseline tests had matching grants, reused without repeated prompts, or were reported not run.
+- [ ] A red baseline used an explicit proceed/investigate decision; no grant or decision was invented.
+- [ ] Creation denial did not silently authorize in-place implementation, and reused provenance was not relabeled as workflow-owned.
