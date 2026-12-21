@@ -1,4 +1,4 @@
-# Code Review — Output Template
+# Codebase Audit — Output Template
 
 ## Default (findings + patch plan + risk)
 
@@ -13,7 +13,7 @@ patch-plan:
 2. <second change — file and action>
 
 risk:
-- <residual risk after applying patch>
+- <current evidence gaps and expected residual risk if the patch is applied>
 ```
 
 ## Fast-Path (single finding or clean review, same contract)

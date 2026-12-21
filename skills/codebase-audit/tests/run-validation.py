@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """run-validation.py
 
-Purpose: Validate Code Review validator presence and severity ordering behavior.
-Inputs: Repository working tree containing the Code Review skill directory.
+Purpose: Validate Codebase Audit validator presence and severity ordering behavior.
+Inputs: Repository working tree containing the Codebase Audit skill directory.
 Outputs: PASS lines to stdout; FAIL to stderr with exit code 1 on the first failure.
 Side effects: None.
 
@@ -109,7 +109,7 @@ risk:
         fail(f"explicit clean review unexpectedly failed: {result.stdout}{result.stderr}")
     passed("explicit clean review passes")
 
-    print("\nCode Review validation completed successfully.")
+    print("\nCodebase Audit validation completed successfully.")
 
 
 if __name__ == "__main__":

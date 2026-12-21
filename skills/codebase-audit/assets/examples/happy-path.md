@@ -1,4 +1,4 @@
-# Happy-Path Example — Code Review
+# Happy-Path Example — Codebase Audit
 
 ## Scenario
 
@@ -26,7 +26,7 @@ patch-plan:
 2. Defer rename — separate cleanup task, zero risk, zero urgency
 
 risk:
-- None after patch; the guard uses existing optional-chaining support in the codebase
+- Patch not applied or tested during this audit; the proposed guard uses existing optional-chaining support
 ```
 
 ## Why This Is Correct
@@ -34,4 +34,4 @@ risk:
 - Critical bug surfaces first.
 - Style cleanup is identified but deferred to keep the patch minimal.
 - Patch plan is ordered safest-first.
-- Risk is stated explicitly as none after the fix.
+- Risk distinguishes a proposed fix from applied and verified behavior.

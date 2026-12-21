@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """validate-output.py
 
-Purpose: Validate Code Review output against the findings/patch-plan/risk contract.
+Purpose: Validate Codebase Audit output against the findings/patch-plan/risk contract.
 Inputs: Contract text on stdin. Use --help for the stdin contract and exit behavior.
 Outputs: "OK" on stdout when valid; diagnostics on stderr and exit status 1 when invalid.
 Side effects: None.

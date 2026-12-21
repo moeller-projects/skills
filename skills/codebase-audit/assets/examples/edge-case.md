@@ -1,4 +1,4 @@
-# Edge-Case Example — Code Review: No Profiling Data
+# Edge-Case Example — Codebase Audit: No Profiling Data
 
 ## Scenario
 
@@ -15,7 +15,7 @@ findings:
 - none
 
 patch-plan:
-1. Profile representative order-processing workloads and record query counts, payload sizes, and timings
+1. Plan representative order-processing profiling and record required experiment permissions; no profiling ran during this audit
 2. Reassess optimization candidates only after measurement identifies a confirmed bottleneck
 
 risk:

@@ -1,11 +1,13 @@
-# Code Review — Validation Checklist
+# Codebase Audit — Validation Checklist
 
 Run this checklist before accepting a code quality review as complete.
 
 ## Trigger Check
 
-- [ ] Task is reviewing, refactoring, optimizing, or modernizing code.
+- [ ] Task is a whole-codebase/subsystem audit, not a PR/diff review (`pr-review`).
 - [ ] Task is NOT exclusively documentation, test design, or infrastructure work.
+- [ ] The audit did not silently apply patches or execute experiments; permission handling uses `workflow-authorization`.
+- [ ] Remaining material behavior/scope decisions use `clarify-change`, not an ad hoc interview.
 
 ## Findings Check
 
@@ -24,7 +26,7 @@ Run this checklist before accepting a code quality review as complete.
 
 ## Risk Check
 
-- [ ] Residual risks after applying the patch are listed.
+- [ ] Current evidence gaps and expected residual risks are listed without treating a proposed patch as verified.
 - [ ] Critical-path changes include a verification step.
 
 ## Error Format
