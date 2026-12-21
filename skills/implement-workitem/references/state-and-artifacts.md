@@ -31,6 +31,8 @@ Record these fields as they become known:
 - Per-task status, full commit SHAs/ranges, review verdict, observed evidence or verification gap; rulings on plan defects with rationale and cost if wrong.
 - Final whole-branch review, publication preview, approved HEAD SHA, verified remote SHA, PR ID/URL, draft state, work-item link, and any partial failure.
 
+The ledger is also the complete controller output record; contribute primitive results there rather than creating duplicate phase reports. Human delivery follows `concise-output`; exact publication previews and material gaps remain visible.
+
 The todo list is a live projection of task progress, not an independent plan or approval record. Keep task IDs stable. Do not mark implementation complete when only a stub exists, or verification complete when it was not run. A reviewed implementation can be recorded separately from unauthorized verification.
 
 ## OpenSpec mode

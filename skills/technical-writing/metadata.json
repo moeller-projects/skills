@@ -1,7 +1,7 @@
 {
   "name": "technical-writing",
   "title": "Technical Writing",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "summary": "Create accurate technical docs, READMEs, AGENTS.md files, and developer guides with clear structure.",
   "invocation": "model",
   "compatibility": [
@@ -13,6 +13,7 @@
   ],
   "requires": [
     "clarify-change",
+    "concise-output",
     "workflow-authorization"
   ],
   "type": "rule",

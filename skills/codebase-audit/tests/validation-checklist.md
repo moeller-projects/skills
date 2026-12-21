@@ -19,8 +19,8 @@ Run this checklist before accepting a code quality review as complete.
 
 ## Patch Plan Check
 
-- [ ] Patch steps are listed in safe application order.
-- [ ] Each step identifies the file and the action.
+- [ ] Required patch steps are listed in safe application order; a clean audit with no required action uses an explicit no-action marker.
+- [ ] Each actual patch step identifies the file and action; performed checks are not invented future patch tasks.
 - [ ] Performance changes are included only when profiling data exists.
 - [ ] Unrelated cleanup is deferred, not mixed into the patch.
 

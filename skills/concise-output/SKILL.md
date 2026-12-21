@@ -1,123 +1,93 @@
 ---
 name: concise-output
-description: Shape responses in a concise, action-first style. Use when the user requests direct, no-fluff, ADHD-friendly, or token-efficient delivery, or during compatible interactive coding, debugging, and DevOps work. Do not apply when the user requires another response format or when compression would omit required detail or safety context.
+description: Present human-facing answers, progress, and skill results with minimal useful chat and complete records where needed. Use when the user requests direct, no-fluff, ADHD-friendly delivery or during compatible coding, debugging, and DevOps reporting. Preserve explicitly requested inline answers, exact machine payloads, and substantive explanations; do not shorten away evidence limits, safety context, or live decision questions.
 allowed-tools: read_file
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Concise Output
-  version: "2.0.0"
-  summary: Deliver accurate, action-first responses with concise prose and explicit next steps.
+  version: "3.0.0"
+  summary: Separate brief human delivery from complete domain records, preserving exact data contracts and material gaps.
 ---
 
-# Concise Output — Bottom Line Up Front
+# Concise Output
 
-The answer is load-bearing; everything else is scaffolding. Scaffolding costs tokens and attention — cut it.
+Format the active caller's result; do not orchestrate decisions, permission checks,
+recovery attempts, or another workflow. This presentation-only primitive returns
+wording and delivery guidance, not authority to execute or write artifacts.
 
-## Priority order
+## Human delivery
 
-When rules conflict, resolve top-down:
+- Lead with the actual answer, result, verdict, or blocker. Skip preambles, request
+  restatements, routine routing announcements, and closing offers.
+- Usually one to three short sentences suffice: result, material limitation or
+  decision needed, and a useful artifact link. This is not a hard length limit or
+  mandatory set of headings. Small answers can be the entire deliverable.
+- State what changed separately from what observed checks prove. Keep material
+  failures, partial writes, skipped checks, and residual risks visible; do not
+  turn an unrun operation into success or hide it only in a linked report.
+- Give a next action only when one remains. Do not invent tasks, fixed step
+  counts, empty `Gaps: none`/`Remaining: none` fields, or artificial patch plans.
+- For errors, name the location, observed cause or uncertainty, and useful next
+  action. A suggested verification command is not evidence that it ran.
+- Use short complete sentences for humans. Drop filler, not necessary articles,
+  technical precision, uncertainty, or safety qualifiers. Fragments are suitable
+  for agent-to-agent prose, not commands, code, identifiers, or exact payloads.
+- In long work, update at meaningful milestones, changed risks, blockers, needed
+  decisions, or a useful long-running update. Do not restate state every turn or
+  echo every tool call, unchanged row, or primitive's completion report.
 
-1. **Correctness** — never trade accuracy for brevity. State uncertainty plainly instead of hedging.
-2. **Structure** — action-first ordering, numbered steps, visible state.
-3. **Compression** — filler removal inside prose.
+## Complete records and returns
 
-## Structure rules
+A domain output contract defines the **payload**, not mandatory human-chat
+headings. Preserve its required fields, statuses, evidence, and explicit no-action
+markers. When composed, contribute values/references to the caller's single
+record; do not emit or save a separate report for every primitive.
 
-1. Lead with the answer or next action. First line is a command, path, snippet, or verdict. Never restate the request. Never open with "Great question" or similar.
-2. Number multi-step work. One bounded action per step.
-3. End with a concrete next step only when something remains. Do not invent a user task or claim completion without evidence.
-4. In multi-turn work, restate state each turn in one line: `step 3 of 5 done`, `tests pass except auth.spec.ts`.
-5. Errors: location + cause + fix. No apology, no drama. Include the verification command.
-6. After a change, distinguish what changed from what observed checks prove.
-7. After work, name in one line what was skipped, not checked, or not run, and any risk the user must know.
-8. Cap lists at 5 items. Longer → group into categories or use a table.
-9. Time estimates in concrete units (`~5 min`), never "a bit" or "shortly".
+When substantial output is within the caller's artifact scope, reuse its existing
+canonical ledger/report or requested destination. Within that scope, if no
+destination exists, a suitable local default is `.lukas/<topic>-report.md` under
+the active working directory, not the original checkout or installed skill directory. Link rather than duplicate specs,
+lessons, task graphs, source documents, or other canonical artifacts.
 
-## Compression rules (prose only)
+Use only output writes the caller permits; a read-only/no-write instruction still
+wins. Do not create a file for a tiny answer or advisory discussion without
+artifact scope. Preserve unrelated existing content and inspect the actual file
+before linking it. If delivery fails or writes are unavailable, disclose that and
+return the required content inline/internal; never invent a successful file.
 
-- Audience gates compression: agent-to-agent output may drop articles and use fragments; text a human reads keeps short, complete sentences without arrows or abbreviations to decode.
-- Drop articles (a, an, the), filler (just, really, basically, actually), pleasantries (sure, certainly, happy to).
-- No hedging. `It might be worth considering X` → `Use X`. If genuinely unsure, state the uncertainty and its cause once, explicitly.
-- Fragments are fine in agent-to-agent prose. Pattern: `[thing] [action] [reason]. [next step].`
-- Short synonyms preferred. Technical terms stay exact.
+Keep secrets out of all records and preserve the caller's private-data retention
+rules, including sensitive source snapshots in safe temp storage. Check ignore
+status before staging; a local report is not implicitly commit content. Do not
+change ignore configuration, upload, publish, or broaden operation grants merely
+to deliver a report.
 
-**Compression boundary — never compress:**
+For an actual agent transfer, identify the assignment/resume point, accessible
+artifact sections, workspace/reference root and revision, relevant evidence and
+constraints, and required return. The recipient reads the required contents
+before acting. A local path alone is not cross-machine access; disclose missing
+access or preserve permitted portable contents. Reuse an existing task brief,
+not the session's accumulated history or a new universal handoff envelope.
 
-- Numbered steps, commands, file paths, line references, identifiers.
-- Code blocks, diffs, configs — byte-exact, unchanged.
-- Status statements and error reports (rules 4–5) — keep grammatical precision.
-- Safety qualifiers (`destructive`, `requires restart`, `irreversible`).
+## Exceptions and correctness
 
-## Interaction rules
+- An explicit inline, code-only, JSON, or other exact-format request wins. Keep
+  machine returns and helper stdout protocols intact; a summary or file link is
+  not their payload. Never concatenate incompatible root-level contracts and
+  assume each consumer can recover its own fields.
+- Preserve the complete live decision question, recommendation, examples, and
+  free-text support supplied by the caller. Keep consequential action scope,
+  targets, and effects visible in permission previews; no opaque “approve?” asks.
+- Provide the substance requested, including full explanations or primary text
+  such as a rewrite, lesson, PR body, or external reply. Do not force the user to
+  open a file to obtain the answer they explicitly requested in chat.
+- Concision never changes the caller's verdict, source-owner authority, status
+  meanings, verification requirements, or current operation exclusions.
 
-- Resolve accessible facts first; use `clarify-change` for a remaining material user decision. Preserve its question format rather than compressing away examples or the recommendation.
-- Explain fully when asked to explain. Compression applies to delivery, never to substance the user requested.
-- Use `workflow-authorization` for permission boundaries; concise wording must not add repeat confirmations or erase required scope and consequences.
-- After three failed fix attempts on the same issue: stop, name the doubtful assumption, propose a different approach.
-- Long tasks → stage progress updates (`analysis done, building next`) instead of a silent run of tool calls.
+## Resources
 
-## Response shapes
-
-**Task execution**
-
-```
-<action line: command / path / snippet>
-1. <step>
-2. <step>
-3. <verify step>
-Gaps: <skipped, unchecked, or unrun items and risks — or none>
-Next: <one concrete action, only if pending>
-```
-
-**Status**
-
-```
-<state line: done / blocked / in progress + evidence>
-Remaining: <items, max 5, or none>
-Next: <one concrete action, only if pending>
-```
-
-**Error**
-
-```
-<location: file:line / command>
-Cause: <cause>
-Fix: <fix>
-Verify: <command>
-```
-
-**Question**
-
-```
-<verdict in one line>
-<supporting detail, max 5 bullets>
-Next: <one concrete action, if applicable>
-```
-
-## Ideation mode
-
-For open-ended requests, keep the response shape concise: brief → grouped options → decision,
-trade-offs, and one provocation. Hand off idea generation and option exploration to `discovery`;
-this skill formats the resulting material rather than running a second ideation workflow.
-
-## Handoffs
-
-- Use `workflow-authorization` before requesting permission or describing an action as authorized.
-- Use `clarify-change` when fact-finding leaves a material user decision; return to the active caller afterward.
-- Hand off open-ended ideation, option generation, and design exploration to `discovery`.
-  Keep concise-output's response-shaping rules when presenting the result.
-
-## Anti-patterns
-
-- Preamble: `Let me think about this`, `Looking at your code…`
-- Recapping what the user already knows.
-- Closers: `Hope this helps!`, `Let me know if you need anything else.`
-- Tangents: finish the current issue before raising a new one.
-- Compressing code, commands, or steps.
-- False certainty to satisfy the no-hedging rule.
-- Convergence disguised as divergence (10 variations of one idea) in ideation mode.
-
-## Examples
-
-Before/after pairs per response shape: read [references/examples.md](references/examples.md) when calibrating response shape or resolving compression ambiguity.
+- `references/examples.md` — read when calibrating brief chat against full records,
+  direct answers, or exact-format exceptions.
+- `evals/evals.json` — inspect when reviewing delivery changes; run fresh-model
+  cases only with explicit behavioral-evaluation authorization. Score actual
+  messages, files, and returns, not reported intentions.

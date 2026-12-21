@@ -1,7 +1,7 @@
 {
   "name": "implement-workitem",
   "title": "Implement Work Item",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "summary": "Implement a work item straight through aligned local work and automatic reviews, preserving scoped authorization, one publication approval, and official OpenSpec gates.",
   "invocation": "user",
   "compatibility": [

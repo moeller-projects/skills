@@ -6,6 +6,7 @@ Read this when creating a new skill or rewriting a skill's content.
 
 - [Choose the invocation class](#choose-the-invocation-class)
 - [Compose, don't duplicate](#compose-dont-duplicate)
+- [Separate payload from delivery](#separate-payload-from-delivery)
 - [Ground the skill in real expertise](#ground-the-skill-in-real-expertise)
 - [Spend context wisely](#spend-context-wisely)
 - [Scope coherent units](#scope-coherent-units)
@@ -63,6 +64,29 @@ Use `clarify-change` for genuine remaining user decisions and
 cadence, blanket script gate, per-task continuation prompt, or approval ledger in
 each workflow. Internal reviews and evidence checks are automatic gates; approval
 is needed only at an uncovered decision or action boundary.
+
+## Separate payload from delivery
+
+Define the result's consumer, complete domain payload, and delivery separately.
+An `Output Contract` is not automatically a human-chat template. Reuse
+`concise-output` for presentation; declare that composition in `requires` when
+used, rather than copying its delivery policy. Keep it a presentation-only leaf,
+not another decision, permission, or recovery orchestrator.
+
+A composed primitive returns values/references to the caller's existing record.
+Report owners preserve required evidence/traceability and exact consumer formats;
+validators inspect the full relevant payload, not a shortened chat summary.
+Specify inline-only versus a permitted output path in actual agent dispatches,
+with accessible task/spec sections, workspace/revision, relevant constraints,
+return contract, and resume point. Preserve source-specific artifact locations
+and user-only invocation boundaries; saving a report is not invoking
+`session-handoff`.
+
+Treat default assistant-output changes as potential compatibility changes even
+when a CLI/schema stays stable. Update affected callers/examples/evaluations and
+version the actual change; do not weaken validators or add a new renderer just
+to support brief human delivery. Measure actual chat and artifacts, not the
+agent's claimed concision.
 
 ## Ground the skill in real expertise
 

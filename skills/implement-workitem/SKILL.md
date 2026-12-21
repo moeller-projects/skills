@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Implement Work Item
-  version: "3.0.0"
+  version: "4.0.0"
   summary: Implement a work item straight through aligned local work and automatic reviews, preserving scoped authorization, one publication approval, and official OpenSpec gates.
   invocation: user
 ---
@@ -58,6 +58,8 @@ After interruption, read the ledger and current repository/ADO state. Verify exi
 
 ## Output contract
 
+Keep this complete payload in the existing ledger/report and use `concise-output` for human delivery. Do not copy the full task/alignment/publication record into chat or create a separate report per primitive.
+
 ```text
 work_item: <id> <title>
 status: implemented|published|kept-local|blocked
@@ -98,7 +100,7 @@ Cite the ledger's complete requirement/acceptance-criterion alignment table in `
 - Use `work-item-alignment` for source baseline/freshness, traceability, owner acknowledgment, and fulfillment; use `verification-before-completion` for generic evidence claims. Feed their results into the ledger/report.
 - Use `git-worktrees` for authorized isolation and `git-planning` for branch/history planning and Conventional Commit discipline.
 - Use `plan-execution`, `test-driven-development`, `debugging`, and conditionally `test-strategy` for implementation, review gates, and authorized evidence.
-- Use `technical-writing` and installed `skill://humanizer` for docs/prose; use `pr-body`, `verification-before-completion`, and `concise-output` for publication text, evidence, and progress.
+- Use `technical-writing` and installed `skill://humanizer` for docs/prose; use `pr-body` for publication text, `verification-before-completion` for evidence, and `concise-output` for human progress/final delivery without changing the approved PR body.
 - Use installed official `skill://openspec-new-change`, `skill://openspec-verify-change`, and `skill://openspec-archive-change` for OpenSpec lifecycle operations, with `skill://openspec-sync-specs` when the archive workflow calls for it; use supported official CLI commands when those skills are unavailable. Follow `references/state-and-artifacts.md` for selection and finalization. Never chain a user-invoked orchestrator; stop for separate human initiation if required by its invocation class or repository policy.
 - Recommend `respond-to-pr-comments` for subsequent PR feedback; only the user may begin it.
 

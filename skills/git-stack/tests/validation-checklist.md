@@ -22,6 +22,7 @@
 
 ## Review Check
 
+- [ ] One complete stack record stays current; human updates report meaningful changes or blockers without repeating unchanged rows after every step.
 - [ ] Every change was committed on the owning layer and rippled upward with merges, or followed the linear-history variant in `references/variants.md`.
 - [ ] No pushed layer was rewritten without `git-planning`'s history-safety steps.
 - [ ] Linear-history ripples preserved rescue refs and verified the resulting chain before pushing.

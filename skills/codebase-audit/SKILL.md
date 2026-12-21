@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Codebase Audit
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Audit subsystem correctness, security, maintainability, and measured performance; return evidence-backed findings without applying fixes.
 ---
 
@@ -25,7 +25,7 @@ Audit a whole codebase or subsystem for correctness, maintainability, security, 
 
 ## Output Contract
 
-Default:
+Complete audit payload; use `concise-output` for human delivery. Default:
 
 ```text
 findings:
@@ -40,7 +40,7 @@ risk:
 - residual risk, or none
 ```
 
-Each finding MUST include a precise location, issue, why, and fix. If no supported finding exists, write `- none` rather than inventing one. The patch plan MUST be ordered and substantive even for a clean review (for example, record the checks performed). Risk MUST state residual risk or explicit `none`. A performance concern without profiling, benchmark, or production measurements is an evidence gap and MUST NOT be presented as a severity-ranked defect. Scale defects judged against the expected load (check-then-write races, unbounded growth, a query per item, per-process state that must be shared) are correctness findings, not performance concerns.
+Each finding MUST include a precise location, issue, why, and fix. If no supported finding exists, write `- none` rather than inventing one. Order substantive patch steps when a correction is needed. A clean audit with no required action uses `patch-plan: - none`; keep performed checks and inspection limits in the evidence/risk record rather than inventing future work. Risk MUST state residual risk or explicit `none`. A performance concern without profiling, benchmark, or production measurements is an evidence gap and MUST NOT be presented as a severity-ranked defect. Scale defects judged against the expected load (check-then-write races, unbounded growth, a query per item, per-process state that must be shared) are correctness findings, not performance concerns.
 
 ## Handoffs
 

@@ -1,7 +1,7 @@
 {
   "name": "skill-forge",
   "title": "Skill Forge",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "summary": "Create and refactor skills with explicit composition, shared decision/permission primitives, static validation, and authorized behavioral evaluation.",
   "invocation": "model",
   "compatibility": [
@@ -13,6 +13,7 @@
   ],
   "requires": [
     "clarify-change",
+    "concise-output",
     "workflow-authorization"
   ],
   "type": "hybrid",

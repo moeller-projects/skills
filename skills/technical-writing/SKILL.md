@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Technical Writing
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Create accurate technical docs, READMEs, AGENTS.md files, and developer guides with clear structure.
 ---
 
@@ -45,7 +45,7 @@ Infer the format from the requested artifact and existing repository conventions
 
 ## Output Contract
 
-Default:
+Complete document-handoff fields; use `concise-output` for human delivery without repeating the written document or inserting reporting metadata into its audience-facing text. Default:
 
 ```text
 doc:

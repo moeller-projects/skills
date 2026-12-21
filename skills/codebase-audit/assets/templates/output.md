@@ -16,26 +16,24 @@ risk:
 - <current evidence gaps and expected residual risk if the patch is applied>
 ```
 
-## Fast-Path (single finding or clean review, same contract)
+## Clean review (same contract)
 
 ```text
 findings:
-- [<severity>] <file>:<line> — <issue>
-  why: <why this matters, based on evidence>
-  fix: <exact change>
+- none
 
 patch-plan:
-1. <single safest change, or checks recorded for a clean review>
+- none
 
 risk:
-- <residual risk, or none>
+- <inspection limits and residual risk, or none>
 ```
 
-For a clean review, use `findings: - none`; never invent a severity-ranked performance defect without measurements.
+No required correction means no artificial patch steps. Never invent a severity-ranked performance defect without measurements.
 
 ## Rules
 
 - Sort findings by severity: critical → high → medium → low.
 - Every finding requires location, issue, why, and fix.
-- List patch steps in safe application order (least risky first).
+- List required patch steps in safe application order; use an explicit no-action marker when none are needed.
 - State residual risk explicitly, including `none`.

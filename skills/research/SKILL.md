@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Research
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Investigate primary sources, return cited findings, and create a report only within the requested artifact scope.
   invocation: model
 ---
@@ -23,10 +23,12 @@ Investigate a question against **primary sources** — official docs, source cod
 2. Work inline unless delegation is permitted and useful. A delegated brief names the question, decision, output destination, and limits; a child never starts another child without authorization.
 3. Investigate primary sources only. When a secondary source surfaces a claim, open the primary source it points to and cite that instead. Use `workflow-authorization` for any sensitive access, experiment, paid evaluation, or requested write; research alone grants none of those operations.
 4. Organize findings by sub-question, every factual claim carrying its source URL or path, and close with what this means for the decision. Write one Markdown file only when the request or active authorized workflow calls for a report; otherwise return the findings inline.
-5. For a requested report, use the repository's existing notes convention or a sensible local path and report it; routine path selection needs no interview.
-6. Report the path when written and a three-line summary; preserve unverifiable claims and evidence gaps explicitly.
+5. For a requested report, use `concise-output`'s artifact-location guidance; routine path selection needs no interview.
+6. Deliver cited findings and material confidence gaps through `concise-output`, linking the actual report when written; do not require a fixed summary length.
 
 ## Output Contract
+
+Complete research return, stored in the requested report or contributed to the caller; advisory findings remain inline when no artifact is requested.
 
 ```text
 question: <the sharpened question>

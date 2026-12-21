@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: PR Review
-  version: "4.0.0"
+  version: "5.0.0"
   summary: Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict.
 ---
 
@@ -28,7 +28,7 @@ Review pull requests, diffs, and changesets. Inspect what actually changed, prod
 
 ## Output Contract
 
-Default:
+Complete review payload; human delivery follows `concise-output`. An authorized report-file write does not permit code, Git, or external changes. Without output-write scope, return the required payload inline/internal. Default:
 
 ```text
 verdict: approve | request-changes | comment

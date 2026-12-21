@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Task Planning
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done.
 ---
 
@@ -39,7 +39,7 @@ Turn a confirmed scope into a structured, executable task list that a team can c
 
 ## Output Contract
 
-Default:
+Keep this complete graph in the requested task artifact or caller record; use `concise-output` for human readiness/blocker updates, not a second copy of every task. Default:
 
 ```text
 tasks:

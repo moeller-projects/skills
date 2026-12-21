@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Codebase Onboarding
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Map repository architecture, entry points, conventions, hotspots, and onboarding artifacts for fast execution.
 ---
 
@@ -24,7 +24,7 @@ Scan repositories, infer architecture, detect entry points, extract conventions,
 
 ## Output Contract
 
-The canonical output is sectioned text (not JSON):
+The complete map payload is sectioned text (not JSON); use `concise-output` for human delivery without creating unrequested onboarding documents:
 
 ```text
 repo_map:

@@ -1,7 +1,7 @@
 {
   "name": "research",
   "title": "Research",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "summary": "Investigate primary sources, return cited findings, and create a report only within the requested artifact scope.",
   "invocation": "model",
   "compatibility": [
@@ -13,6 +13,7 @@
   ],
   "requires": [
     "clarify-change",
+    "concise-output",
     "workflow-authorization"
   ],
   "type": "hybrid",

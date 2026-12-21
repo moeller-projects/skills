@@ -5,7 +5,7 @@ compatibility: Requires Python 3.8+ to run the bundled scripts (stdlib only; PyY
 license: MIT
 metadata:
   title: "Skill Forge"
-  version: "2.1.0"
+  version: "2.2.0"
   summary: "Create and refactor skills with explicit composition, shared decision/permission primitives, static validation, and authorized behavioral evaluation."
   invocation: "model"
   spec: agentskills.io
@@ -69,6 +69,8 @@ their context.
   from the skill or repository. Resume the authorized authoring task afterward.
 - Use `workflow-authorization` before helper execution or an approval request;
   classify effects rather than requiring permission just because a file is a script.
+- Use `concise-output` for human authoring/audit delivery; retain complete findings
+  and verification limits in the requested artifact or caller record.
 
 ## Scripts
 

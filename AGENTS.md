@@ -25,7 +25,7 @@ Shared discipline lives in exactly one model-invoked primitive; other skills lin
 
 Use `skill-routing` only for variable selection seams. Define mappings once in `catalog.json` `capabilities`; do not require every skill to have a route. Fixed canonical dependencies stay named and explicit. Registry candidates do not become installation dependencies; retain concrete `requires` for providers a caller actually composes.
 
-`clarify-change` owns genuine user-decision questions; `workflow-authorization` owns permission scope/reuse; `work-item-alignment` owns work-item traceability; `stack-design` owns tool-neutral PR layers. Keep domain methods and final reporting with their caller. Resolving a decision returns to that already-authorized caller, not a newly started user workflow. Do not invent extra continuation prompts or let a policy edit authorize its own previously prohibited operations.
+`clarify-change` owns genuine user-decision questions; `workflow-authorization` owns permission scope/reuse; `work-item-alignment` owns work-item traceability; `stack-design` owns tool-neutral PR layers; `concise-output` owns human delivery. Keep domain methods and the complete final payload with their caller. Resolving a decision returns to that already-authorized caller, not a newly started user workflow. Do not invent extra continuation prompts or let a policy edit authorize its own previously prohibited operations.
 
 Fix at the source. When an eval or review fails, repair the one canonical rule and replace any restatement with a pointer. Record a Gotcha once.
 

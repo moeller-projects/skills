@@ -99,15 +99,20 @@ risk:
 - none
 
 patch-plan:
-1. Record the reviewed files and evidence checked
+- none
 
 risk:
-- none
+- Runtime behavior was not exercised during this audit
 """
     result = run_validator(validator, clean)
     if result.returncode != 0:
-        fail(f"explicit clean review unexpectedly failed: {result.stdout}{result.stderr}")
-    passed("explicit clean review passes")
+        fail(f"explicit no-action review unexpectedly failed: {result.stdout}{result.stderr}")
+    passed("clean review needs no artificial patch steps")
+    missing_plan = clean.replace("patch-plan:\n- none", "patch-plan:")
+    result = run_validator(validator, missing_plan)
+    if result.returncode == 0:
+        fail("clean review without a substantive no-action marker unexpectedly passed")
+    passed("no-action delivery preserves the complete contract")
 
     print("\nCodebase Audit validation completed successfully.")
 

@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Git Stack
-  version: "3.0.0"
+  version: "4.0.0"
   summary: Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR.
 ---
 
@@ -125,10 +125,11 @@ delete only verified branches using `git branch -D <verified-layer>`, then `git 
 
 ## Report
 
-After every step, report the stack with `assets/templates/stack-status.md`: each layer's branch, PR,
-target, review state, and whether it contains the layer below
-(`git merge-base --is-ancestor origin/<lower layer> origin/<layer>`), then the next action and
-anything the user must decide.
+Maintain one current stack record with `assets/templates/stack-status.md` in the caller's existing
+artifact or an authorized report: every layer's branch, PR, target, review/check state, containment
+evidence, and real next action. Use `concise-output` for meaningful progress deltas and final human
+delivery, not a full unchanged stack table after every step. Preserve unknown evidence and landing
+blockers; formatting an update does not authorize another containment/check command.
 
 ## More detail
 

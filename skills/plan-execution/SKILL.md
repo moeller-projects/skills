@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Plan Execution
-  version: "3.0.0"
+  version: "4.0.0"
   summary: Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings.
 ---
 # Plan Execution
@@ -32,6 +32,7 @@ Turn a confirmed plan into finished work continuously, with per-task review and 
 ## Subagent Dispatch Contract
 
 - One dispatch describes one task — never the session's history. Include: one line of project context, the task brief as the single source of requirements (exact values, signatures, and test cases verbatim), interfaces and rulings from earlier tasks the brief cannot know, a pointer to `test-driven-development` and its `rules/smallest-complete-change.md` (session-level steering may not reach a subagent), and the expected report format. Do not paste accumulated prior-task summaries into later dispatches.
+- Include the absolute workspace/reference root, reviewed revision/base and relevant uncommitted scope, existing rulings/grant sources and exclusions, caller resume point, and required return. A complete referenced brief may replace copied text only if the recipient can access and reads its exact requirements before acting. Name an output-only permitted report path, or require an inline return; a source-read-only brief does not imply file-write permission.
 - An implementer never dispatches its own subagents — review arrives from the controller, after the report.
 - Handle the four report statuses: DONE → dispatch the task review; DONE_WITH_CONCERNS → read concerns, address correctness or scope doubts before review; NEEDS_CONTEXT → supply what is missing and re-dispatch; BLOCKED → change something before retrying (more context, a smaller task split, or a ledgered plan ruling) — never force an unchanged retry.
 - The per-task review checks spec compliance AND code quality against the full task diff since its base commit, never just `HEAD~1`. Give a fresh reviewer the brief, report, and diff without pre-judging findings. If independent review is unavailable/prohibited, the controller performs a separate file-grounded pass labeled `not independent`; an implementer's self-check alone is not the gate. Fix and re-review automatically, bounded to three rounds before surfacing unresolved blockers.
@@ -39,7 +40,7 @@ Turn a confirmed plan into finished work continuously, with per-task review and 
 
 ## Output Contract
 
-Use these fields when standalone; when composed, merge them into the caller's report rather than emitting multiple exact output blocks:
+Keep these complete values in the existing execution record or contribute them to the active controller. Use `concise-output` for human progress/final delivery rather than emitting multiple exact output blocks:
 
 ```text
 status: complete|in_progress|blocked

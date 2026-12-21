@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Session Handoff
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Create a portable handoff document that lets a fresh agent or colleague continue work with its state, decisions, next action, and references.
   invocation: user
 ---
@@ -28,6 +28,8 @@ Write a handoff document a fresh agent — with zero memory of this session — 
 8. Use `workflow-authorization` for the requested artifact scope. Save a requested handoff to the OS temporary directory (not the workspace) unless the user specified otherwise; report its absolute path. Do not expand a handoff request into commits, integration, or external sharing.
 
 ## Output Contract
+
+Complete handoff contents/return; use `concise-output` for human delivery without pasting the whole document. Preserve the accessible-reference and portable-content requirements below; a local file alone is not delivery to another machine.
 
 ```text
 handoff:

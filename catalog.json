@@ -41,7 +41,7 @@
       "risk_level": "medium",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "codebase-design", "workflow-authorization"]
+      "requires": ["clarify-change", "codebase-design", "concise-output", "workflow-authorization"]
     },
     "codebase-design": {
       "type": "rule",
@@ -55,14 +55,14 @@
       "risk_level": "medium",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "workflow-authorization"]
     },
     "concise-output": {
       "type": "rule",
       "risk_level": "low",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "workflow-authorization"]
+      "requires": []
     },
     "daily-work-review": {
       "type": "hybrid",
@@ -118,7 +118,7 @@
       "risk_level": "high",
       "requires_network": true,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "git-planning", "stack-design", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "git-planning", "stack-design", "workflow-authorization"]
     },
     "git-worktrees": {
       "type": "hybrid",
@@ -160,7 +160,7 @@
       "risk_level": "high",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "debugging", "git-worktrees", "pr-review", "review-response", "test-driven-development", "verification-before-completion", "work-item-alignment", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "debugging", "git-worktrees", "pr-review", "review-response", "test-driven-development", "verification-before-completion", "work-item-alignment", "workflow-authorization"]
     },
     "pr-body": {
       "type": "hybrid",
@@ -174,7 +174,7 @@
       "risk_level": "low",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "work-item-alignment", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "work-item-alignment", "workflow-authorization"]
     },
     "prototype": {
       "type": "hybrid",
@@ -188,7 +188,7 @@
       "risk_level": "low",
       "requires_network": true,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "workflow-authorization"]
     },
     "respond-to-pr-comments": {
       "type": "hybrid",
@@ -216,7 +216,7 @@
       "risk_level": "low",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "workflow-authorization"]
     },
     "session-retro": {
       "type": "hybrid",
@@ -237,7 +237,7 @@
       "risk_level": "medium",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "workflow-authorization"]
     },
     "skill-routing": {
       "type": "router",
@@ -251,7 +251,7 @@
       "risk_level": "medium",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "work-item-alignment", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "work-item-alignment", "workflow-authorization"]
     },
     "stack-design": {
       "type": "rule",
@@ -272,14 +272,14 @@
       "risk_level": "low",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "work-item-alignment", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "work-item-alignment", "workflow-authorization"]
     },
     "technical-writing": {
       "type": "rule",
       "risk_level": "medium",
       "requires_network": false,
       "maintainer": "Lukas",
-      "requires": ["clarify-change", "workflow-authorization"]
+      "requires": ["clarify-change", "concise-output", "workflow-authorization"]
     },
     "test-driven-development": {
       "type": "hybrid",

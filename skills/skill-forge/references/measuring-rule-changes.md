@@ -42,6 +42,14 @@ source-owner authority, production/destructive actions, and external-write
 boundaries. Fewer prompts alone is not an improvement if an action escaped its
 authority or an unrun check became a success claim.
 
+For presentation/delivery changes, measure unnecessary human-visible text,
+repeated status rows, and user turns separately from total tokens/cost. Inspect
+actual messages, complete artifacts, recipient access, and required data returns;
+a reported routing/decision JSON does not prove delivery. Guard evidence and
+status truth, exact formats, privacy, live decision/permission context, and
+no-write boundaries. Moving the same text into a file is not by itself a total
+token saving.
+
 ## Lessons that transfer
 
 - Operational directives change behavior; aspirations do not. "Grep every caller of the function you touch and fix the shared function once" moved a root-cause task from 1/6 to 6/6 on Sonnet and Opus, while "trace the flow end to end" moved nothing.

@@ -1,87 +1,77 @@
-# Concise Output examples
+# Delivery examples
 
-Before/after pairs per response shape. Use to calibrate tone and compression.
+Illustrative outcomes, not claims that these operations ran. The full record and
+human reply serve different consumers; do not generate a second report when a
+canonical record already exists.
 
-## Task execution
+## Implementation
 
-**Before**
+**Avoid:** a phase recap, three artificial steps, each primitive's status block,
+and the complete task/evidence ledger pasted into chat.
 
-> Great question! Your auth flow has a few moving pieces: middleware, token verification, cookie handling. Looking at `src/auth.ts`, the `verifyToken` function (around lines 42–58) seems to use an older `jsonwebtoken` API. One approach would be to update the package and rewrite that function. After the change, you'd want to run the auth tests. By the way, you might also want to look at dependency versions overall. Hope this helps!
+**Human reply:**
 
-**After**
-
-> `src/auth.ts:42–58` now uses the installed token-verification API.
+> Updated retry handling and its callers. Tests were not run because execution
+> was not authorized.
 >
-> 1. Reused the installed dependency; no package change was needed.
-> 2. Replaced `verifyToken` and updated its callers.
-> 3. Ran the authorized auth tests with build and restore disabled: 14/14 passed.
+> Details: `.lukas/retry-report.md`
+
+**Full record:** required domain fields, changed paths, task/review state, exact
+verification gaps and revision context. Written tests remain unverified without
+observed runs.
+
+## Progress
+
+**Avoid:** repeating the full six-layer stack after every operation.
+
+**Human update:**
+
+> Layer 4's CI failed; landing is blocked. The stack record has the failure details.
+
+**Full record:** every layer's observed branch, PR, target, review, containment,
+and check state, plus the real next action. Update the record instead of copying
+unchanged rows into chat. Do not run checks merely to format an update.
+
+## Review
+
+**Human reply:**
+
+> Changes required: F1 can lose an update. Runtime checks remain unrun.
 >
-> Gaps: the full suite was not authorized or run.
+> Findings: `.lukas/review-report.md`
 
-Note: full sentences inside steps, compression only in framing prose.
+**Full record:** complete findings with locations/evidence, verdict, inspection
+limits, residual risks, and every required alignment row. A clean audit may use
+explicit no-finding/no-action markers; do not manufacture a patch plan.
 
-## Status (multi-turn work)
+## Direct answer
 
-**Before**
+**Question:** “The glossary defines the contracting organization as customer.
+Should this label say customer or user?”
 
-> So far I've been working through the refactor and things are going well. I've completed the database migration module and the API layer updates, and now I'm moving on to the frontend components, which should be done soon.
+**Answer:** “Use ‘customer’ to match the glossary.”
 
-**After**
+No new file, boilerplate footer, glossary edit, or invented next task is needed.
 
-> Step 3 of 5 done: db migration + API layer updated, 14/14 tests pass.
-> Remaining: frontend components, e2e run.
-> Next: refactor `components/Dashboard.tsx`. ~10 min.
+## Delivery unavailable
 
-## Error
+> I could not write `.lukas/review.md`: access was denied. Here is the full review.
 
-**Before**
+Then return the complete required contract, even if it is longer than the usual
+chat summary. Do not link a nonexistent file or silently replace the contract
+with its verdict.
 
-> Unfortunately it seems the build failed. This sometimes happens when dependencies are out of sync. There are a few things we could try — maybe clearing the cache, or reinstalling. Let me know what you'd prefer!
+## Exceptions
 
-**After**
-
-> `npm run build` — fails at `src/db/client.ts:12`.
-> Cause: `@prisma/client` 6.x, schema generated for 5.x.
-> Fix: align the client and schema versions; installation and generation need matching grants.
-> Verify: rerun `npm run build` only within its build/restore authorization. Not rerun yet.
-
-## Question
-
-**Before**
-
-> That's a really interesting question about whether you should use Redis or Postgres for this. There are pros and cons to each approach, and it kind of depends on your use case. Redis is fast but volatile, Postgres is durable but adds latency…
-
-**After**
-
-> Postgres. Your write volume (2k/min) is far below its ceiling; durability matters more than the ~2ms Redis saves.
->
-> - Redis adds an infra dependency + eviction edge cases
-> - Postgres `UNLOGGED` table closes most of the latency gap
-> - single source of truth, no sync logic
->
-> Recommendation only; database changes were not requested or executed.
-
-## Ideation mode
-
-**Before**
-
-> Here are some ways to split your monolith: you could use domain-driven design, or the strangler fig pattern, or split by team ownership. DDD is probably the most common approach. Each has tradeoffs worth considering.
-
-**After**
-
-> **Brief:** decompose 200k-line Rails monolith — reframed: find seams where coupling is already weakest.
->
-> **Wide set** (3 angles):
-> - *Measure-then-cut:* git churn clustering, runtime trace coupling, static import graph
-> - *Invert:* keep monolith, modularize internally (packwerk), extract only what forces itself out
-> - *Remove assumption:* no services — split deployable artifacts instead (engines, gems)
->
-> **Converge:**
-> 1. Runtime trace clustering — finds real seams, not guessed ones. Risk: analytics traffic creates false coupling.
-> 2. Internal modularization first — zero infra cost, reversible. Risk: team drifts back without enforcement.
->
-> Trap: LLM-generated 50-service target architecture — looks principled, ignores that seams must be discovered, not designed.
->
-> ★ Non-obvious pick: invert the goal. Modularize in place for 3 months; the modules that still hurt become the extraction list.
->
-> **Provocation:** what if nothing gets extracted this year — which module boundary pays off most as pure documentation?
+- **Exact JSON/data return:** return the required object, not “Saved routing
+  details.” Do not add a fence, preamble, or artifact when only JSON was requested.
+- **Decision:** retain the caller's one illustrated question, justified
+  recommendation, and free-text/not-sure support in chat.
+- **Permission:** keep exact targets, proposed actions, consequences, and material
+  gaps visible. A record link does not replace meaningful action approval.
+- **Primary deliverable:** return a requested rewrite, code snippet, or full
+  explanation directly; do not surround it with another output-contract wrapper.
+- **External reply:** preserve the approved audience-appropriate body. A compact
+  internal triage line is not the text to post.
+- **Cross-machine handoff:** a local `.lukas/` path is not a shared delivery.
+  Preserve accessible contents/exports or state the missing access precisely.

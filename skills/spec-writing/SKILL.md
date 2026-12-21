@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Spec Writing
-  version: "2.0.1"
+  version: "3.0.0"
   summary: Turn requests or azure-devops handoffs into structured, version-aware specs with risk tiers, acceptance criteria, policy gates, and optional OpenSpec proposal output.
 ---
 
@@ -38,7 +38,7 @@ Extract requirements, create structured specs, validate requirement quality whil
 
 ## Output Contract
 
-Default:
+Complete spec/handoff payload; use `concise-output` for human delivery. Keep requested spec/OpenSpec artifacts at their canonical paths rather than repeating the written spec in completion chat. Default:
 
 ```text
 spec:

@@ -30,7 +30,7 @@ Workflow authorization gates still apply.
 | Skill | Use it for |
 | --- | --- |
 | [azure-devops](skills/azure-devops/) | Resolve and fetch Azure DevOps work items and PR artifacts without routine identity confirmations; preserve explicit dry-run, approval, and validation gates for writes. |
-| [concise-output](skills/concise-output/) | Deliver accurate, action-first responses with concise prose and explicit next steps. |
+| [concise-output](skills/concise-output/) | Separate brief human delivery from complete domain records, preserving exact data contracts and material gaps. |
 | [task-planning](skills/task-planning/) | Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done. |
 | [plan-execution](skills/plan-execution/) | Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings. |
 | [technical-writing](skills/technical-writing/) | Create accurate technical docs, READMEs, AGENTS.md files, and developer guides with clear structure. |

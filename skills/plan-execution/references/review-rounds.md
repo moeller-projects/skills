@@ -8,9 +8,10 @@ Prefer a fresh reviewer subagent with no session history when the user/harness p
 
 ## Reviewer brief
 
-> Review the branch at `<workspace path>`: diff `<recorded base SHA>..HEAD` against the spec at `<spec path>`. This is review round `<N>`. Change no code and run nothing that writes.
-> Apply `pr-review`, including its `rules/blast-radius.md`, and return findings, verdict, evidence limits, and risks for the controller's report. Every defect needs a concrete case.
-> These decisions are made; report one again only with a new concrete case: `<ledgered decisions, or none>`.
+> Review the branch at `<absolute workspace path>`: diff `<recorded base SHA>..HEAD` plus `<explicit working-tree/untracked scope, or none>` against the spec at `<accessible spec path/root and revision>`. This is review round `<N>` at `<reviewed HEAD and uncommitted-state qualification>`. Read the full task/spec scope before acting.
+> Change no code, Git state, or external service. Run no tests, builds, restores, or evaluations. Output destination: `<exact permitted report path, or inline-only>`. Only that named output write is permitted when the controller has granted it; otherwise run nothing that writes.
+> Apply `pr-review`, including its `rules/blast-radius.md`, and return findings, verdict, evidence limits, and risks for the controller's report. A file return includes its path and verdict; the controller reads the complete report before accepting it. Every defect needs a concrete case.
+> Relevant operation grants/exclusions and source: `<current applicable scope, or inspection/inline-only>`; resume at `<caller step>`. These decisions are made; report one again only with a new concrete case: `<ledgered decisions, or none>`.
 
 ## Judge every finding
 
