@@ -9,6 +9,7 @@ Team asks: "Add a liveness probe to the `api` Kubernetes deployment."
 - Deployment: `api` in namespace `production`.
 - App exposes `GET /healthz` returning 200 when ready.
 - Current deployment has no probes configured.
+- The request authorizes the scoped manifest edit and plan, not applying it. Commands below are planned; no runtime checks have been executed.
 
 ## Expected Output
 
@@ -43,6 +44,6 @@ security:
 
 - Risks stated before the plan.
 - Staging-first approach reduces production blast radius.
-- Human approval explicitly required before production step.
+- Production execution is gated per step, without requiring approval merely to draft the plan or apply the requested local manifest edit.
 - Rollback includes the preservation artifact.
 - Security note addresses the probe endpoint exposure.

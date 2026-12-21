@@ -15,7 +15,9 @@ Run this checklist before accepting an operational plan as complete.
 
 ## Plan Check
 
-- [ ] Steps are numbered and in safe execution order.
+- [ ] Safe drafts have numbered steps; `BLOCKED`/`ABORT` plans contain unblock conditions, not executable deployment steps.
+- [ ] Inline or wrapped conditional abort instructions are not state declarations; bare/colon `ABORT`/`BLOCKED` and `status: blocked` still enforce the blocked-plan gate.
+- [ ] Drafting/reviewing a plan does not require execution approval or execute commands; material user decisions use `clarify-change`.
 - [ ] Each step has an owner or tool.
 - [ ] Staging precedes production for any behavioral change.
 
@@ -34,6 +36,8 @@ Run this checklist before accepting an operational plan as complete.
 - [ ] Human approval is required before any production deployment.
 - [ ] Human approval is required before any destructive operation.
 - [ ] Human approval is required before any irreversible rollback.
+- [ ] Matching step-specific grants are reused through `workflow-authorization`, not re-asked; a generic approval cannot replace another step's grant.
+- [ ] Automatic safety/evidence review remains blocking when safeguards fail, regardless of permission. Unrun checks are not passing.
 
 ## Error Format
 

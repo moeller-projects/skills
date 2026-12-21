@@ -30,17 +30,18 @@ def validate(input_text: str) -> list[str]:
             errors.append(f"empty section: {section}:")
 
     plan = sections.get("plan", "")
-    blocked = bool(re.search(r"\bBLOCKED\b", plan, re.IGNORECASE))
-    if blocked and not re.search(r"(?im)^\s*(?:ABORT|status:\s*blocked\b)", plan):
-        errors.append("plan is BLOCKED but has no explicit abort/status representation")
+    blocked = bool(re.search(
+        r"(?im)^[ \t]*(?:(?:ABORT|BLOCKED)[ \t]*(?::|$)|status:[ \t]*blocked\b)", plan,
+    ))
 
-    # Approval is attached to each destructive numbered step, not inferred from
-    # an unrelated production mention elsewhere in the artifact.
+    # Drafts record execution gates or matching grants; validation grants nothing.
     steps = list(re.finditer(r"(?m)^\s*(\d+)[.)]\s+(.*?)(?=^\s*\d+[.)]\s+|\Z)", plan, re.DOTALL))
+    if blocked and steps:
+        errors.append("BLOCKED plan must list unblock conditions, not numbered execution steps")
     if not steps and not blocked:
         errors.append("plan must contain numbered executable steps or an explicit BLOCKED abort")
     if not blocked and re.search(r"(?m)^[-*][ \t]+\S", plan):
-        errors.append("plan items must be numbered steps with local approval")
+        errors.append("plan items must be numbered steps with local execution gates")
     destructive = re.compile(r"\b(delete|destroy|overwrite|drain|scale\s+to\s+zero|drop|truncate|migrate|rollback)\b", re.IGNORECASE)
     approval = re.compile(r"\b(?:human approval required|approved by [A-Za-z][A-Za-z .'-]+|approval recorded)\b", re.IGNORECASE)
     actionable = False
@@ -50,7 +51,7 @@ def validate(input_text: str) -> list[str]:
         if requires_approval:
             actionable = True
             if not approval.search(body):
-                errors.append(f"destructive or production plan step {step.group(1)} lacks affirmative step-specific approval")
+                errors.append(f"destructive or production plan step {step.group(1)} lacks an execution approval gate or matching recorded grant")
 
     rollback = sections.get("rollback", "")
     rollback_is_none = bool(re.fullmatch(r"\s*[-*]?\s*(?:N/A|none)(?:[ \t]+[—-][ \t]+[^\r\n]+)?\s*", rollback, re.IGNORECASE))
