@@ -1,7 +1,7 @@
 {
   "name": "codebase-design",
   "title": "Codebase Design",
-  "version": "1.0.3",
+  "version": "2.0.0",
   "summary": "Design deep modules \u2014 small interfaces over real behavior, at clean seams, testable through the interface.",
   "invocation": "model",
   "compatibility": [
@@ -14,7 +14,10 @@
   "allowed_tools": [
     "read_file"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "workflow-authorization"
+  ],
   "type": "rule",
   "risk_level": "low",
   "requires_network": false,

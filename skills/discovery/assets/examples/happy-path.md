@@ -10,6 +10,7 @@ Developer asks: "We need to add real-time notifications to our app. Not sure how
 - Scale: ~5000 concurrent users.
 - Infra: single EC2 instance, no message broker yet.
 - Team: 2 engineers, 2-week sprint capacity.
+- Existing brief and `clarify-change` decisions: one-way notifications must arrive within 2 seconds; offline persistence remains undecided. No implementation/experiment execution grant.
 
 ## Expected Output
 
@@ -42,14 +43,13 @@ options:
 
 recommendation:
 - choice: Server-Sent Events (SSE)
-- reason: one-way requirement fits perfectly; lower implementation cost than WebSockets;
-  stateless design avoids future scaling pain; achievable in 2 weeks for 2 engineers
+- reason: one-way requirement fits; a simpler server-to-client stream costs less than a full-duplex protocol for the stated scope
 - blind-spots: if requirements expand to bidirectional (e.g., live chat), SSE becomes
   insufficient and migration to WebSockets will be needed
 
 next:
-- spike SSE implementation with EventSource on frontend (1 day)
-- open: do notifications need persistence (i.e., shown to users who were offline)?
+- planned only: spike SSE implementation with EventSource on frontend (1 day); execution permission is missing
+- open: use clarify-change for offline delivery/persistence policy, then return to the caller; do not reconfirm the one-way or latency decisions
 ```
 
 ## Why This Is Correct
@@ -58,4 +58,4 @@ next:
 - Assumptions audited with risk if wrong.
 - Three materially different options, each with pros/cons/cost.
 - Recommendation includes a blind spot.
-- Open question is concrete and blocks a design decision.
+- The remaining persistence decision goes to `clarify-change`; settled requirements are not re-asked and the spike is not silently executed.

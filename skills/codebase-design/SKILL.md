@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Codebase Design
-  version: "1.0.3"
+  version: "2.0.0"
   summary: Design deep modules — small interfaces over real behavior, at clean seams, testable through the interface.
 allowed-tools: read_file
 ---
@@ -48,10 +48,13 @@ Design **deep modules**: a lot of behavior behind a small interface, placed at a
 2. Sketch the smallest interface that delivers it; ask what can be hidden, not what can be exposed.
 3. Apply the deletion test and the one-adapter rule before committing to a seam.
 4. Prefer existing seams over new ones; the ideal number of seams in a codebase is small.
-5. Record a shape decision as an ADR via `domain-modeling` only when it is hard to reverse, surprising without context, and the result of a real trade-off; otherwise keep it in the design notes.
+5. Choose ordinary interface details from the evidence; use `clarify-change` only for unresolved user-owned behavior or constraints, then resume design without a second confirmation.
+6. Propose an ADR via `domain-modeling` only for a hard-to-reverse, surprising, real trade-off. Use `workflow-authorization` before any requested artifact edits; design discussion alone does not authorize an ADR or design-note write.
 
 ## Handoffs
 
+- Use `clarify-change` for material user decisions that remain after inspecting the design context.
+- Use `workflow-authorization` to distinguish design advice from requested artifact edits.
 - Hand off domain naming questions to `domain-modeling`.
 - Hand off the diff-level review of a designed change to `pr-review`.
 - Hand off test-at-seam design to `test-strategy` and per-test discipline to `test-driven-development`.

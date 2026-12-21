@@ -29,7 +29,10 @@ Run this checklist before accepting a discovery output as complete.
 
 - [ ] One option is selected with an explicit reason.
 - [ ] Blind spots in the recommendation are listed.
-- [ ] Open questions that block the recommendation are listed.
+- [ ] Facts are investigated; material user choices compose `clarify-change`, not a local interview.
+- [ ] Open decisions block only dependent work; settled decisions are not reconfirmed.
+- [ ] The authorized caller resumes after decisions are settled; discovery does not grant experiment/implementation permission.
+- [ ] Primitive decisions/evidence are folded into this report rather than duplicated exact blocks.
 
 ## Error Format
 
