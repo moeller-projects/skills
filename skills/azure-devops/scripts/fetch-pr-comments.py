@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """fetch-pr-comments.py
 Purpose: Fetch and flatten Azure DevOps pull request thread comments (GET only).
-Inputs: --pull-request-url or explicit organization/project/repository-id/pull-request-id; optional --include-raw-threads.
-Outputs: Flattened pull request and comment JSON on stdout; structured blockers/errors on stderr.
+Inputs: PR URL or explicit target; optional --include-raw-threads, or --thread-id for one canonical snapshot.
+Outputs: Flattened PR/comment JSON, or a targeted snapshot; structured blockers/errors on stderr.
 Side effects: Read-only Azure DevOps API requests.
 Requires Python 3.9+, standard library only. Run with: python scripts/fetch-pr-comments.py
 """
@@ -16,6 +16,7 @@ from urllib.parse import quote, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _ado_lib as lib
+import _pr_threads as pr_threads
 
 
 def _fetch(url: str, label: str, message: str) -> object:
@@ -133,7 +134,15 @@ def _flatten(threads: list, organization: str, project: str, repository_id: str,
 
 def main(argv: list[str]) -> int:
     if "--help" in argv:
-        print("usage: fetch-pr-comments.py [--pull-request-url URL] [--organization ORG] [--project PROJECT] [--repository-id ID] [--pull-request-id ID] [--include-raw-threads]")
+        print("usage: fetch-pr-comments.py [--pull-request-url URL | --organization ORG --project PROJECT --repository-id ID --pull-request-id ID] [--include-raw-threads | --thread-id ID]")
+        return 0
+    if "--thread-id" in argv:
+        try:
+            args = pr_threads.parse_args(argv)
+            result = pr_threads.fetch_snapshot(args["target"], args["thread_id"])
+        except ValueError as exc:
+            lib.emit_error("PARSE_FAILED", "parse", str(exc), "Provide a complete target and fetch the exact thread again.")
+        print(json.dumps(result))
         return 0
     pull_request_url = ""
     organization = ""

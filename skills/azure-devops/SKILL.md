@@ -1,19 +1,19 @@
 ---
 name: azure-devops
-description: Use when fetching, parsing, normalizing, or narrowly creating approved Azure DevOps work items and pull request artifacts, or when locating the active pull request for a git branch. Do not use when the task targets GitHub PR review, destructive Azure DevOps actions, or OpenSpec authoring.
+description: Use when fetching, parsing, normalizing, or narrowly creating approved Azure DevOps work items and pull request artifacts, changing an approved PR thread status, or locating the active pull request for a git branch. Do not use when the task targets GitHub PR review, destructive Azure DevOps actions, or OpenSpec authoring.
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Azure DevOps
-  version: "2.0.1"
-  summary: Resolve and fetch Azure DevOps work items and PR artifacts without routine identity confirmations; preserve explicit dry-run, approval, and validation gates for writes.
+  version: "3.0.0"
+  summary: Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes.
 ---
 
 # Azure DevOps
 
 ## Purpose
 
-Fetch Azure DevOps work item and pull request discussion data through read-only flows, normalize the result, and emit a stable handoff contract for downstream skills. For explicitly requested write workflows, create only the supported Azure DevOps artifacts through dry-run-first scripts with an explicit execution gate.
+Fetch Azure DevOps work item and pull request discussion data through read-only flows, normalize the result, and emit a stable handoff contract for downstream skills. For explicitly requested writes, create supported artifacts or change one PR thread status through dedicated dry-run-first scripts. Status writes require a complete expected conversation snapshot; selection and resolution reasoning belong to the caller.
 
 
 ## Read Workflow
@@ -22,7 +22,7 @@ Fetch Azure DevOps work item and pull request discussion data through read-only 
 2. Follow the read-identity policy in `references/workflow.md`: resolve missing identifiers from supplied inputs and checkout context, verify with targeted GET-only reads, and continue without routine organization/project/repository or single-match PR confirmation. Use `clarify-change` only for genuine input/target ambiguity left afterward; authentication uses secure input, not an interview.
 3. Validate required identifiers and authentication. Accept explicit identifiers, a PR URL, or a PR ID plus resolved repository identifiers.
 4. Fetch and normalize Azure DevOps data with GET-only scripts, including work-item comments, update history, related-work links, and PR threads.
-5. Emit contract JSON and stop. Do not draft specs or take write actions.
+5. Emit contract JSON and stop. For a targeted freshness read, `scripts/fetch-pr-comments.py --thread-id <id>` instead emits the canonical snapshot documented in `references/write-actions.md`, without PR/work-item lookups. Do not draft specs or take write actions.
 
 ## Write Workflow
 
@@ -34,8 +34,9 @@ Fetch Azure DevOps work item and pull request discussion data through read-only 
    - `scripts/create-work-item-comment.py`
    - `scripts/create-pull-request.py`
    - `scripts/create-pr-comment.py`
+   - `scripts/set-pr-thread-status.py` (status PATCH only, with the preview's `--expected-fingerprint` required for confirmation as described in `references/write-actions.md`)
 5. Do not create generic Azure DevOps API clients that can call arbitrary endpoints.
-6. Never delete, merge, approve, reject, complete, or abandon via this skill.
+6. Never delete artifacts, vote on, merge, complete, or abandon PRs via this skill. Thread resolution can unblock existing merge automation; disclose that consequence in the action preview.
 
 7. When creating an inline PR comment thread, supply `--file-path` as a path relative to the repository root and starting with `/` (e.g., `/src/order.ts`). The script normalizes equivalent inputs to this format. Filesystem absolute paths and path traversal segments are invalid and will prevent the thread from anchoring to the diff.
 
@@ -48,6 +49,7 @@ Fetch Azure DevOps work item and pull request discussion data through read-only 
 | Create pull request | `create-pull-request.py` | POST | Code: Read & write / `vso.code_write` | dry-run |
 | Create new PR comment thread | `create-pr-comment.py --mode thread` | POST | Code: Read & write / `vso.code_write` | dry-run |
 | Reply to PR comment thread | `create-pr-comment.py --mode reply` | POST | Code: Read & write / `vso.code_write` | dry-run |
+| Set PR thread status | `set-pr-thread-status.py` | PATCH | Documented OAuth `vso.code_write`, `vso.threads_full`; see write reference for PAT caveat | dry-run |
 
 ## Handoffs
 
@@ -58,19 +60,21 @@ Fetch Azure DevOps work item and pull request discussion data through read-only 
 
 ## Output Contract
 
-Read operations return only the shared handoff envelope. Write dry-runs return only the write action envelope:
+Normal reads return the shared handoff envelope; `--thread-id` freshness reads return a versioned canonical snapshot instead. Write dry-runs return the write action envelope:
 
 ```json
 {
-  "action_type": "create-work-item|create-work-item-comment|create-pull-request|create-pr-comment-thread|reply-pr-comment",
+  "action_type": "create-work-item|create-work-item-comment|create-pull-request|create-pr-comment-thread|reply-pr-comment|set-pr-thread-status",
   "dry_run": true,
   "requires_confirmation": true,
-  "method": "POST",
+  "method": "POST|PATCH",
   "url": "https://dev.azure.com/...",
   "required_scopes": [],
   "body": {}
 }
 ```
+
+Status dry-runs additionally carry expected status and snapshot fingerprint in `preconditions`. Confirmed status operations emit a redacted JSON attempt/outcome/verification record even when blocked or uncertain; inspect `status_result` and `write_outcome`, not only the exit code. See `references/write-actions.md` for exact fields and recovery.
 
 ## Blocker Format
 
@@ -121,7 +125,7 @@ not a demand for a second human ritual after an unchanged action was authorized.
 ## Scripts
 
 - `scripts/generate-handoff.py` — run for normal end-to-end reads.
-- `scripts/fetch-work-item.py` and `scripts/fetch-pr-comments.py` — run as GET-only primitive fetches in a staged workflow.
+- `scripts/fetch-work-item.py` and `scripts/fetch-pr-comments.py` — run as GET-only primitive fetches; use the latter's `--thread-id` for an exact, redacted freshness snapshot, not with `--include-raw-threads`.
 - `scripts/normalize-work-item.py` — run when normalizing a fetched work-item payload.
 - `scripts/emit-handoff.py` — run when assembling and validating already-fetched/normalized inputs.
 - `scripts/parse-pr-url.py` — run when parsing a PR URL without fetching.
@@ -131,7 +135,9 @@ not a demand for a second human ritual after an unchanged action was authorized.
 - `scripts/ensure-env.py` — run before a network operation to check PAT availability.
 - `scripts/format-work-item-mention.py` and `scripts/resolve-ado-user.py` — run when formatting a mention or resolving an Azure DevOps identity.
 - `scripts/create-work-item.py`, `scripts/create-work-item-comment.py`, `scripts/create-pull-request.py`, and `scripts/create-pr-comment.py` — run for explicitly requested, guarded dry-run-first writes.
-- `scripts/_ado_lib.py` — import as shared internal helpers; do not run directly.
+- `scripts/set-pr-thread-status.py` — run for an explicitly authorized, snapshot-bound thread status change; dry-run first and retain its attempt/verification result on failure.
+- `scripts/_pr_threads.py` — import for fixed-target parsing, canonical snapshots, and their fingerprint; do not run directly.
+- `scripts/_ado_lib.py` — import as shared transport/auth/redaction helpers; opt into typed failures only when the caller owns reconciliation. Do not run directly.
 
 ## Example Inputs and Schema
 
@@ -151,3 +157,4 @@ not a demand for a second human ritual after an unchanged action was authorized.
 - `tests/validation-checklist.md` — read when manually checking the skill; do not execute test steps unless the user explicitly requests test execution.
 - `tests/run-validation.py` — run only when the user explicitly requests test execution; dependency restore, build, and test authorization remains separate.
 - `tests/goldens.json` — read when comparing dry-run write output to the pre-refactor baseline; change only for intentional output changes.
+- `tests/test-pr-thread-status.py` — read for focused snapshot/status regression coverage; run only with explicit test permission, directly or through `tests/run-validation.py`.

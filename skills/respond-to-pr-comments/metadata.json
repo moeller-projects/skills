@@ -1,8 +1,8 @@
 {
   "name": "respond-to-pr-comments",
   "title": "Respond to PR Comments",
-  "version": "4.0.0",
-  "summary": "Triage PR threads without making changes, or apply authorized fixes, preview pushes and replies together, and recheck each thread before posting.",
+  "version": "5.1.0",
+  "summary": "Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies.",
   "invocation": "user",
   "compatibility": [
     "chatgpt",

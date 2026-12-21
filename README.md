@@ -29,7 +29,7 @@ Workflow authorization gates still apply.
 <!-- generated:skill-catalog -->
 | Skill | Use it for |
 | --- | --- |
-| [azure-devops](skills/azure-devops/) | Resolve and fetch Azure DevOps work items and PR artifacts without routine identity confirmations; preserve explicit dry-run, approval, and validation gates for writes. |
+| [azure-devops](skills/azure-devops/) | Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes. |
 | [concise-output](skills/concise-output/) | Separate brief human delivery from complete domain records, preserving exact data contracts and material gaps. |
 | [task-planning](skills/task-planning/) | Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done. |
 | [plan-execution](skills/plan-execution/) | Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings. |
@@ -43,7 +43,7 @@ Workflow authorization gates still apply.
 | [incident-response](skills/incident-response/) | Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups. |
 | [pr-review](skills/pr-review/) | Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict. |
 | [review-response](skills/review-response/) | Assess review findings for correctness, likelihood, impact, and PR versus follow-up scope before acting. |
-| [respond-to-pr-comments](skills/respond-to-pr-comments/) | Triage PR threads without making changes, or apply authorized fixes, preview pushes and replies together, and recheck each thread before posting. |
+| [respond-to-pr-comments](skills/respond-to-pr-comments/) | Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies. |
 | [skill-forge](skills/skill-forge/) | Create and refactor skills with explicit composition, shared decision/permission primitives, static validation, and authorized behavioral evaluation. |
 | [debugging](skills/debugging/) | Find and verify root causes of local development failures through deterministic reproduction and evidence. |
 | [gh-stack](skills/gh-stack/) | Create, maintain, and merge stacked pull requests with the gh stack CLI extension. |
