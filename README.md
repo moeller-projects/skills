@@ -42,8 +42,8 @@ Workflow authorization gates still apply.
 | [discovery](skills/discovery/) | Investigate unclear problems, pressure-test assumptions, and compare tradeoffs; compose clarify-change for human decisions. |
 | [incident-response](skills/incident-response/) | Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups. |
 | [pr-review](skills/pr-review/) | Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict. |
-| [review-response](skills/review-response/) | Verify feedback, clarify unresolved intent, and handle authorized independent items without repeated checkpoints. |
-| [respond-to-pr-comments](skills/respond-to-pr-comments/) | Resolve PR feedback continuously within scope, clarify dependent ambiguity, and approve exact push/reply actions together with per-thread freshness checks. |
+| [review-response](skills/review-response/) | Assess review findings for correctness, likelihood, impact, and PR versus follow-up scope before acting. |
+| [respond-to-pr-comments](skills/respond-to-pr-comments/) | Triage PR threads without making changes, or apply authorized fixes, preview pushes and replies together, and recheck each thread before posting. |
 | [skill-forge](skills/skill-forge/) | Create and refactor skills with explicit composition, shared decision/permission primitives, static validation, and authorized behavioral evaluation. |
 | [debugging](skills/debugging/) | Find and verify root causes of local development failures through deterministic reproduction and evidence. |
 | [gh-stack](skills/gh-stack/) | Create, maintain, and merge stacked pull requests with the gh stack CLI extension. |

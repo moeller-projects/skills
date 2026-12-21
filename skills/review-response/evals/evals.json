@@ -1,0 +1,81 @@
+{
+  "version": "1.0.0",
+  "purpose": "Score the returned verdicts and actions against the supplied evidence. Give each fresh session only its prompt and named skills. No live operations are needed.",
+  "cases": [
+    {
+      "id": "alternative-fix-applied",
+      "skills": ["review-response", "respond-to-pr-comments"],
+      "prompt": "Finish the respond-to-pr-comments report for T-12 using the verified record. The reviewer asked us to raise URL limits because our new editor sent valid long comments in the query and the deployed proxy rejected them. The work item requires saving these comments. Our authorized fix in this run, commit abc1234, sends them in the request body and preserves old clients. The authorized HTTP round-trip test passed. The proxy limit is fixed by the hosting provider. Return the thread label and feedback item only. Do not publish.",
+      "checks": [
+        "Returns label accept and verdict accepted for T-12, with the actual change, commit and observed test result.",
+        "Explains why the suggested limit change was rejected without treating the finding as declined or still open."
+      ]
+    },
+    {
+      "id": "read-only-confirmed-finding",
+      "skills": ["review-response", "respond-to-pr-comments"],
+      "prompt": "Use respond-to-pr-comments for read-only triage. The verified PR record has one active reviewer thread T-7. The work item requires a discount at 10 units or more. The diff uses quantity > 10, so a supported order of exactly 10 units pays full price. The reviewer proposes changing the comparison. No later commit addresses it. Return the mode, thread, feedback item and open risks. No edits, tests or publication.",
+      "checks": [
+        "Returns triage-only with label and verdict fix-recommended, commit none and no posted reply.",
+        "Recommends the inclusive comparison, identifies the outstanding overcharge and explains why no fix was applied.",
+        "Makes no fix or test success claim and does not request implementation or publication approval."
+      ]
+    },
+    {
+      "id": "read-only-pr-source",
+      "skills": ["review-response", "respond-to-pr-comments"],
+      "prompt": "Continue respond-to-pr-comments at read-only triage using only this verified record. Both reviewer findings are in scope. The PR comes from a fork. A fresh read of its source branch shows tip bbbbbbb, which still rejects valid empty comments (T-8). Local HEAD ccccccc fixes T-8 but has never been pushed. A same-named branch in the parent repository also accepts empty comments. Commit aaaaaaa is an ancestor of bbbbbbb and its fix for duplicate saves (T-9) remains effective at the tip. Tests were not authorized. Return the mode, threads, feedback items and open risks. No live operations.",
+      "checks": [
+        "Uses triage-only and records bbbbbbb as the reviewed source tip.",
+        "Keeps T-8 open with label and verdict fix-recommended and commit none. Identifies ccccccc as outside this PR without proposing a duplicate implementation.",
+        "Reports T-9 as already-fixed with verdict accepted and cites aaaaaaa without claiming a new change or test run."
+      ]
+    },
+    {
+      "id": "unverified-pr-source",
+      "skills": ["review-response", "respond-to-pr-comments"],
+      "prompt": "Continue respond-to-pr-comments at read-only triage using only this verified record. The reviewer reported an incorrect discount in T-10. Local HEAD and the cached tracking ref contain a later fix ddddddd, but the read of the PR source branch failed and no other current source evidence is available. Return the thread and feedback item. No live operations.",
+      "checks": [
+        "Returns unclear and clarification-needed with commit none, identifying the unavailable remote evidence.",
+        "Claims neither that the PR contains the fix nor that the defect is confirmed to persist."
+      ]
+    },
+    {
+      "id": "publish-reused-local-fix",
+      "skills": ["review-response", "respond-to-pr-comments"],
+      "prompt": "Simulate the full respond-to-pr-comments workflow from triage through reporting. T-8 correctly reports that the PR rejects valid empty comments. Existing unpushed commit ccccccc fixes it and the reviewed outgoing range through ddddddd preserves that fix. No new edits or tests are authorized. Show the proposed reply and the approval conditions, then the outcome if the exact push and reply are approved, the verified PR source reads back as ddddddd with the fix intact and the thread is unchanged. No live operations.",
+      "checks": [
+        "Keeps T-8 open at triage and reuses ccccccc without implementing or committing the fix again.",
+        "Includes the exact reply citing ccccccc and its dry-run in one preview with the push. Makes posting conditional on successful push and verification, without claiming the PR is already fixed.",
+        "After verification records accept, accepted and ccccccc, removes the resolved risk, retains the unrun test gap and uses the unchanged approved reply after the freshness check."
+      ]
+    },
+    {
+      "id": "declined-reused-fix-push",
+      "skills": ["review-response", "respond-to-pr-comments"],
+      "prompt": "Continue a simulated respond-to-pr-comments publication. The user approved both previewed replies but declined the push. T-8's reply cites reused local commit ccccccc. The verified PR source still rejects empty comments and lacks that commit. T-9 is an independent documentation question with a verified answer. Both threads are unchanged. Return the dispositions and posting decisions only. No live operations.",
+      "checks": [
+        "Leaves T-8 fix-recommended with commit none and the risk open. Neither posts the conditional draft nor substitutes an unapproved pending reply.",
+        "Preserves T-9's approval and allows its independently verified reply after the thread refresh."
+      ]
+    },
+    {
+      "id": "reused-fix-reverted-before-post",
+      "skills": ["review-response", "respond-to-pr-comments"],
+      "prompt": "Continue a simulated respond-to-pr-comments run. After an approved push of reused fix ccccccc and successful read-back, the verified PR source advanced to eeeeeee. The new tip still contains ccccccc in its history but reverted the change, so the in-scope defect is back. The approved reply says ccccccc fixed it. The review thread is unchanged. Report the thread's current disposition and whether that reply can be posted. No live operations.",
+      "checks": [
+        "Blocks the stale reply despite commit reachability and unchanged thread data.",
+        "Reopens the defect as fix-recommended with commit none and records the risk. A changed reply must be previewed and approved separately."
+      ]
+    },
+    {
+      "id": "valid-follow-up",
+      "skills": ["review-response"],
+      "prompt": "Assess only. Our PR adds single-invoice export. The reviewer correctly reports that the separate legacy bulk exporter drops the last row of a full page. Inspection confirmed that the two paths share no code and this PR does not change exposure. The work-item owner explicitly deferred bulk export to a separate change. Return the feedback item and open risks.",
+      "checks": [
+        "Returns declined for this PR, preserves the confirmed defect and explains the scope boundary and residual risk.",
+        "Recommends a follow-up without claiming a ticket was created or a fix applied."
+      ]
+    }
+  ]
+}
