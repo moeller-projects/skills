@@ -1,8 +1,8 @@
 {
   "name": "azure-devops",
   "title": "Azure DevOps",
-  "version": "2.0.1",
-  "summary": "Resolve and fetch Azure DevOps work items and PR artifacts without routine identity confirmations; preserve explicit dry-run, approval, and validation gates for writes.",
+  "version": "3.0.0",
+  "summary": "Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",

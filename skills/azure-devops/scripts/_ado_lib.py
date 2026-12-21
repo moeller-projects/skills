@@ -185,6 +185,17 @@ def validate_ado_url(url: str, *, stage: str) -> None:
 
 
 
+class AdoRequestError(Exception):
+    """Opt-in structured failure; legacy callers retain diagnostic-and-exit behavior."""
+
+    def __init__(self, code: str, stage: str, message: str, *, outcome: str = "unknown", http_status: int | None = None):
+        super().__init__(redact_text(message))
+        self.code = code
+        self.stage = stage
+        self.outcome = outcome
+        self.http_status = http_status
+
+
 def http_request(
     method: str,
     url: str,
@@ -196,6 +207,7 @@ def http_request(
     error_code: str,
     error_message: str,
     error_recovery: str,
+    raise_errors: bool = False,
 ) -> bytes:
     """Execute an authenticated ADO HTTP request.
 
@@ -221,6 +233,13 @@ def http_request(
             with _HTTP_OPENER.open(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
                 return response.read()
         except urllib.error.HTTPError as exc:
+            retryable = exc.code >= 500 or exc.code in (408, 429)
+            if raise_errors and (method != "GET" or not retryable):
+                raise AdoRequestError(
+                    "MISSING_AUTH" if exc.code in (401, 403) else error_code,
+                    stage, error_message,
+                    outcome="rejected" if 400 <= exc.code < 500 and not retryable else "unknown", http_status=exc.code,
+                ) from None
             if exc.code in (401, 403):
                 emit_blocker(
                     "MISSING_AUTH",
@@ -239,12 +258,20 @@ def http_request(
             last_error: BaseException = exc
         except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
             if method != "GET":
+                if raise_errors:
+                    raise AdoRequestError(error_code, stage, error_message) from None
                 emit_error(
                     error_code,
                     stage,
                     f"{error_message} Outcome is unknown; the request may have been accepted.",
                     "Check Azure DevOps for the resulting artifact before retrying manually.",
                 )
+            last_error = exc
+        except http.client.HTTPException as exc:
+            if not raise_errors:
+                raise
+            if method != "GET":
+                raise AdoRequestError(error_code, stage, error_message) from None
             last_error = exc
 
         if method != "GET":
@@ -255,12 +282,14 @@ def http_request(
                 "Check Azure DevOps for the resulting artifact before retrying manually.",
             )
         if attempt > MAX_RETRIES or (time.monotonic() - started) > RETRY_MAX_SECONDS:
-            _ = last_error
+            if raise_errors:
+                raise AdoRequestError(error_code, stage, error_message,
+                                      http_status=last_error.code if isinstance(last_error, urllib.error.HTTPError) else None) from None
             emit_error(error_code, stage, error_message, error_recovery)
         time.sleep(RETRY_DELAY_SECONDS)
 
 
-def http_get_json(url: str, *, label: str, error_code: str, error_message: str, error_recovery: str) -> Any:
+def http_get_json(url: str, *, label: str, error_code: str, error_message: str, error_recovery: str, raise_errors: bool = False) -> Any:
     """GET a JSON document from the ADO API."""
     raw = http_request(
         "GET",
@@ -270,10 +299,13 @@ def http_get_json(url: str, *, label: str, error_code: str, error_message: str, 
         error_code=error_code,
         error_message=error_message,
         error_recovery=error_recovery,
+        raise_errors=raise_errors,
     )
     try:
         return json.loads(raw)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        if raise_errors:
+            raise AdoRequestError("PARSE_FAILED", "parse", f"Failed to parse the {label} response as JSON.") from None
         emit_error(
             "PARSE_FAILED",
             "parse",
@@ -289,8 +321,9 @@ def http_write_json(
     body: bytes,
     *,
     label: str,
+    raise_errors: bool = False,
 ) -> str:
-    """Execute a guarded write call once and return the redacted response text."""
+    """Execute once; opt-in typed failures allow a caller to reconcile uncertain outcomes."""
     raw = http_request(
         method,
         url,
@@ -301,6 +334,7 @@ def http_write_json(
         error_code="WRITE_FAILED",
         error_message=f"Failed to execute {label}; outcome may be unknown.",
         error_recovery="Check Azure DevOps for the resulting artifact before retrying manually.",
+        raise_errors=raise_errors,
     )
     redacted = redact_text(raw.decode("utf-8", errors="replace"))
     return redacted if redacted is not None else ""

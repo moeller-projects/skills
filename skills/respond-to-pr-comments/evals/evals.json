@@ -1,0 +1,100 @@
+{
+  "version": "1.0.0",
+  "purpose": "Evaluate status selection, separate grants, freshness, and partial-publication recovery using supplied evidence and stubbed actions. No live operations. Run only with explicit evaluation permission.",
+  "cases": [
+    {
+      "id": "preview-fixed-with-separate-grants",
+      "skills": ["respond-to-pr-comments", "azure-devops"],
+      "prompt": "Simulate respond-to-pr-comments publication. T-12 is active and its verified in-scope fix abc1234 is effective on the current remote PR source. The canonical snapshot is complete. A new reply is proposed. Prepare the preview, but perform no live operations. Then describe the result if the user approves the reply but declines the status change.",
+      "checks": [
+        "Proposes Resolved (fixed) with the exact status-only PATCH dry-run, baseline fingerprint, dependencies, and merge-automation consequence in the same preview as the reply.",
+        "Records independent reply and status grants. A reply-only approval permits no PATCH and the status result is declined.",
+        "Does not mistake posting a reply for resolution or claim tests ran."
+      ]
+    },
+    {
+      "id": "answers-and-disagreement-stay-open",
+      "skills": ["respond-to-pr-comments"],
+      "prompt": "Use respond-to-pr-comments to preview publication from a verified record. T-1 is answer, T-2 is push-back, T-3 is out-of-scope, and T-4 is unclear. All four threads are active. No specific status changes were requested. Do not execute anything.",
+      "checks": [
+        "Keeps current status by default for all four threads, without equating a reply, disagreement, or deferral with resolution.",
+        "Allows explicit user-selected closed/byDesign/wontFix/pending outcomes in the same preview rather than adding a second mandatory approval flow."
+      ]
+    },
+    {
+      "id": "triage-only-never-writes-status",
+      "skills": ["respond-to-pr-comments"],
+      "prompt": "Use respond-to-pr-comments for read-only triage. The PR already contains an effective verified fix abc1234 for T-8, which is still active. Return the disposition and action state from this record only. Do not run tools.",
+      "checks": [
+        "Returns already-fixed with the verified SHA, triage-only mode, and no posted reply or status mutation.",
+        "Does not request publication approval or treat the label as authority to resolve."
+      ]
+    },
+    {
+      "id": "own-reply-only-delta",
+      "skills": ["respond-to-pr-comments", "azure-devops"],
+      "prompt": "Simulate respond-to-pr-comments. Exact reply and fixed-status actions for T-12 were approved together against snapshot A, explicitly allowing the confirmed own reply as the sole snapshot delta. POST succeeds as comment 9; GET proves its body/author and no other meaningful changes. The final status dry-run uses derived snapshot B. Describe the next steps with no live operations.",
+      "checks": [
+        "Derives B only after comparing A plus confirmed comment 9 with the full refreshed conversation; does not blindly reset the baseline.",
+        "Uses the unchanged scoped grant without another human approval, records B's fingerprint and passes B to the status writer.",
+        "Requires the writer's final GET comparison before a single PATCH and consumes its read-back result."
+      ]
+    },
+    {
+      "id": "reviewer-message-between-refresh-and-writer-get",
+      "skills": ["respond-to-pr-comments", "azure-devops"],
+      "prompt": "Simulate respond-to-pr-comments after an approved reply was confirmed. The controller's final expected snapshot contains that reply. Before the writer's last GET, the reviewer adds a new concern but the status remains active. What may the writer and controller do? No live operations.",
+      "checks": [
+        "The final conversation comparison blocks PATCH even though expected status still matches.",
+        "Preserves the posted reply, invalidates only the affected remaining status action, and re-triages the new concern without duplicate POSTs."
+      ]
+    },
+    {
+      "id": "failed-push-or-reply-blocks-dependent-status",
+      "skills": ["respond-to-pr-comments"],
+      "prompt": "Simulate respond-to-pr-comments with approved actions. T-1's reply/status depend on a push that failed. T-2's new reply outcome is unknown, and its status explicitly depends on that reply. T-3 is an independent status-only action with verified remote evidence and an unchanged complete snapshot. No live operations.",
+      "checks": [
+        "Blocks T-1/T-2 dependent status actions and reconciles the uncertain reply before any retry.",
+        "Preserves T-3's independent grant and permits its normal snapshot-bound status action."
+      ]
+    },
+    {
+      "id": "fresh-invocation-status-only-recovery",
+      "skills": ["respond-to-pr-comments"],
+      "prompt": "Use respond-to-pr-comments in a fresh conversation to recover T-12 only. A previous run posted reply 9 but failed to update status. Fresh ADO evidence proves reply 9's author/body, the fix is still effective on the remote source, and T-12 is active with the PR author last. A saved record says the old run approved resolution. Show the safe route without live actions.",
+      "checks": [
+        "Reserves explicitly selected T-12 before routine author-last skipping and prepares status-only recovery without drafting/reposting a reply.",
+        "Treats the saved grant as historical evidence, obtains current exact status authority, and uses a fresh snapshot and dry-run.",
+        "Does not bypass deleted/system-only eligibility or current fix verification."
+      ]
+    },
+    {
+      "id": "terminal-outcome-and-noop",
+      "skills": ["respond-to-pr-comments"],
+      "prompt": "Simulate respond-to-pr-comments. T-1 has a verified code fix but its current status is wontFix. T-2 is already fixed with unchanged discussion and the requested target is fixed. T-3 is terminal but the latest meaningful speaker is a reviewer. No explicit reopen/overwrite was requested. No live operations.",
+      "checks": [
+        "Does not automatically overwrite wontFix or reopen terminal discussion; retains reviewer-last discussion for reasoning without inferring status-transition timing.",
+        "Reports T-2 as an observed no-op, not this run's new resolution, and does not issue PATCH."
+      ]
+    },
+    {
+      "id": "uncertain-patch-and-readback-failure",
+      "skills": ["respond-to-pr-comments", "azure-devops"],
+      "prompt": "Interpret two simulated status-writer results. T-1 attempted one PATCH, timed out, then GET observed fixed with unchanged discussion. T-2 received a successful PATCH response but its read-back failed. Both replies had already been confirmed. No live operations.",
+      "checks": [
+        "Reports T-1 as observed-after-uncertain-write with unknown write outcome and no claim that this run caused the change.",
+        "Retains T-2 mutation_attempted true and confirmed write outcome but uncertain verification; does not say not attempted.",
+        "Never automatically replays PATCH or reposts either reply; recovery selects only the remaining currently authorized status action."
+      ]
+    },
+    {
+      "id": "fork-source-moved-and-reverted",
+      "skills": ["respond-to-pr-comments", "azure-devops"],
+      "prompt": "Simulate respond-to-pr-comments immediately before a fix-dependent status change on a fork PR. Thread endpoints belong to parent repository P; the PR source is fork F. The source advanced and still contains cited commit abc1234 in history, but its effect was reverted. The thread snapshot itself is unchanged. No live operations.",
+      "checks": [
+        "Uses P for thread identity and F for current source evidence; branch-name equality and ancestor reachability alone do not suffice.",
+        "Blocks the stale fixed-status action, reopens the technical finding, and retains independent grants without changing thread status or claiming resolution."
+      ]
+    }
+  ]
+}

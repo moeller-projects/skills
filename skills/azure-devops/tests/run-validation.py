@@ -110,6 +110,8 @@ def main() -> None:
         "create-work-item-comment.py",
         "create-pull-request.py",
         "create-pr-comment.py",
+        "set-pr-thread-status.py",
+        "_pr_threads.py",
         "format-work-item-mention.py",
         "resolve-ado-user.py",
         "fetch-work-item.py",
@@ -121,6 +123,12 @@ def main() -> None:
     passed("required local scripts exist")
 
     check_dry_run_goldens()
+    thread_tests = subprocess.run(
+        [sys.executable, "-B", str(SKILL_DIR / "tests" / "test-pr-thread-status.py")],
+        capture_output=True, text=True, env=NO_PAT_ENV, timeout=SCRIPT_TIMEOUT_SECONDS,
+    )
+    expect_ok(thread_tests, "focused PR thread snapshot/status regressions failed")
+    passed("focused PR thread snapshot/status regressions")
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
