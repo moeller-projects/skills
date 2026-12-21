@@ -34,7 +34,7 @@ Fetch Azure DevOps work item and pull request discussion data through read-only 
    - `scripts/create-work-item-comment.py`
    - `scripts/create-pull-request.py`
    - `scripts/create-pr-comment.py`
-   - `scripts/set-pr-thread-status.py` (snapshot-bound status PATCH only; see `references/write-actions.md`)
+   - `scripts/set-pr-thread-status.py` (status PATCH only, with the preview's `--expected-fingerprint` required for confirmation as described in `references/write-actions.md`)
 5. Do not create generic Azure DevOps API clients that can call arbitrary endpoints.
 6. Never delete artifacts, vote on, merge, complete, or abandon PRs via this skill. Thread resolution can unblock existing merge automation; disclose that consequence in the action preview.
 

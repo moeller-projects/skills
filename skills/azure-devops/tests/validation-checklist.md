@@ -48,11 +48,16 @@
 
 - [ ] Targeted fetching uses one fixed thread GET, no work-item lookups or raw disclosure; default handoffs/goldens remain unchanged.
 - [ ] Canonical snapshots bind all target identifiers, preserve meaningful edit/deletion evidence, reject partial/malformed state, and normalize enum forms.
+- [ ] Missing or cyclic parent references block status writes. Out-of-order replies to deleted or system parents remain valid without retaining system message text.
 - [ ] Offline dry-runs require a complete local expected snapshot, expose exact status-only PATCH/fingerprint, and need no credentials.
+- [ ] UTF-8, UTF-8 with BOM, and PowerShell UTF-16 snapshots produce the same canonical fingerprint.
+- [ ] Confirmation requires the saved preview fingerprint. A replaced snapshot blocks before any HTTP even if it matches the latest conversation.
+- [ ] Redaction-sensitive targets fail before HTTP without exposing their values. Verified repository GUIDs round-trip.
 - [ ] URL identity cannot be redirected by target environment defaults; mixed/duplicate/unsafe arguments fail closed.
 - [ ] Final pre-PATCH GET compares the conversation snapshot; injected reviewer activity causes zero PATCHes.
 - [ ] All six status targets work; deleted/empty/system-only threads block; already-at-target is a no-op, not a causal success claim.
 - [ ] PATCH is attempted once; read-back checks conversation and status; rejection, uncertain outcome, and failed verification retain accurate attempt state.
+- [ ] A failed read-back leaves `status_observed` null and retains the original `status_before` and write outcome.
 - [ ] Opt-in typed failures preserve all legacy transport behavior; no blind retries or broader credential requests occur.
 - [ ] Caller previews reply and status grants separately, derives post-reply expectations only from the confirmed own reply, and selects recovery before routine skips.
 

@@ -40,7 +40,8 @@ def parse_args(argv, *, writer=False):
     flags = {"--organization": "organization", "--project": "project", "--repository-id": "repository_id",
              "--pull-request-id": "pull_request_id", "--pull-request-url": "url", "--thread-id": "thread_id"}
     if writer:
-        flags.update({"--status": "status", "--expected-snapshot": "expected_snapshot"})
+        flags.update({"--status": "status", "--expected-snapshot": "expected_snapshot",
+                      "--expected-fingerprint": "expected_fingerprint"})
     values, seen = {}, set()
     index = 0
     while index < len(argv):
@@ -69,8 +70,11 @@ def parse_args(argv, *, writer=False):
         target = {key: values.get(key, os.environ.get(env, "")) for key, env in TARGET_ENV.items()}
     if any(not value for value in target.values()) or "thread_id" not in values:
         raise ValueError("Provide the PR target and --thread-id.")
-    for key in ("organization", "project", "repository_id"):
+    for key, identifier in (("organization", "organization name"), ("project", "project GUID"),
+                            ("repository_id", "repository GUID")):
         lib.quote_segment(target[key], name=key)
+        if lib.redact_text(target[key]) != target[key] or "[REDACTED]" in target[key]:
+            raise ValueError(f"Redaction prevents exact target binding. Supply a verified {identifier}.")
     target["pull_request_id"] = positive_id(target["pull_request_id"])
     result = {"target": target, "thread_id": positive_id(values["thread_id"])}
     if writer:
@@ -78,7 +82,10 @@ def parse_args(argv, *, writer=False):
             raise ValueError("--status must be active, fixed, wontFix, closed, byDesign, or pending (API names).")
         if "expected_snapshot" not in values:
             raise ValueError("Provide --expected-snapshot from a targeted thread fetch.")
-        result.update(status=values["status"], expected_snapshot=values["expected_snapshot"], confirm=values.get("confirm", False))
+        if values.get("confirm") and "expected_fingerprint" not in values:
+            raise ValueError("--confirm requires --expected-fingerprint from the approved status preview.")
+        result.update(status=values["status"], expected_snapshot=values["expected_snapshot"],
+                      expected_fingerprint=values.get("expected_fingerprint"), confirm=values.get("confirm", False))
     return result
 
 
@@ -100,23 +107,42 @@ def _date(value):
     return value
 
 
+def _validate_parents(parents):
+    """Every reply chain must reach a root, regardless of API response order."""
+    resolved = {0}
+    for comment_id in parents:
+        path = set()
+        while comment_id not in resolved:
+            if comment_id not in parents:
+                raise ValueError("Incomplete thread: a parent comment is missing.")
+            if comment_id in path:
+                raise ValueError("Malformed thread: cyclic parent comment references.")
+            path.add(comment_id)
+            comment_id = parents[comment_id]
+        resolved.update(path)
+
+
 def snapshot(raw, target, thread_id):
     """Canonicalize the complete single-thread response; ignore system chatter, not deletion evidence."""
     if not isinstance(raw, dict) or positive_id(raw.get("id")) != positive_id(thread_id):
         raise ValueError("Thread response identity does not match the requested thread.")
     if not isinstance(raw.get("comments"), list) or raw.get("continuationToken"):
         raise ValueError("Thread response is incomplete: a complete comments array is required.")
-    comments, ids = [], set()
+    comments, parents, system_ids = [], {}, set()
     for comment in raw["comments"]:
         if not isinstance(comment, dict):
             raise ValueError("Malformed thread comment.")
         kind = enum_name(comment.get("commentType"), COMMENT_TYPES)
-        if kind == "system":
-            continue
         comment_id = positive_id(comment.get("id"))
-        if comment_id in ids:
+        if comment_id in parents:
             raise ValueError("Duplicate comment IDs in thread response.")
-        ids.add(comment_id)
+        parent = comment.get("parentCommentId", 0)
+        if type(parent) is not int or parent < 0:
+            raise ValueError("Malformed parent comment ID.")
+        parents[comment_id] = parent
+        if kind == "system":
+            system_ids.add(comment_id)
+            continue
         deleted = _boolean(comment.get("isDeleted", False))
         author = comment.get("author") or {}
         author_id = author.get("id") if isinstance(author, dict) else None
@@ -128,17 +154,20 @@ def snapshot(raw, target, thread_id):
             raise ValueError("Live comments require stable author IDs, content, and edit timestamps.")
         if deleted and (author_id is not None and not isinstance(author_id, str) or content is not None and not isinstance(content, str)):
             raise ValueError("Malformed deleted comment.")
-        parent = comment.get("parentCommentId", 0)
-        if type(parent) is not int or parent < 0:
-            raise ValueError("Malformed parent comment ID.")
         comments.append({"comment_id": comment_id, "parent_comment_id": parent, "author_id": author_id,
                          "comment_type": kind, "content": content, "is_deleted": deleted,
                          "published_date": _date(comment.get("publishedDate")), "last_updated_date": updated,
                          "last_content_updated_date": content_updated})
-    return lib.redact_value({"snapshot_version": 1, "target": dict(target), "thread_id": positive_id(thread_id),
-                             "status": enum_name(raw.get("status"), STATUSES),
-                             "is_deleted": _boolean(raw.get("isDeleted", False)),
-                             "comments": sorted(comments, key=lambda item: item["comment_id"])})
+    _validate_parents(parents)
+    result = {"snapshot_version": 1, "target": dict(target), "thread_id": positive_id(thread_id),
+              "status": enum_name(raw.get("status"), STATUSES),
+              "is_deleted": _boolean(raw.get("isDeleted", False)),
+              "comments": sorted(comments, key=lambda item: item["comment_id"])}
+    # Keep only the IDs needed to validate filtered parents when reopening this file.
+    system_parents = system_ids.intersection(c["parent_comment_id"] for c in comments)
+    if system_parents:
+        result["system_parent_ids"] = sorted(system_parents)
+    return lib.redact_value(result)
 
 
 def validate_snapshot(value, target, thread_id):
@@ -151,6 +180,9 @@ def validate_snapshot(value, target, thread_id):
         raise ValueError("Snapshot is bound to another PR target or thread.")
     if not isinstance(value.get("comments"), list):
         raise ValueError("Snapshot comments array is missing.")
+    system_parents = value.get("system_parent_ids", [])
+    if not isinstance(system_parents, list):
+        raise ValueError("Malformed system parent IDs.")
     try:
         raw = {"id": value["thread_id"], "status": value["status"], "isDeleted": value["is_deleted"], "comments": [
             {"id": c["comment_id"], "parentCommentId": c["parent_comment_id"], "author": {"id": c["author_id"]},
@@ -159,6 +191,7 @@ def validate_snapshot(value, target, thread_id):
              "lastContentUpdatedDate": c["last_content_updated_date"]} for c in value["comments"]]}
     except (KeyError, TypeError):
         raise ValueError("Snapshot is incomplete or malformed.") from None
+    raw["comments"].extend({"id": parent, "commentType": "system"} for parent in system_parents)
     canonical = snapshot(raw, target, thread_id)
     if canonical != value:
         raise ValueError("Snapshot is not canonical; fetch it again rather than editing its fields.")

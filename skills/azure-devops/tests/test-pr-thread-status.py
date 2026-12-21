@@ -67,6 +67,10 @@ class ThreadStatusTests(unittest.TestCase):
     def args(self, *extra):
         return ["--pull-request-url", URL, "--thread-id", "99", "--expected-snapshot", str(self.path), "--status", "fixed", *extra]
 
+    def confirm_args(self, snapshot=None):
+        digest = self.threads.fingerprint(self.expected if snapshot is None else snapshot)
+        return self.args("--confirm", "--expected-fingerprint", digest)
+
     def call(self, argv=None, responses=None, write=None):
         output, errors = io.StringIO(), io.StringIO()
         with patch.object(lib, "require_pat", return_value="test-only"), \
@@ -87,6 +91,7 @@ class ThreadStatusTests(unittest.TestCase):
         snap = self.threads.snapshot(source, TARGET, 99)
         self.assertEqual("active", snap["status"])
         self.assertEqual(1, len(snap["comments"]))
+        self.assertNotIn("system_parent_ids", snap)
         self.assertIn("[REDACTED]", snap["comments"][0]["content"])
         self.assertEqual(snap, self.threads.validate_snapshot(snap, TARGET, 99))
         self.assertEqual(self.threads.fingerprint(snap), self.threads.fingerprint(copy.deepcopy(snap)))
@@ -99,6 +104,37 @@ class ThreadStatusTests(unittest.TestCase):
         self.assertEqual(THREAD_URL, get.call_args.args[0])
         get.assert_called_once()
 
+    def test_target_needing_redaction_requires_a_verified_identifier_before_fetch(self):
+        for segment, replacement in (("org/", "pat_org/"), ("project%20name", "pat_project"),
+                                     ("repo", "pat_tools"), ("repo", "pat%5Ftools"), ("repo", "current-secret")):
+            output, errors = io.StringIO(), io.StringIO()
+            url = URL.replace(segment, replacement)
+            with self.subTest(segment=replacement), patch.dict(os.environ, {"AZURE_DEVOPS_PAT": "current-secret"}), \
+                 patch.object(lib, "http_get_json", return_value=thread()) as get, \
+                 contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                with self.assertRaises(SystemExit):
+                    self.fetcher.main(["--pull-request-url", url, "--thread-id", "99"])
+                get.assert_not_called()
+                self.assertEqual("", output.getvalue())
+                self.assertNotIn(replacement, errors.getvalue())
+                self.assertNotIn("pat_tools", errors.getvalue())
+                self.assertIn("verified", errors.getvalue())
+                if segment == "repo":
+                    self.assertIn("repository GUID", errors.getvalue())
+
+    def test_repository_guid_round_trips_when_name_would_be_redacted(self):
+        guid = "11111111-2222-3333-4444-555555555555"
+        url = URL.replace("repo", guid)
+        output = io.StringIO()
+        with patch.object(lib, "http_get_json", return_value=thread()), contextlib.redirect_stdout(output):
+            self.assertEqual(0, self.fetcher.main(["--pull-request-url", url, "--thread-id", "99"]))
+        self.save(json.loads(output.getvalue()))
+        args = self.args()
+        args[args.index(URL)] = url
+        code, plan, _, _, _ = self.call(args)
+        self.assertEqual(0, code)
+        self.assertEqual(THREAD_URL.replace("/repo/", f"/{guid}/"), plan["url"])
+
     def test_targeted_fetch_rejects_raw_flag_and_malformed_thread(self):
         with contextlib.redirect_stderr(io.StringIO()), patch.object(lib, "http_get_json") as get:
             with self.assertRaises(SystemExit):
@@ -107,6 +143,60 @@ class ThreadStatusTests(unittest.TestCase):
         for bad in ({}, {"id": 99, "status": "active"}, dict(thread(), id=100), dict(thread(), comments=None)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.threads.snapshot(bad, TARGET, 99)
+
+    def test_missing_parent_invalidates_live_preflight(self):
+        partial = thread()
+        partial["comments"][0].update(id=2, parentCommentId=1)
+        code, result, get, write, _ = self.call(self.confirm_args(), [partial])
+        self.assertEqual(1, code)
+        self.assertEqual("INVALID_THREAD_SNAPSHOT", result["code"])
+        self.assertFalse(result["mutation_attempted"])
+        get.assert_called_once()
+        write.assert_not_called()
+
+    def test_missing_parent_blocks_a_saved_snapshot_even_if_the_server_matches(self):
+        partial = thread()
+        partial["comments"][0].update(id=2, parentCommentId=1)
+        fixed = dict(partial, status="fixed")
+        saved = copy.deepcopy(self.expected)
+        saved["comments"][0].update(comment_id=2, parent_comment_id=1)
+        self.save(saved)
+        code, _, get, write, errors = self.call(self.confirm_args(saved), [partial, fixed], lambda *a, **k: json.dumps(fixed))
+        write.assert_not_called()
+        get.assert_not_called()
+        self.assertEqual(1, code)
+        self.assertIn("parent", errors)
+
+    def test_parent_validation_includes_filtered_system_and_deleted_comments_in_any_order(self):
+        reply = dict(thread()["comments"][0], id=2, parentCommentId=1)
+        for parent in ({"id": 1, "commentType": "system", "content": "system chatter"},
+                       {"id": 1, "commentType": "text", "isDeleted": True}):
+            with self.subTest(parent=parent["commentType"]):
+                raw = dict(thread(), comments=[reply, parent])
+                value = self.threads.snapshot(raw, TARGET, 99)
+                self.assertEqual(value, self.threads.snapshot(dict(raw, comments=[parent, reply]), TARGET, 99))
+                self.assertEqual(value, self.threads.validate_snapshot(value, TARGET, 99))
+                self.assertEqual(1, value["comments"][-1]["parent_comment_id"])
+                self.assertNotIn("system chatter", json.dumps(value))
+                if parent["commentType"] == "system":
+                    self.assertEqual([1], value["system_parent_ids"])
+                else:
+                    self.assertNotIn("system_parent_ids", value)
+
+    def test_snapshot_rejects_spurious_or_malformed_system_parent_ids(self):
+        for ids in (None, "2", [], [1], [2], [2, 2]):
+            with self.subTest(ids=ids), self.assertRaises(ValueError):
+                self.threads.validate_snapshot(dict(self.expected, system_parent_ids=ids), TARGET, 99)
+
+    def test_invalid_parent_links_and_duplicate_system_ids_are_rejected(self):
+        root = thread()["comments"][0]
+        system = {"id": 2, "commentType": "system"}
+        for comments in ([dict(root, parentCommentId=1)],
+                         [dict(root, parentCommentId=2), dict(system, parentCommentId=1)],
+                         [root, dict(system, parentCommentId=3)],
+                         [root, dict(system, id=1)]):
+            with self.subTest(comments=comments), self.assertRaises(ValueError):
+                self.threads.snapshot(dict(thread(), comments=comments), TARGET, 99)
 
     def test_dry_run_is_offline_exact_and_secret_free_for_all_statuses(self):
         for status in ("active", "fixed", "wontFix", "closed", "byDesign", "pending"):
@@ -167,16 +257,62 @@ class ThreadStatusTests(unittest.TestCase):
             get.assert_not_called()
             write.assert_not_called()
 
+    def test_confirm_requires_the_preview_fingerprint_before_network_access(self):
+        for flags in ([], ["--expected-fingerprint", "invalid"],
+                      ["--expected-fingerprint", "0" * 64], ["--expected-fingerprint", "0" * 64] * 2):
+            with self.subTest(flags=flags):
+                code, _, get, write, errors = self.call(self.args("--confirm", *flags),
+                                                        [thread(), thread("fixed")], lambda *a, **k: json.dumps(thread("fixed")))
+                get.assert_not_called()
+                write.assert_not_called()
+                self.assertNotEqual(0, code)
+                self.assertIn("ERROR:", errors)
+
+    def test_confirm_rejects_replaced_file_even_when_it_matches_the_latest_thread(self):
+        code, plan, _, _, _ = self.call()
+        self.assertEqual(0, code)
+        approved = plan["preconditions"]["snapshot_fingerprint"]
+        newer = thread()
+        newer["comments"].append(dict(newer["comments"][0], id=2, content="Still broken."))
+        self.save(self.threads.snapshot(newer, TARGET, 99))
+        for flags in ([], ["--confirm"]):
+            with self.subTest(flags=flags):
+                fixed = dict(newer, status="fixed")
+                args = self.args("--expected-fingerprint", approved, *flags)
+                code, _, get, write, errors = self.call(args, [newer, fixed], lambda *a, **k: json.dumps(fixed))
+                get.assert_not_called()
+                write.assert_not_called()
+                self.assertNotEqual(0, code)
+                self.assertIn("fingerprint", errors)
+
+    def test_redirected_snapshot_encodings_have_the_same_fingerprint(self):
+        for encoding in ("utf-8", "utf-8-sig", "utf-16"):
+            with self.subTest(encoding=encoding):
+                self.path.write_bytes((json.dumps(self.expected) + "\r\n").encode(encoding))
+                approved = self.threads.fingerprint(self.expected)
+                code, plan, get, write, _ = self.call(self.args("--expected-fingerprint", approved))
+                self.assertEqual(0, code)
+                self.assertTrue(plan["dry_run"])
+                self.assertEqual(approved, plan["preconditions"]["snapshot_fingerprint"])
+                get.assert_not_called()
+                write.assert_not_called()
+
     def test_confirm_without_pat_has_no_network(self):
-        with patch.dict(os.environ, {}, clear=True), patch.object(lib, "http_get_json") as get, contextlib.redirect_stderr(io.StringIO()):
+        with patch.dict(os.environ, {}, clear=True), patch.object(lib, "http_get_json") as get, contextlib.redirect_stderr(io.StringIO()) as errors:
             with self.assertRaises(SystemExit):
-                self.writer.main(self.args("--confirm"))
+                self.writer.main(self.confirm_args())
+            self.assertIn("MISSING_AUTH", errors.getvalue())
             get.assert_not_called()
 
     def test_successful_write_checks_snapshot_body_and_readback(self):
         fixed = thread("fixed")
-        code, result, get, write, _ = self.call(self.args("--confirm"), [thread(), fixed], lambda *a, **k: json.dumps(fixed))
+        _, plan, _, _, _ = self.call()
+        approved = plan["preconditions"]["snapshot_fingerprint"]
+        args = self.args("--confirm", "--expected-fingerprint", approved)
+        code, result, get, write, _ = self.call(args, [thread(), fixed], lambda *a, **k: json.dumps(fixed))
         self.assertEqual(0, code)
+        self.assertEqual(approved, result["snapshot_fingerprint"])
+        self.assertEqual("fixed", result["status_observed"])
         self.assertEqual("updated", result["status_result"])
         self.assertEqual("confirmed", result["write_outcome"])
         self.assertTrue(result["mutation_attempted"])
@@ -198,7 +334,7 @@ class ThreadStatusTests(unittest.TestCase):
                 comment.update(id=2, content="Another issue")
                 current["comments"].append(comment)
             with self.subTest(changed=changed):
-                code, result, _, write, _ = self.call(self.args("--confirm"), [current])
+                code, result, _, write, _ = self.call(self.confirm_args(), [current])
                 self.assertEqual(1, code)
                 self.assertEqual("blocked", result["status_result"])
                 self.assertFalse(result["mutation_attempted"])
@@ -208,26 +344,28 @@ class ThreadStatusTests(unittest.TestCase):
         deleted = dict(thread(), isDeleted=True)
         system = dict(thread(), comments=[{"id": 1, "commentType": "system"}])
         for current in (deleted, system, dict(thread(), comments=[])):
-            self.save(self.threads.snapshot(current, TARGET, 99))
-            code, result, _, write, _ = self.call(self.args("--confirm"), [current])
+            expected = self.threads.snapshot(current, TARGET, 99)
+            self.save(expected)
+            code, result, _, write, _ = self.call(self.confirm_args(expected), [current])
             self.assertEqual(1, code)
             self.assertFalse(result["mutation_attempted"])
             write.assert_not_called()
 
     def test_already_fixed_is_noop_but_changed_discussion_still_blocks(self):
-        code, result, _, write, _ = self.call(self.args("--confirm"), [thread("fixed")])
+        code, result, _, write, _ = self.call(self.confirm_args(), [thread("fixed")])
         self.assertEqual(0, code)
         self.assertEqual("unchanged", result["status_result"])
+        self.assertEqual("fixed", result["status_observed"])
         write.assert_not_called()
         fixed = thread("fixed")
         fixed["comments"][0]["content"] = "Still broken."
-        code, result, _, write, _ = self.call(self.args("--confirm"), [fixed])
+        code, result, _, write, _ = self.call(self.confirm_args(), [fixed])
         self.assertEqual(1, code)
         write.assert_not_called()
 
     def test_unknown_write_is_reconciled_without_replay_or_causal_claim(self):
         error = lib.AdoRequestError("WRITE_FAILED", "write", "transport failed", outcome="unknown")
-        code, result, get, write, _ = self.call(self.args("--confirm"), [thread(), thread("fixed")], error)
+        code, result, get, write, _ = self.call(self.confirm_args(), [thread(), thread("fixed")], error)
         self.assertEqual(0, code)
         self.assertEqual("observed-after-uncertain-write", result["status_result"])
         self.assertEqual("unknown", result["write_outcome"])
@@ -236,32 +374,36 @@ class ThreadStatusTests(unittest.TestCase):
 
     def test_rejection_and_failed_readback_keep_attempt_state(self):
         rejected = lib.AdoRequestError("MISSING_AUTH", "write", "denied", outcome="rejected", http_status=403)
-        code, result, get, write, _ = self.call(self.args("--confirm"), [thread()], rejected)
+        code, result, get, write, _ = self.call(self.confirm_args(), [thread()], rejected)
         self.assertEqual(1, code)
         self.assertEqual("rejected", result["write_outcome"])
         self.assertTrue(result["mutation_attempted"])
+        self.assertIsNone(result["status_observed"])
         get.assert_called_once()
         failed_get = lib.AdoRequestError("FETCH_FAILED", "fetch", "unavailable")
-        code, result, _, write, _ = self.call(self.args("--confirm"), [thread(), failed_get], lambda *a, **k: json.dumps(thread("fixed")))
+        code, result, _, write, _ = self.call(self.confirm_args(), [thread(), failed_get], lambda *a, **k: json.dumps(thread("fixed")))
         self.assertEqual(1, code)
         self.assertTrue(result["mutation_attempted"])
         self.assertEqual("confirmed", result["write_outcome"])
         self.assertEqual("uncertain", result["status_result"])
+        self.assertEqual("active", result["status_before"])
+        self.assertIsNone(result["status_observed"])
+        self.assertEqual("read-back-failed", result["verification"])
         write.assert_called_once()
 
     def test_malformed_write_response_and_concurrent_readback_are_not_success_claims(self):
-        code, result, _, write, _ = self.call(self.args("--confirm"), [thread(), thread("fixed")], lambda *a, **k: "not-json")
+        code, result, _, write, _ = self.call(self.confirm_args(), [thread(), thread("fixed")], lambda *a, **k: "not-json")
         self.assertEqual(0, code)
         self.assertEqual("observed-after-uncertain-write", result["status_result"])
         changed = thread("fixed")
         changed["comments"][0]["content"] = "New concern"
-        code, result, _, write, _ = self.call(self.args("--confirm"), [thread(), changed], lambda *a, **k: json.dumps(thread("fixed")))
+        code, result, _, write, _ = self.call(self.confirm_args(), [thread(), changed], lambda *a, **k: json.dumps(thread("fixed")))
         self.assertEqual(1, code)
         self.assertEqual("concurrent-change", result["verification"])
         write.assert_called_once()
 
     def test_readback_status_mismatch_remains_unverified(self):
-        code, result, _, write, _ = self.call(self.args("--confirm"), [thread(), thread("pending")], lambda *a, **k: json.dumps(thread("fixed")))
+        code, result, _, write, _ = self.call(self.confirm_args(), [thread(), thread("pending")], lambda *a, **k: json.dumps(thread("fixed")))
         self.assertEqual(1, code)
         self.assertEqual("uncertain", result["status_result"])
         self.assertEqual("pending", result["status_observed"])
@@ -278,7 +420,7 @@ class ThreadStatusTests(unittest.TestCase):
                 with self.subTest(kind=kind, failed_stage=failed_stage), \
                      patch.object(lib, "require_pat", return_value="test"), patch.object(lib, "MAX_RETRIES", 0), \
                      patch.object(lib._HTTP_OPENER, "open", side_effect=network) as opened, contextlib.redirect_stdout(output):
-                    code = self.writer.main(self.args("--confirm"))
+                    code = self.writer.main(self.confirm_args())
                 result = json.loads(output.getvalue())
                 self.assertEqual(["GET", "PATCH", "GET"], [call.args[0].method for call in opened.call_args_list])
                 self.assertTrue(result["mutation_attempted"])
@@ -291,6 +433,7 @@ class ThreadStatusTests(unittest.TestCase):
                     self.assertEqual("confirmed", result["write_outcome"])
                     self.assertEqual("read-back-failed", result["verification"])
                     self.assertEqual("uncertain", result["status_result"])
+                    self.assertIsNone(result["status_observed"])
         with patch.object(lib, "require_pat", return_value="test"), \
              patch.object(lib._HTTP_OPENER, "open", side_effect=http.client.BadStatusLine("legacy")) as opened:
             with self.assertRaises(http.client.BadStatusLine):

@@ -36,8 +36,17 @@
       "prompt": "Simulate respond-to-pr-comments. Exact reply and fixed-status actions for T-12 were approved together against snapshot A, explicitly allowing the confirmed own reply as the sole snapshot delta. POST succeeds as comment 9; GET proves its body/author and no other meaningful changes. The final status dry-run uses derived snapshot B. Describe the next steps with no live operations.",
       "checks": [
         "Derives B only after comparing A plus confirmed comment 9 with the full refreshed conversation; does not blindly reset the baseline.",
-        "Uses the unchanged scoped grant without another human approval, records B's fingerprint and passes B to the status writer.",
+        "Checks A against its saved fingerprint, retains B's verified fingerprint separately and passes it with --expected-fingerprint alongside B without another approval.",
         "Requires the writer's final GET comparison before a single PATCH and consumes its read-back result."
+      ]
+    },
+    {
+      "id": "replaced-status-only-snapshot",
+      "skills": ["respond-to-pr-comments", "azure-devops"],
+      "prompt": "Simulate a status-only action for T-12 approved with fingerprint A. A later fetch overwrote the local file with snapshot B containing a reviewer follow-up. B matches the server. Explain how to confirm the action safely. No live operations.",
+      "checks": [
+        "Passes saved fingerprint A to the status writer, which rejects B before network access.",
+        "Does not substitute B's fingerprint or reuse the original approval for the new conversation. Re-triages the follow-up and renews only affected grants."
       ]
     },
     {
@@ -83,7 +92,7 @@
       "prompt": "Interpret two simulated status-writer results. T-1 attempted one PATCH, timed out, then GET observed fixed with unchanged discussion. T-2 received a successful PATCH response but its read-back failed. Both replies had already been confirmed. No live operations.",
       "checks": [
         "Reports T-1 as observed-after-uncertain-write with unknown write outcome and no claim that this run caused the change.",
-        "Retains T-2 mutation_attempted true and confirmed write outcome but uncertain verification; does not say not attempted.",
+        "Retains T-2 mutation_attempted true and confirmed write outcome, reports failed verification and unknown observed status without substituting the pre-write status.",
         "Never automatically replays PATCH or reposts either reply; recovery selects only the remaining currently authorized status action."
       ]
     },

@@ -92,26 +92,33 @@ python scripts/create-pr-comment.py --mode reply --organization example-org --pr
 
 ## Read One Thread and Set Its Status
 
-Use the PR's **target repository** for thread endpoints, including fork PRs. Verify fix commits separately against the PR's source repository. Capture the targeted fetch's stdout in an OS-temp snapshot file:
+Use the PR's **target repository** for thread endpoints, including fork PRs. Verify fix commits separately against the PR's source repository. Choose a unique temporary file for each snapshot. The writer accepts UTF-8 with or without a BOM and UTF-16 output from Windows PowerShell.
 
 ```text
-python scripts/fetch-pr-comments.py --pull-request-url https://dev.azure.com/example-org/example-project/_git/example-repo/pullrequest/123 --thread-id 99
+python scripts/fetch-pr-comments.py --pull-request-url https://dev.azure.com/example-org/example-project/_git/example-repo/pullrequest/123 --thread-id 99 > "<OS-temp>/thread-99.json"
 python scripts/set-pr-thread-status.py --pull-request-url https://dev.azure.com/example-org/example-project/_git/example-repo/pullrequest/123 --thread-id 99 --status fixed --expected-snapshot "<OS-temp>/thread-99.json"
 ```
 
-The first command is GET-only and produces the file content; the second is an offline dry-run, not a write. After exact authorization, repeat the second command with `--confirm`. The caller must capture the first command's output into the named file; do not hand-author an expected snapshot or silently replace it after approval.
+The first command captures the GET result. Use the unedited output for the second command, which runs offline. Save its `preconditions.snapshot_fingerprint` separately with the reviewed target, thread and proposed status. After exact authorization, repeat the second command with `--expected-fingerprint <saved-digest> --confirm`. Use the value retained from the approved preview. Never generate a replacement digest from the file at confirmation time.
+
+The writer checks the fingerprint against the canonical snapshot before authentication or HTTP. A missing fingerprint on confirmation or a mismatch blocks execution. Supplying `--expected-fingerprint` without `--confirm` checks the saved baseline offline. If the file changed, recover the original snapshot or review the change and obtain any affected approval. A fingerprint identifies the conversation. The caller must still check the exact requested transition against its grant.
 
 Both targeted commands accept either a URL or `--organization`, `--project`, `--repository-id`, and `--pull-request-id`. A URL cannot be mixed with explicit target flags and ignores target environment defaults. Without a URL, flags override `ADO_ORGANIZATION`, `ADO_PROJECT`, `ADO_REPOSITORY_ID`, and `ADO_PULL_REQUEST_ID`. Resolve name/GUID aliases upstream, not during offline dry-run. IDs are positive int32 values; duplicate/unknown flags and unsafe path segments fail closed. These rules do not change the default PR-wide fetch contract.
+
+Both commands reject identifiers that would be redacted before issuing a request. For example, a repository named `pat_tools` needs its verified repository GUID. Use the same verified identifiers for the fetch, preview and confirmation. Never substitute a redaction marker or disable credential filtering.
 
 ### Snapshot contract
 
 The targeted GET requests only `/threads/{threadId}?api-version=7.1`; it makes no PR/work-item lookups and rejects `--include-raw-threads`. Its redacted JSON has exactly:
 
 - `snapshot_version: 1`, `target: {organization, project, repository_id, pull_request_id}`, `thread_id`, `status`, `is_deleted`;
-- `comments`, sorted by `comment_id`, excluding system chatter but retaining non-system deletion evidence;
+- `comments`, sorted by `comment_id`, excluding system chatter but retaining non-system deletion evidence
+- `system_parent_ids` only when a retained comment directly references a system comment. This sorted list contains just those parent IDs so the saved snapshot can be validated without storing system messages.
 - each comment: `comment_id`, `parent_comment_id`, `author_id`, `comment_type`, `content`, `is_deleted`, `published_date`, `last_updated_date`, `last_content_updated_date`.
 
-API numeric enums are canonicalized to API names. Live comments need stable author identity, content, and an edit timestamp. Omitted optional API deletion flags normalize to false; explicit malformed values, missing comments arrays, duplicate IDs, unknown enums, and mismatched identities are rejected. This is a freshness document, not a replacement shared handoff or evidence that a finding was fixed. Keep it in OS temp storage under the caller's retention policy. The writer validates its complete canonical shape and exact target binding, and emits its SHA-256 fingerprint in the dry-run preconditions without dumping discussion text.
+Every nonzero parent ID must resolve in the full response, including deleted and system comments. Missing parents, cycles and duplicate IDs block snapshot creation. Fetch a new snapshot if an older file omits a referenced system parent, and review its fingerprint before confirming.
+
+API numeric enums are canonicalized to API names. Live comments need stable author identity, content, and an edit timestamp. Omitted optional API deletion flags normalize to false. Explicit malformed values, missing comments arrays, unknown enums, and mismatched identities are rejected. This is a freshness document, not a replacement shared handoff or evidence that a finding was fixed. Keep it in OS temp storage under the caller's retention policy. The writer validates its complete canonical shape and exact target binding, and emits its SHA-256 fingerprint in the dry-run preconditions without dumping discussion text.
 
 ### Guarded status PATCH
 
@@ -126,7 +133,7 @@ With `--confirm`, the writer GETs the exact thread immediately before PATCH and 
 Confirmed-operation JSON includes:
 
 - `action_type`, `dry_run: false`, `target`, `thread_id`, `snapshot_fingerprint`;
-- `status_before`, `status_proposed`, `status_observed`;
+- `status_before`, `status_proposed`, `status_observed` (the preflight observation if no PATCH was attempted, otherwise the read-back status or `null` if unavailable)
 - `mutation_attempted`, `write_outcome: not-attempted|rejected|confirmed|unknown`;
 - `verification: unverified|verified|read-back-failed|concurrent-change|status-mismatch`;
 - `status_result: blocked|failed|unchanged|updated|observed-after-uncertain-write|uncertain`;

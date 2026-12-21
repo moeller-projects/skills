@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Set one ADO PR thread's status through an approved snapshot-bound PATCH.
 
-Inputs: verified PR target, --thread-id, --status, --expected-snapshot; ADO env.
+Inputs: PR target, --thread-id, --status, --expected-snapshot, and the
+preview's --expected-fingerprint for --confirm. ADO env for authentication.
 Outputs: offline dry-run JSON or a redacted attempt/outcome/verification record.
 Side effects: authenticated GETs and one PATCH only with --confirm.
 Requires Python 3.9+, stdlib only. Run: python scripts/set-pr-thread-status.py --help
@@ -42,18 +43,22 @@ def _same_discussion(current, expected):
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if "--help" in argv:
-        print("usage: set-pr-thread-status.py [--pull-request-url URL | --organization ORG --project PROJECT --repository-id ID --pull-request-id ID] --thread-id ID --status active|fixed|wontFix|closed|byDesign|pending --expected-snapshot FILE [--confirm]")
+        print("usage: set-pr-thread-status.py [--pull-request-url URL | --organization ORG --project PROJECT --repository-id ID --pull-request-id ID] --thread-id ID --status active|fixed|wontFix|closed|byDesign|pending --expected-snapshot FILE [--expected-fingerprint SHA256 [--confirm]]")
+        print("For --confirm, supply the approved dry-run's preconditions.snapshot_fingerprint.")
         return 0
     try:
         args = threads.parse_args(argv, writer=True)
         target, thread_id, status = args["target"], args["thread_id"], args["status"]
-        expected = threads.validate_snapshot(json.loads(Path(args["expected_snapshot"]).read_text(encoding="utf-8")), target, thread_id)
+        expected = threads.validate_snapshot(json.loads(Path(args["expected_snapshot"]).read_bytes()), target, thread_id)
     except (ValueError, OSError) as exc:
         lib.emit_error("PARSE_FAILED", "parse", lib.redact_text(str(exc)),
-                       "Use --help; fetch a complete snapshot for this exact target and pass its file without editing it.")
+                       "Check --help and the exact target. Use the original snapshot and retain its preview fingerprint.")
     url = threads.thread_url(target, thread_id)
     body = {"status": status}
     snapshot_fingerprint = threads.fingerprint(expected)
+    if args["expected_fingerprint"] is not None and args["expected_fingerprint"] != snapshot_fingerprint:
+        lib.emit_error("PARSE_FAILED", "parse", "Snapshot fingerprint differs from the preview.",
+                       "Use the approved snapshot or review the changed thread and its new preview before confirming.")
     if not args["confirm"]:
         print(json.dumps({"action_type": ACTION, "dry_run": True, "requires_confirmation": True,
                           "risk": "high", "method": "PATCH", "url": url, "content_type": "application/json",
@@ -83,7 +88,8 @@ def main(argv=None):
         result["code"] = "STALE_THREAD"
         return _report(result, 1, "Thread status changed; do not overwrite it without a fresh preview.")
 
-    result["mutation_attempted"] = True
+    # Once PATCH starts, only a successful read-back can establish the current status.
+    result.update(mutation_attempted=True, status_observed=None)
     try:
         response = lib.http_write_json("PATCH", "application/json", url, json.dumps(body).encode("utf-8"),
                                        label=ACTION, raise_errors=True)
