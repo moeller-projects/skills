@@ -15,8 +15,11 @@
 
 ## Per-label shapes
 
+For conditional drafts use the label expected after the verified push. Describe the cited commit's effect without claiming authorship of a reused fix.
+
 | Label | Reply content |
 |---|---|
+| `fix-recommended` | Describe the confirmed issue and proposed change as pending. Do not claim a fix or cite a fix commit. |
 | `accept` | What was verified, what changed, and the commit SHA. |
 | `push-back` | The specific technical reason the current design holds; invite discussion without dismissiveness. |
 | `unclear` | What is understood and exactly what needs clarification. |

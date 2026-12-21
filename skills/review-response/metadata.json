@@ -1,8 +1,8 @@
 {
   "name": "review-response",
   "title": "Review Response",
-  "version": "2.0.0",
-  "summary": "Verify feedback, clarify unresolved intent, and handle authorized independent items without repeated checkpoints.",
+  "version": "3.0.0",
+  "summary": "Assess review findings for correctness, likelihood, impact, and PR versus follow-up scope before acting.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
