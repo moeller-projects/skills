@@ -8,8 +8,8 @@ Users report "the app is down" on social media. Status dashboard shows green. Th
 
 1. Declared SEV1 — user-visible outage reports at scale, internal monitoring blind; higher severity chosen because impact could not be bounded.
 2. Stated the blind spot explicitly: no logs, no dashboard coverage for the reported path.
-3. Fell back to user reports and ad-hoc synthetic checks (`curl` against the mobile API from an external network).
-4. Mitigation chosen for reversibility: rolled back this morning's CDN config change, the only externally visible change in 24h.
+3. Retained user reports and ran synthetic checks only within the incident's explicit execution/access grant (`curl` against the mobile API from an external network).
+4. With the exact production grant and preserved prior CDN config, rolled back this morning's config change, the only externally visible change in 24h.
 5. Impact resolved; root cause confirmed later once log access returned.
 
 ## Output
@@ -29,10 +29,12 @@ timeline:
 - 19:15Z on-call — identified CDN config change at 08:40Z as only externally visible change
 - 19:20Z on-call — rolled back CDN config change
 - 19:35Z on-call — synthetic checks passing from three external networks
-- 19:47Z on-call — declared resolved; user reports stopped
+- 19:44Z on-call — restored log access confirmed incomplete EU certificate chain as cause
+- 19:47Z on-call — declared resolved after verified recovery; user reports stopped
 
 mitigation:
-1. Rolled back the morning CDN config change (reversible, config-only)
+1. Rolled back the morning CDN config change (matching production grant; preserved prior config, reversible)
+- recovery: verified — TLS handshakes pass from three networks and no new user failures, 19:35Z–19:47Z
 
 root-cause:
 - trigger: CDN config change deployed an incomplete certificate chain to EU edges

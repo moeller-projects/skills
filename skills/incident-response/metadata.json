@@ -1,7 +1,7 @@
 {
   "name": "incident-response",
   "title": "Incident Response",
-  "version": "2.1.4",
+  "version": "3.0.1",
   "summary": "Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups.",
   "invocation": "model",
   "compatibility": [
@@ -11,7 +11,11 @@
     "cursor",
     "opencode"
   ],
-  "requires": [],
+  "requires": [
+    "clarify-change",
+    "verification-before-completion",
+    "workflow-authorization"
+  ],
   "type": "rule",
   "risk_level": "high",
   "requires_network": false,

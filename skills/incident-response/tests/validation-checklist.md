@@ -5,7 +5,7 @@ Run this checklist before accepting an incident artifact as complete.
 ## Trigger Check
 
 - [ ] Task involves a live incident, incident triage, or a postmortem of a real incident.
-- [ ] Task is NOT a planned deployment (`operations`), a non-urgent defect (`code-review`), or pure documentation (`technical-writing`).
+- [ ] Task is NOT a planned deployment (`operations`), a non-urgent defect (`codebase-audit`), or pure documentation (`technical-writing`).
 
 ## Declaration Check
 
@@ -16,7 +16,7 @@ Run this checklist before accepting an incident artifact as complete.
 ## Mitigation Check
 
 - [ ] Mitigation precedes root-cause analysis on the timeline.
-- [ ] Mitigations are reversible, or destructive ones had explicit approval.
+- [ ] Executed production/destructive mitigations had matching grants assessed by `workflow-authorization`; rollback/security safeguards are preserved.
 - [ ] One variable changed at a time; each attempt and effect recorded.
 - [ ] "No safe mitigation exists" was stated explicitly when applicable, not skipped.
 
@@ -29,11 +29,15 @@ Run this checklist before accepting an incident artifact as complete.
 
 - [ ] Updates state impact, current action, and next update time.
 - [ ] Suspected causes are labeled suspected; no blame appears anywhere.
-- [ ] External communications had explicit approval.
+- [ ] Published external communications had an exact audience/channel/payload grant; a draft was not treated as publication.
+- [ ] Material human choices use `clarify-change`, not an ad hoc approval/interview loop.
 
 ## Closure Check
 
 - [ ] Trigger, root cause, and contributing factors are stated separately.
 - [ ] Unknown root cause is admitted as unknown — never fabricated.
 - [ ] Every follow-up has an owner.
-- [ ] Permanent fixes are handed off to `operations` (infrastructure) or `code-review` (code).
+- [ ] `resolved` includes `recovery: verified` and observed baseline/threshold/window evidence; unresolved symptoms or unrun checks cannot be waived by approval.
+- [ ] UTF-8 artifacts validate independently of the process's stdin encoding; non-UTF-8 process configuration does not reject verified recovery or bypass unverified-recovery rejection.
+- [ ] Unknown root cause remains `monitoring` with a symptom/baseline/threshold rule and owned investigation.
+- [ ] Permanent fixes go to `operations`, `codebase-audit`, or concrete-code `debugging`/`test-driven-development` as appropriate.

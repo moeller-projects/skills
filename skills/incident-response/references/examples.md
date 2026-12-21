@@ -19,7 +19,8 @@ timeline:
 - 14:31Z on-call — declared resolved after 9 stable minutes
 
 mitigation:
-1. Rolled back deploy 1f42c via the standard pipeline (reversible, no data migration involved)
+1. Rolled back deploy 1f42c via the standard pipeline (matching incident-lead production grant; prior release preserved, reversible, no data migration)
+- recovery: verified — checkout 5xx at 0.1% baseline for 9 minutes, 14:22Z–14:31Z
 
 root-cause:
 - trigger: deploy 1f42c introduced a required config key that staging had but production lacked
@@ -29,10 +30,10 @@ root-cause:
 follow-ups:
 - Add config-key validation to the deploy pipeline — owner: platform team
 - Audit staging/prod config drift — owner: platform team
-- Permanent fix for 1f42c feature behind flag — owner: checkout team (handed to `code-review`)
+- Permanent fix for 1f42c feature behind flag — owner: checkout team (handed to `test-driven-development`)
 
 comms:
-- Status page: "Elevated checkout errors 14:07–14:31Z, resolved by rollback. No payment data lost."
+- Status page: "Elevated checkout errors 14:07–14:31Z, resolved by rollback. No payment data lost." — exact payload/channel approved before publication
 ```
 
 ## Example 2: Unknown root cause, closed as monitoring
@@ -52,7 +53,8 @@ timeline:
 - 09:40Z monitoring — latency at baseline
 
 mitigation:
-1. Enabled the existing query-result cache flag for the EU dashboard
+1. Enabled the existing query-result cache flag for the EU dashboard (matching production grant; previous value recorded for rollback)
+- recovery: unverified — latency reached 800ms baseline, but the observation window is incomplete; monitor p95 until below 1s for 30 minutes and alert on renewed symptoms
 
 root-cause:
 - unknown — no deploy, no traffic anomaly, no database saturation in the window
@@ -60,7 +62,7 @@ root-cause:
 follow-ups:
 - Investigate cache-miss storm hypothesis with 48h of query logs — owner: data team
 - Add cache-hit-rate alerting — owner: platform team
-- Re-review in one week; close if no recurrence — owner: on-call
+- Re-review investigation and monitoring evidence before closure — owner: on-call
 
 comms:
 - Internal only; no external impact beyond latency
