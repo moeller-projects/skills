@@ -1,7 +1,7 @@
 {
-  "name": "review-pr-branch",
-  "title": "Review PR Branch",
-  "version": "2.2.0",
+  "name": "review-workitem-change",
+  "title": "Review Work Item Change",
+  "version": "3.0.0",
   "summary": "Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts.",
   "invocation": "user",
   "compatibility": [
@@ -13,9 +13,12 @@
   ],
   "requires": [
     "azure-devops",
+    "clarify-change",
     "concise-output",
     "pr-review",
-    "verification-before-completion"
+    "verification-before-completion",
+    "work-item-alignment",
+    "workflow-authorization"
   ],
   "type": "hybrid",
   "risk_level": "high",
