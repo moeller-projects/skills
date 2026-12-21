@@ -10,7 +10,7 @@ All write scripts are dry-run by default. A write executes only when `--confirm`
 python scripts/create-work-item.py --organization example-org --project example-project --type Bug --title "Example dry-run"
 ```
 
-Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata.
+Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata. Apply `workflow-authorization` to the plan before execution: `--confirm` and `requires_confirmation` are script safeguards, not new user consent or a reason to repeat an unchanged exact-action approval. Route only unresolved material input/target choices to `clarify-change`.
 
 ## Create Work Item
 

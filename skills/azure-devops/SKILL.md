@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Azure DevOps
-  version: "1.3.0"
+  version: "2.0.1"
   summary: Resolve and fetch Azure DevOps work items and PR artifacts without routine identity confirmations; preserve explicit dry-run, approval, and validation gates for writes.
 ---
 
@@ -19,16 +19,16 @@ Fetch Azure DevOps work item and pull request discussion data through read-only 
 ## Read Workflow
 
 1. Identify the source mode: `work-item`, `pr-comments`, or `work-item-plus-pr-comments`.
-2. Follow the read-identity policy in `references/workflow.md`: resolve missing identifiers from supplied inputs and checkout context, verify with targeted GET-only reads, and continue without routine organization/project/repository or single-match PR confirmation. Ask only when that resolution leaves missing, ambiguous, or conflicting inputs or an access blocker.
+2. Follow the read-identity policy in `references/workflow.md`: resolve missing identifiers from supplied inputs and checkout context, verify with targeted GET-only reads, and continue without routine organization/project/repository or single-match PR confirmation. Use `clarify-change` only for genuine input/target ambiguity left afterward; authentication uses secure input, not an interview.
 3. Validate required identifiers and authentication. Accept explicit identifiers, a PR URL, or a PR ID plus resolved repository identifiers.
 4. Fetch and normalize Azure DevOps data with GET-only scripts, including work-item comments, update history, related-work links, and PR threads.
 5. Emit contract JSON and stop. Do not draft specs or take write actions.
 
 ## Write Workflow
 
-1. Confirm the user explicitly asked to create a work item, create a pull request, add a work item comment, add a PR comment, or reply to a PR comment.
-2. Build a dry-run action plan first. The dry-run must include method, URL path, body, required PAT scopes, and risk level.
-3. Do not execute a write unless the command includes `--confirm`.
+1. Use `workflow-authorization` to establish the requested supported action and exact target/payload scope.
+2. Build and inspect a dry-run action plan first: method, URL path, body, required PAT scopes, and risk level. Request only missing permission against that plan; an existing grant for that exact action/target/payload needs no repeat confirmation.
+3. Keep the script's execution safeguard: no write without `--confirm`. The flag is not a substitute for authorization.
 4. Run the supported Python scripts with `python` when the user explicitly requests the corresponding write action:
    - `scripts/create-work-item.py`
    - `scripts/create-work-item-comment.py`
@@ -51,8 +51,10 @@ Fetch Azure DevOps work item and pull request discussion data through read-only 
 
 ## Handoffs
 
+- Use `workflow-authorization` for grants, missing permission, and external-write boundaries; identity resolution alone grants no writes or test/build/restore execution.
+- Use `clarify-change` for material target/input choices unresolved by read-only evidence, then resume this workflow.
 - Handoff to `spec-writing` when the normalized work item or PR context should be turned into a spec or OpenSpec proposal.
-- Stop after emitting the shared handoff contract; downstream interpretation belongs to the receiving skill.
+- Stop after emitting the shared handoff contract; downstream interpretation belongs to the receiving skill. Requirement/AC fulfillment belongs to `work-item-alignment`, not normalization.
 
 ## Output Contract
 
@@ -92,13 +94,13 @@ recovery: ...
 
 ## Human-in-the-Loop
 
-Use `references/workflow.md` for read-only identity resolution; verified inference
-is not an approval checkpoint. Ask only for unresolved facts or choices.
+Use `references/workflow.md` for read identity and `clarify-change` for remaining
+material choices. Use `workflow-authorization` for the matching write or raw-thread
+disclosure grant; an exact explicit request already counts. Raw payloads remain
+redacted, and writers remain dry-run-first with `--confirm`.
 
-Request explicit approval before:
-
-- Returning raw Azure DevOps thread payloads.
-- Executing any Azure DevOps write action.
+The dry-run envelope's `requires_confirmation: true` describes the script guard,
+not a demand for a second human ritual after an unchanged action was authorized.
 
 ## Assets
 

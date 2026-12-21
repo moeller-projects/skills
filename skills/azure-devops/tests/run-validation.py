@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 sys.dont_write_bytecode = True
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
@@ -700,6 +701,43 @@ def main() -> None:
         if not requested_urls or any("/org/project%20name/" not in url for url in requested_urls):
             fail("work-item organization/project path segments were not safely encoded")
         passed("mocked work-item fetch preserves comment pagination and encodes path segments")
+
+        for update_count, expected_skips in ((0, [0]), (200, [0, 200]), (401, [0, 200, 400])):
+            update_history = [{"id": index} for index in range(1, update_count + 1)]
+            seen_skips = []
+            def paged_work_item_get(url, *args, **kwargs):
+                parsed = urlsplit(url)
+                if parsed.path.endswith("/updates"):
+                    query = parse_qs(parsed.query)
+                    if query.get("api-version") != [fetch_module.lib.API_VERSION] or query.get("$top") != ["200"]:
+                        fail("work-item history request omitted its API version or page size")
+                    if len(seen_skips) >= len(expected_skips) or query.get("$skip") != [str(expected_skips[len(seen_skips)])]:
+                        fail("work-item history pagination repeated or skipped an offset")
+                    offset = int(query["$skip"][0])
+                    seen_skips.append(offset)
+                    return {"value": update_history[offset:offset + 200]}
+                if parsed.path.endswith("/comments"):
+                    return {"comments": []}
+                if parsed.path.endswith("/workitems/7"):
+                    return {"id": 7, "fields": {}}
+                fail(f"unexpected mocked work-item endpoint: {url}")
+
+            fetch_module.lib.http_get_json = paged_work_item_get
+            fetch_module.lib.require_pat = lambda: "test"
+            captured = io.StringIO()
+            try:
+                sys.argv = ["fetch-work-item.py", "org", "project", "7"]
+                with contextlib.redirect_stdout(captured):
+                    fetch_module.main()
+            finally:
+                sys.argv = old_argv
+                fetch_module.lib.http_get_json = old_fetch
+                fetch_module.lib.require_pat = old_require
+            fetched = json.loads(captured.getvalue())
+            if seen_skips != expected_skips or [update["id"] for update in fetched["updates"]] != list(range(1, update_count + 1)):
+                fail("work-item history pagination lost or duplicated updates")
+        passed("mocked work-item history handles empty, exact-page, and multiple-page results")
+
         malformed = iter([{"id": 7, "fields": {}}, {"value": []}, {}])
         fetch_module.lib.http_get_json = lambda *args, **kwargs: next(malformed)
         try:
