@@ -1,7 +1,7 @@
 {
   "name": "test-strategy",
   "title": "Test Strategy",
-  "version": "1.0.7",
+  "version": "2.0.0",
   "summary": "Plan resilient test coverage by selecting levels, cases, and flake-risk remedies; route test writing and behavior implementation to test-driven-development.",
   "invocation": "model",
   "compatibility": [
@@ -15,7 +15,9 @@
     "read_file"
   ],
   "requires": [
-    "spec-writing"
+    "clarify-change",
+    "work-item-alignment",
+    "workflow-authorization"
   ],
   "type": "rule",
   "risk_level": "medium",

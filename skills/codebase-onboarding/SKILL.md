@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Codebase Onboarding
-  version: "1.0.6"
+  version: "2.0.0"
   summary: Map repository architecture, entry points, conventions, hotspots, and onboarding artifacts for fast execution.
 ---
 
@@ -20,7 +20,7 @@ Scan repositories, infer architecture, detect entry points, extract conventions,
 2. Identify entry points, ownership seams, and runtime paths.
 3. Extract conventions, workflows, and recurring patterns.
 4. Highlight hotspots, risks, and likely change surfaces.
-5. Package the findings into reusable onboarding artifacts.
+5. Return the observed map and gaps in the response or requested artifact. Repository orientation does not authorize creating AGENTS.md or other persistent docs, running discovered commands, or patching code.
 
 ## Output Contract
 
@@ -47,7 +47,9 @@ Every section MUST contain substantive entries. If a section genuinely has no ap
 
 ## Handoffs
 
-- Hand off to `code-review`, `test-strategy`, `technical-writing`, or `operations` once the repository map identifies the concrete code, test, documentation, or operational surface to change.
+- Use `workflow-authorization` before artifact writes or command execution; read-only evidence review is automatic within the requested investigation.
+- Use `clarify-change` for material target, audience, or terminology decisions that remain after inspection, then resume mapping.
+- Hand off to `codebase-audit`, `test-strategy`, `technical-writing`, or `operations` once the repository map identifies the concrete code, test, documentation, or operational surface to change.
 - Hand off to `discovery` instead when the next question is strategic or cross-repository rather than repository-specific.
 
 ## Error Handling
@@ -62,7 +64,7 @@ Every section MUST contain substantive entries. If a section genuinely has no ap
 - [ ] Inaccessible paths flagged explicitly, not silently skipped.
 - [ ] Conventions are observed from actual files, not assumed.
 - [ ] Each hotspot has a concrete reason.
-- [ ] Agent artifacts are immediately usable without further clarification.
+- [ ] Agent artifacts are immediately usable; source-inspected commands are not claimed as executed and unrequested documents were not written.
 
 See `tests/validation-checklist.md` for the full checklist.
 

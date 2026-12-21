@@ -35,7 +35,8 @@ Run this checklist before accepting a repo map as complete.
 
 ## Agent Artifacts Check
 
-- [ ] Artifacts are immediately usable without further clarification.
+- [ ] Artifacts describe observed scope and gaps; no unrequested AGENTS.md/docs were created or discovered commands executed.
+- [ ] `workflow-authorization` governs new writes/execution; `clarify-change` resolves material target/audience/term decisions after fact inspection.
 - [ ] Partial maps include a gap summary and instructions for completing the scan.
 
 ## Error Format
