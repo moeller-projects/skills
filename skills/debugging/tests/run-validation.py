@@ -59,6 +59,17 @@ open_risks:
     )
     if validate(hypothesis):
         raise SystemExit("static hypothesis with explicit unavailable loop rejected")
+    for verification in (
+        "- original repro still fails",
+        "- full suite passes",
+        "- original repro passes\n- original reproduction still fails",
+        "- original repro passed; original failure did not pass",
+    ):
+        report = valid.replace("- original repro passes", verification)
+        if not any("fixed requires observed" in error for error in validate(report)):
+            raise SystemExit(f"fixed accepted without a consistent original pass: {verification}")
+    if validate(valid.replace("original repro passes", "the original test command passes")):
+        raise SystemExit("documented original test command result rejected")
     partial_verification = valid.replace(
         "- original repro passes",
         "- original repro passes at the reviewed revision\n- full suite not run: not authorized",

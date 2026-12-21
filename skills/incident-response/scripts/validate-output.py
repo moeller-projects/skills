@@ -55,7 +55,7 @@ def validate_output(input_text: str) -> list[str]:
     root_body = sections.get("root-cause", "")
     if statuses and statuses[0] == "resolved":
         recovery = re.search(
-            r"(?im)^\s*-\s*recovery:\s*verified\s+—\s+(\S[^\r\n]*)$",
+            r"(?im)^[ \t]*-[ \t]*recovery:[ \t]*verified[ \t]+—[ \t]+(\S[^\r\n]*)$",
             sections.get("mitigation", ""),
         )
         if not recovery or re.search(r"\b(?:not run|unrun|not authorized)\b", recovery.group(1), re.IGNORECASE):

@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Debugging
-  version: "2.0.1"
+  version: "2.0.2"
   summary: Find and verify root causes of local development failures through deterministic reproduction and evidence.
 ---
 
@@ -40,7 +40,7 @@ repro_steps:
 fix:
 - <change made, or "not applied" if diagnosis is not fixed>
 verification:
-- <result of authorized checks, or "not run: explicit authorization was not provided">
+- <for fixed, "original repro passes at <revision>" with observed evidence, otherwise report results or why checks were not run>
 regression_check:
 - <authorized check result, or "not run: explicit authorization was not provided; explain any missing seam">
 open_risks:

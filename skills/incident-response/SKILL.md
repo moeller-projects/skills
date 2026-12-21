@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode
 metadata:
   title: Incident Response
-  version: "3.0.1"
+  version: "3.0.2"
   summary: Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups.
 ---
 
@@ -47,7 +47,7 @@ timeline:
 
 mitigation:
 1. ...
-- recovery: verified|unverified|unresolved — <observed metric, baseline/threshold and window, or exact gap>
+- recovery: verified|unverified|unresolved — <on this line, give the observed metric, baseline/threshold and window, or exact gap>
 
 root-cause:
 - ...

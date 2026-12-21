@@ -134,6 +134,15 @@ def main() -> None:
         fail("unknown root cause was allowed to resolve")
     passed("unknown root cause requires monitoring")
 
+    missing_evidence = VALID.replace(
+        "verified — checkout 5xx at 0.1% baseline for 9 minutes",
+        "verified —\n- incident lead notified",
+    )
+    result = run_validator(validator, missing_evidence)
+    if result.returncode == 0 or "resolved requires recovery" not in result.stderr:
+        fail("unrelated mitigation bullet accepted as recovery evidence")
+    passed("verified recovery requires same-line evidence")
+
     for recovery in (
         "unresolved — error rate remains above threshold; incident lead approved closure",
         "unverified — checks not run; incident lead approved closure",
