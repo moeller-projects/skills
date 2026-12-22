@@ -30,7 +30,13 @@ Only `SKILL.md` is required. Create optional directories only when used.
 | `metadata` | No | Map of string keys to string values; use reasonably unique keys |
 | `allowed-tools` | No | Space-separated pre-approved tools, e.g. `Bash(git:*) Read` (experimental) |
 
-No other fields are allowed. Repository dependency declarations belong in
+This repository supports one additional field. For `metadata.invocation: user`,
+add the boolean `disable-model-invocation: true` below the description for Pi
+and Claude Code. Set `policy.allow_implicit_invocation: false` in the skill's
+`agents/openai.yaml` for Codex. Model-invoked skills omit both restrictions.
+The validator checks these settings against the invocation class.
+
+Repository dependency declarations belong in
 `catalog.json` `requires`, not a new frontmatter list or inferred prose. The
 manifest generator checks that each dependency exists and is model-invoked.
 Optional external integrations belong in `catalog.json` under `optional`. Link them with `skill://<name>`. The installer skips them.

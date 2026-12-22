@@ -1,11 +1,12 @@
 ---
 name: session-retro
 description: "Review session mistakes and propose improvements to tools, checks and instructions."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Session Retro
-  version: "3.0.1"
+  version: "3.1.0"
   summary: Turn a completed session's observed failures into improvements to the agent environment—navigation, checks, standards, tooling, and steering.
   invocation: user
 ---

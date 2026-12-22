@@ -1,11 +1,12 @@
 ---
 name: decision-mapping
 description: "Map an uncertain project into decision tickets and a route to specification."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Decision Mapping
-  version: "3.0.0"
+  version: "3.1.0"
   summary: Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification.
   invocation: user
 ---

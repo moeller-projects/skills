@@ -1,11 +1,12 @@
 ---
 name: plan-workitem
 description: "Plan an Azure DevOps work item and save its spec, task graph and ledger for a later build."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Plan Work Item
-  version: "1.1.1"
+  version: "1.2.0"
   summary: "Fetch and reconcile a work item, select a workspace, then write the spec, task graph and ledger."
   invocation: user
 ---

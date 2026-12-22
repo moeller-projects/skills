@@ -64,6 +64,41 @@ class ForgeValidationTests(unittest.TestCase):
     def report(self):
         return validator.validate_skill(self.skill)
 
+    def test_invocation_policy_matches_both_harness_settings(self):
+        flag = "disable-model-invocation"
+        policy = self.skill / "agents/openai.yaml"
+        policy.parent.mkdir()
+        for value in (True, False):
+            self.assertIs(validator._minimal_yaml(f"{flag}: {json.dumps(value)}")[flag], value)
+        for invocation, disabled, implicit, error in (
+            ("user", True, False, None),
+            ("user", None, False, flag),
+            ("user", False, False, flag),
+            ("user", "true", False, flag),
+            ("user", True, None, "agents/openai.yaml"),
+            ("user", True, True, "agents/openai.yaml"),
+            ("user", True, "false", "agents/openai.yaml"),
+            ("model", True, None, flag),
+            ("model", False, False, "agents/openai.yaml"),
+            ("model", None, None, None),
+        ):
+            with self.subTest(invocation=invocation, disabled=disabled, implicit=implicit):
+                self.frontmatter["metadata"]["invocation"] = self.manifest["invocation"] = invocation
+                if disabled is None:
+                    self.frontmatter.pop(flag, None)
+                else:
+                    self.frontmatter[flag] = disabled
+                if implicit is None:
+                    policy.unlink(missing_ok=True)
+                else:
+                    policy.write_text(f"policy:\n  allow_implicit_invocation: {json.dumps(implicit)}\n", encoding="utf-8")
+                self.save()
+                errors = self.report()["errors"]
+                if error:
+                    self.assertIn(error, " ".join(errors))
+                else:
+                    self.assertEqual(errors, [])
+
     def test_plain_yaml_separators(self):
         for value in ("Plan coverage: select levels", "Read ticket #42"):
             with self.subTest(value=value):

@@ -13,7 +13,7 @@ This repository contains reusable agent skills under `skills/<kebab-case-name>/`
 ## Skill layout
 
 - A skill directory MUST contain `SKILL.md`. Add supporting directories only when used. Do not add `README.md`, `CHANGELOG.md`, or installation/process documents to a skill directory.
-- Keep `SKILL.md` frontmatter limited to Agent Skills specification fields: `name`, `description`, `license`, `compatibility`, `metadata`, and `allowed-tools`. Store repository-specific `title`, `version`, `summary`, and `invocation` inside the `metadata` mapping. `metadata.json` is generated from that frontmatter plus `catalog.json`; regenerate it with `sync_manifests.py`.
+- Use the Agent Skills fields `name`, `description`, `license`, `compatibility`, `metadata`, and `allowed-tools` in `SKILL.md` frontmatter. The only extension is `disable-model-invocation` for user-invoked skills. Store `title`, `version`, `summary`, and `invocation` inside `metadata`. Regenerate `metadata.json` from frontmatter and `catalog.json` with `sync_manifests.py`.
 - `allowed-tools`, when present, MUST be a space-separated string of pre-approved tools, not a YAML list.
 - Keep `SKILL.md` concise. Put detailed workflows in `references/`, focused guidance in `rules/`, examples/templates in `assets/`, and executable helpers in `scripts/` where needed. Link every bundled resource directly from `SKILL.md` with a stated use condition. Keep essential safeguards in the entrypoint. Check what a routine task and an exceptional case each need to read. Avoid reference chains.
 - Make minimal, skill-scoped changes; update links and descriptions in the root README if the catalog or use cases change.
@@ -23,7 +23,7 @@ This repository contains reusable agent skills under `skills/<kebab-case-name>/`
 Every skill is exactly one of two invocation classes, recorded as `metadata.invocation` (default `model`):
 
 - **Model-invoked** (`invocation: "model"`): reusable discipline the agent reaches for autonomously when the task fits. The `description` carries the full triggering burden: what it does, when to use it, and when not to. Most skills are model-invoked.
-- **User-invoked** (`invocation: "user"`): an orchestrator that fires only when the human names it (e.g. `build-workitem`, `session-retro`, `session-handoff`). Its `description` is human-facing orientation, not a trigger; do not stuff it with model-facing trigger clauses. On harnesses that support it, apply the native user-only setting at install time.
+- **User-invoked** (`invocation: "user"`) skills run only when the human names them (e.g. `build-workitem`, `session-retro`, `session-handoff`). Write the description for the human. Set `disable-model-invocation: true` below the description and `policy.allow_implicit_invocation: false` in the skill's `agents/openai.yaml`. Commit both settings with the skill.
 
 A user-invoked skill may compose model-invoked skills, but MUST NOT invoke another user-invoked skill — chaining orchestrators is the human's job.
 

@@ -10,7 +10,7 @@ const { skills, diagnostics } = loadSkillsFromDir({ dir, source: "project" });
 const actual = skills.map(skill => skill.name).sort();
 const wrongPolicy = skills.filter(skill => {
   const manifest = JSON.parse(readFileSync(resolve(source, skill.name, "metadata.json"), "utf8"));
-  return skill.disableModelInvocation !== (dir !== source && manifest.invocation === "user");
+  return skill.disableModelInvocation !== (manifest.invocation === "user");
 }).map(skill => skill.name);
 if (!expected.length || diagnostics.length || wrongPolicy.length || JSON.stringify(actual) !== JSON.stringify(expected)
     || skills.some(skill => !skill.description?.trim())) {

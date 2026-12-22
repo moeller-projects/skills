@@ -1,11 +1,12 @@
 ---
 name: respond-to-pr-comments
 description: "Triage feedback on your Azure DevOps PR, fix agreed issues and preview replies, pushes and thread status changes."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Respond to PR Comments
-  version: "6.0.1"
+  version: "6.1.0"
   summary: Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies.
   invocation: user
 ---

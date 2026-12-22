@@ -47,7 +47,8 @@ function catalog(previous) {
       if (previous && name === "test-strategy") {
         text = text.replace(/^description: (Plan resilient .*)$/m, (_, v) => "description: " + JSON.stringify(v));
       }
-      if (JSON.parse(source(`skills/${name}/metadata.json`)).invocation === "user") {
+      if (JSON.parse(source(`skills/${name}/metadata.json`)).invocation === "user" &&
+          !/^disable-model-invocation:/m.test(text.split("---", 2)[1])) {
         text = text.replace(/^---\n/, "---\ndisable-model-invocation: true\n");
       }
       mkdirSync(join(dir, name));

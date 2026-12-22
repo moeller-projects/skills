@@ -1,11 +1,12 @@
 ---
 name: guided-learning
 description: "Learn a topic across sessions with lessons, exercises, reference material and a progress record."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Guided Learning
-  version: "3.0.1"
+  version: "3.1.0"
   summary: Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records.
   invocation: user
 ---

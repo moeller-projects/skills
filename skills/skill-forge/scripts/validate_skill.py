@@ -32,6 +32,7 @@ SKILL_MD_SOFT_LINE_LIMIT = 500  # progressive-disclosure guidance
 ALLOWED_FIELDS = {
     "name",
     "description",
+    "disable-model-invocation",
     "license",
     "allowed-tools",
     "metadata",
@@ -57,7 +58,7 @@ def parse_frontmatter(content):
     """Parse YAML frontmatter. Returns (metadata dict, body str).
 
     Uses PyYAML when available. The fallback intentionally accepts only the
-    string/mapping subset this validator needs and rejects syntax it cannot
+    string/boolean/mapping subset this validator needs and rejects syntax it cannot
     represent safely.
     """
     if not content.startswith("---"):
@@ -66,28 +67,35 @@ def parse_frontmatter(content):
     if len(parts) < 3:
         raise ValueError("SKILL.md frontmatter not properly closed with ---")
     raw, body = parts[1], parts[2].strip()
+    metadata = _yaml_mapping(raw, "frontmatter")
+    return metadata, body
+
+
+def _yaml_mapping(raw, source):
     try:
         import yaml  # type: ignore
         metadata = yaml.safe_load(raw)
     except ImportError:
         metadata = _minimal_yaml(raw)
-    except Exception as e:
-        raise ValueError(f"Invalid YAML in frontmatter: {e}")
+    except yaml.YAMLError as exc:
+        raise ValueError(f"Invalid YAML in {source}: {exc}") from exc
     if not isinstance(metadata, dict):
-        raise ValueError("SKILL.md frontmatter must be a YAML mapping")
-    return metadata, body
+        raise ValueError(f"{source} must be a YAML mapping")
+    return metadata
 
 
 def _minimal_yaml(raw):
-    """Parse the supported string/mapping subset, rejecting other YAML types."""
+    """Parse strings, booleans and one level of nested mappings."""
     data, lines, i = {}, raw.splitlines(), 0
 
     def scalar(value, line_no):
         value = value.strip()
         if not value:
             raise ValueError(f"Unsupported empty YAML value on line {line_no}")
+        if value in ("true", "false"):
+            return value == "true"
         if value.startswith(("[", "{", "- ")) or value in {
-            "true", "false", "null", "~"
+            "null", "~"
         } or re.fullmatch(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)", value):
             raise ValueError(
                 f"Unsupported YAML type/syntax on line {line_no}; "
@@ -221,6 +229,26 @@ def check_metadata_fields(metadata):
             errors.append("Field 'allowed-tools' must be a non-empty space-separated string")
     if "license" in metadata and not isinstance(metadata["license"], str):
         errors.append("Field 'license' must be a string")
+    return errors
+
+
+def check_invocation(skill_dir, metadata, user_invoked):
+    """Compare the source settings used by Pi, Claude Code and Codex."""
+    errors = []
+    if metadata.get("disable-model-invocation", False) is not user_invoked:
+        errors.append("disable-model-invocation must be a boolean matching metadata.invocation "
+                      "(true for user, false or absent for model)")
+    path = skill_dir / "agents/openai.yaml"
+    policy = {}
+    if path.exists():
+        try:
+            policy = _yaml_mapping(path.read_text(encoding="utf-8"), "agents/openai.yaml").get("policy", {})
+        except (OSError, ValueError) as exc:
+            return errors + [f"Cannot read agents/openai.yaml: {exc}"]
+    expect_implicit = not user_invoked
+    if not isinstance(policy, dict) or policy.get("allow_implicit_invocation", True) is not expect_implicit:
+        errors.append("agents/openai.yaml policy.allow_implicit_invocation must match metadata.invocation "
+                      "(false for user, true or absent for model)")
     return errors
 
 
@@ -369,15 +397,14 @@ def validate_skill(skill_dir):
             errors.append(f"Missing required field in frontmatter: {field}")
     if "name" in metadata:
         errors += check_name(metadata["name"], skill_dir.name)
+    extra = metadata.get("metadata")
+    user_invoked = isinstance(extra, dict) and extra.get("invocation") == "user"
     if "description" in metadata:
-        extra = metadata.get("metadata")
-        user_invoked = (
-            isinstance(extra, dict) and extra.get("invocation") == "user"
-        )
         e, w = check_description(metadata["description"], user_invoked)
         errors += e
         warnings += w
     errors += check_metadata_fields(metadata)
+    errors += check_invocation(skill_dir, metadata, user_invoked)
     errors += check_manifest(skill_dir, metadata)
     if "compatibility" in metadata:
         c = metadata["compatibility"]

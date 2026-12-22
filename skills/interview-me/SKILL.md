@@ -1,11 +1,12 @@
 ---
 name: interview-me
 description: "Talk through an idea, requirement or review finding one question at a time, then summarize what we decided."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Interview Me
-  version: "3.0.0"
+  version: "3.1.0"
   summary: "Resolve open decisions in a read-only interview with concrete examples and a recommendation for each question."
   invocation: user
 ---

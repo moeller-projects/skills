@@ -1,7 +1,7 @@
 {
   "name": "guided-learning",
   "title": "Guided Learning",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "summary": "Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records.",
   "invocation": "user",
   "compatibility": [

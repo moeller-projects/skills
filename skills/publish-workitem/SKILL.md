@@ -1,11 +1,12 @@
 ---
 name: publish-workitem
 description: "Check a built work item, preview publication, then push and create or reuse its linked Azure DevOps draft PR with approval."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Publish Work Item
-  version: "1.1.1"
+  version: "1.2.0"
   summary: "Verify a reviewed branch, preview the exact push and PR actions, then publish and check the remote result."
   invocation: user
 ---

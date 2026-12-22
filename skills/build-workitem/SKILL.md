@@ -1,11 +1,12 @@
 ---
 name: build-workitem
 description: "Build a planned work item task by task, run local checks and commit reviewed changes. Stop before publication."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Build Work Item
-  version: "1.1.1"
+  version: "1.2.0"
   summary: "Implement the recorded task graph, check each slice, commit and record final review and OpenSpec state."
   invocation: user
 ---

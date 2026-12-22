@@ -1,7 +1,7 @@
 {
   "name": "decision-mapping",
   "title": "Decision Mapping",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "summary": "Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification.",
   "invocation": "user",
   "compatibility": [

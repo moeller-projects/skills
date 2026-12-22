@@ -1,11 +1,12 @@
 ---
 name: review-workitem-change
 description: "Check a PR or local branch against Azure work-item requirements and draft review comments without posting."
+disable-model-invocation: true
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Review Work Item Change
-  version: "5.0.1"
+  version: "5.1.0"
   summary: Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts.
   invocation: user
 ---

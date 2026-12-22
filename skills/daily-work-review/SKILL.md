@@ -1,11 +1,12 @@
 ---
 name: daily-work-review
 description: "Review a day of Toggl and Azure DevOps activity and propose updates to existing time entries."
+disable-model-invocation: true
 license: MIT
 compatibility: "Requires authenticated Toggl Track API access and Azure DevOps CLI access to the approved organization."
 metadata:
   title: Daily Work Review
-  version: "3.0.0"
+  version: "3.1.0"
   summary: "Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions."
   invocation: user
 ---

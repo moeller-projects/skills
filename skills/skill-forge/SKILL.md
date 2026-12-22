@@ -5,7 +5,7 @@ compatibility: Requires Python 3.8+ to run the bundled scripts (stdlib only; PyY
 license: MIT
 metadata:
   title: "Skill Forge"
-  version: "3.0.2"
+  version: "4.0.0"
   summary: "Create, refactor and validate skills with explicit dependencies and behavioral evaluations."
   invocation: "model"
   spec: agentskills.io
@@ -60,11 +60,10 @@ their context.
 - Names and descriptions guide discovery. The body supplies instructions after activation.
 - Names must match directories, with lowercase letters/digits/single hyphens and
   at most 64 characters. Descriptions have a 1024-character hard limit.
-- Only `name`, `description`, `license`, `compatibility`, `metadata`, and
-  `allowed-tools` belong at frontmatter top level; tool declarations are strings.
+- Use the frontmatter fields in `references/specification.md`. Check the
+  invocation settings there when creating a user-invoked skill.
 - Every bundled resource needs a direct entrypoint link and use condition.
 - Metadata and catalog tables are generated; edit their sources, not their output.
 - Invocation/name/permission-contract changes need appropriate major versions and
-  updated callers, fixtures, evaluations, and installed copies. A Pi user-only
-  overlay disappears only when the installed entrypoint is actually refreshed.
+  updated callers, fixtures, evaluations, and installed copies.
 - Record a Gotcha once, at its canonical owner; callers carry pointers, not copies.
