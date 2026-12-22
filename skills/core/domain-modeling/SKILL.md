@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Domain Modeling
-  version: "3.0.1"
+  version: "3.0.2"
   summary: Keep the project's shared language sharp; propose glossary terms and ADRs, and mutate artifacts only when explicitly requested.
   invocation: model
 ---
@@ -57,7 +57,7 @@ contradictions:
 
 ## Error Handling
 
-1. If the user rejects a proposed term, retain the reason as a decision-record candidate; the ADR criteria and edit boundary still apply.
+1. If the user rejects a proposed term, retain the reason as a decision-record candidate; the ADR criteria and edit boundary still apply. For a larger unresolved effort, recommend `decision-mapping` and let the user start it.
 2. If the codebase contradicts both the glossary and the user, carry the three-way mismatch to the user rather than silently choosing an authority.
 
 ## Validation Checklist

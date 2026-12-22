@@ -1,0 +1,16 @@
+{
+  "name": "session-handoff",
+  "title": "Session Handoff",
+  "version": "4.1.1",
+  "summary": "Create a portable handoff document that lets a fresh agent or colleague continue work with its state, decisions, next action, and references.",
+  "invocation": "user",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": []
+}

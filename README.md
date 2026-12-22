@@ -4,13 +4,13 @@ Reusable instructions for coding agents. Each skill's `SKILL.md` describes when 
 
 ## Get started
 
-Install all 38 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
+Install all 41 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
 
 ```sh
 npx skills add moeller-projects/skills --skill '*' --agent pi --global
 ```
 
-For servers and containers, install just [core](#core). Its 25 skills include the seven workflows you start by name and all 18 model skills they require. The full installation also includes 13 [specialist skills](#specialist).
+For servers and containers, install just [core](#core). Its 30 skills include the ten workflows you start by name and all 20 model skills they require. The full installation also includes 11 [specialist skills](#specialist).
 
 ```sh
 npx skills add https://github.com/moeller-projects/skills/tree/main/skills/core --skill '*' --agent pi --global --yes
@@ -18,7 +18,7 @@ npx skills add https://github.com/moeller-projects/skills/tree/main/skills/core 
 
 To preview the catalog, run `npx skills add moeller-projects/skills --list`. If you select individual skills, include their required skills from [catalog.json](catalog.json). The `optional` entries identify separate integrations.
 
-The seven user-invoked workflows ship with `disable-model-invocation: true` for Pi and [Claude Code](https://code.claude.com/docs/en/skills), and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for [Codex](https://developers.openai.com/codex/skills/).
+The ten user-invoked workflows ship with `disable-model-invocation: true` for Pi and [Claude Code](https://code.claude.com/docs/en/skills), and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for [Codex](https://developers.openai.com/codex/skills/).
 
 To use the [working agreement](AGENTS.md#working-agreement) across projects, copy that section into your agent's global instructions. Place [rules](rules/) and [references](references/) beside them so the four linked guides remain accessible. Configure tool permissions separately.
 
@@ -46,6 +46,9 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [respond-to-pr-comments](skills/core/respond-to-pr-comments/) | You | Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies. |
 | [daily-work-review](skills/core/daily-work-review/) | You | Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions. |
 | [interview-me](skills/core/interview-me/) | You | Resolve open decisions in a read-only interview with concrete examples and a recommendation for each question. |
+| [decision-mapping](skills/core/decision-mapping/) | You | Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification. |
+| [guided-learning](skills/core/guided-learning/) | You | Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records. |
+| [session-handoff](skills/core/session-handoff/) | You | Create a portable handoff document that lets a fresh agent or colleague continue work with its state, decisions, next action, and references. |
 | [azure-devops](skills/core/azure-devops/) | Model | Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes. |
 | [codebase-design](skills/core/codebase-design/) | Model | Design deep modules — small interfaces over real behavior, at clean seams, testable through the interface. |
 | [debugging](skills/core/debugging/) | Model | Find and verify root causes of local development failures through deterministic reproduction and evidence. |
@@ -56,6 +59,8 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [plan-execution](skills/core/plan-execution/) | Model | Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings. |
 | [pr-body](skills/core/pr-body/) | Model | Write PR bodies with the smallest clarifying visual, before/after evidence, and an honest call on what merging risks, including gaps in verification. |
 | [pr-review](skills/core/pr-review/) | Model | Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict. |
+| [prototype](skills/core/prototype/) | Model | Answer one design question with throwaway code; distinguish observed results from unrun experiments and separately scoped design capture. |
+| [research](skills/core/research/) | Model | Investigate primary sources, return cited findings, and create a report only within the requested artifact scope. |
 | [review-response](skills/core/review-response/) | Model | Assess review findings for correctness, likelihood, impact, and PR versus follow-up scope before acting. |
 | [spec-writing](skills/core/spec-writing/) | Model | Turn requests or azure-devops handoffs into structured, version-aware specs with risk tiers, acceptance criteria, policy gates, and optional OpenSpec proposal output. |
 | [task-planning](skills/core/task-planning/) | Model | Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done. |
@@ -76,8 +81,6 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [git-stack](skills/specialist/git-stack/) | Model | Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR. |
 | [incident-response](skills/specialist/incident-response/) | Model | Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups. |
 | [operations](skills/specialist/operations/) | Model | Plan safer delivery across CI/CD, containers, Kubernetes, reliability, threat modeling, and rollback decisions. |
-| [prototype](skills/specialist/prototype/) | Model | Answer one design question with throwaway code; distinguish observed results from unrun experiments and separately scoped design capture. |
-| [research](skills/specialist/research/) | Model | Investigate primary sources, return cited findings, and create a report only within the requested artifact scope. |
 | [setup-wizard](skills/specialist/setup-wizard/) | Model | Turn human-only procedures into interactive bash wizards with captured values and confirmation gates. |
 | [skill-forge](skills/specialist/skill-forge/) | Model | Create, refactor and validate skills with explicit dependencies and behavioral evaluations. |
 | [stack-design](skills/specialist/stack-design/) | Model | Plan dependency-ordered PR layers and change ownership independently of the hosting tool. |
@@ -131,11 +134,11 @@ For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `
 ## Validation runners
 
 <!-- generated:readme-validation-runners -->
-Skills with `tests/run-validation.py` (6 of 38):
+Skills with `tests/run-validation.py` (6 of 41):
 
 `azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `skill-forge`, `toggl-track`.
 
-Skills without a runner (32): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `incident-response`, `interview-me`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
+Skills without a runner (35): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `decision-mapping`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `incident-response`, `interview-me`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `session-handoff`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
 <!-- /generated:readme-validation-runners -->
 
 [CI](.github/workflows/validate.yml) checks generated files, lints with PyYAML and the fallback parser, loads both the source and an `npx skills` installation with Pi 1.10.0 and runs the bundled offline checks on pushes and pull requests. Run a specific suite with `python skills/<group>/<name>/tests/run-validation.py`. Packaging checks in `skill-forge` use the optional `--include-packaging` flag.

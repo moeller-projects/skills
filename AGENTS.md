@@ -24,7 +24,7 @@ This repository contains reusable agent skills under `skills/core/<kebab-case-na
 Every skill is exactly one of two invocation classes, recorded as `metadata.invocation` (default `model`):
 
 - **Model-invoked** (`invocation: "model"`): reusable discipline the agent reaches for autonomously when the task fits. The `description` carries the full triggering burden: what it does, when to use it, and when not to. Most skills are model-invoked.
-- **User-invoked** (`invocation: "user"`) skills run only when the human names them (e.g. `build-workitem`, `interview-me`). Write the description for the human. Set `disable-model-invocation: true` below the description and `policy.allow_implicit_invocation: false` in the skill's `agents/openai.yaml`. Commit both settings with the skill.
+- **User-invoked** (`invocation: "user"`) skills run only when the human names them (e.g. `build-workitem`, `interview-me`, `session-handoff`). Write the description for the human. Set `disable-model-invocation: true` below the description and `policy.allow_implicit_invocation: false` in the skill's `agents/openai.yaml`. Commit both settings with the skill.
 
 A user-invoked skill may compose model-invoked skills, but MUST NOT invoke another user-invoked skill — chaining orchestrators is the human's job.
 
