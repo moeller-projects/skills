@@ -1,8 +1,8 @@
 {
   "name": "reconcile-toggl",
   "title": "Reconcile Toggl",
-  "version": "2.1.0",
-  "summary": "Compare Toggl Track with Azure DevOps activity across all branches, review daily discrepancies and apply only approved Toggl changes.",
+  "version": "2.3.0",
+  "summary": "Reconcile Toggl with Azure DevOps activity using ticket-focused entries, explicit Freshdesk IDs and reviewed splits or overlap repairs.",
   "invocation": "user",
   "compatibility": [
     "chatgpt",

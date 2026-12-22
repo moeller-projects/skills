@@ -10,7 +10,7 @@ Install all 42 skills for Pi with [skills](https://github.com/vercel-labs/skills
 npx skills add moeller-projects/skills --skill '*' --agent pi --global
 ```
 
-For servers and containers, install just [core](#core). Its 31 skills include the 11 workflows you start by name and all 20 model skills they require. The full installation also includes 11 [specialist skills](#specialist).
+For servers and containers, install just [core](#core). Its 30 skills include ten workflows you start by name and all 20 model skills they require. The full installation adds 12 [specialist skills](#specialist), including `reconcile-toggl`.
 
 ```sh
 npx skills add https://github.com/moeller-projects/skills/tree/main/skills/core --skill '*' --agent pi --global --yes
@@ -45,7 +45,6 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [review-workitem-change](skills/core/review-workitem-change/) | You | Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts. |
 | [respond-to-pr-comments](skills/core/respond-to-pr-comments/) | You | Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies. |
 | [daily-work-review](skills/core/daily-work-review/) | You | Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions. |
-| [reconcile-toggl](skills/core/reconcile-toggl/) | You | Compare Toggl Track with Azure DevOps activity across all branches, review daily discrepancies and apply only approved Toggl changes. |
 | [interview-me](skills/core/interview-me/) | You | Resolve open decisions in a read-only interview with concrete examples and a recommendation for each question. |
 | [decision-mapping](skills/core/decision-mapping/) | You | Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification. |
 | [guided-learning](skills/core/guided-learning/) | You | Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records. |
@@ -75,6 +74,7 @@ For a project installation, run `npx skills update` in the project. Review insta
 
 | Skill | Started by | Use it for |
 | --- | --- | --- |
+| [reconcile-toggl](skills/specialist/reconcile-toggl/) | You | Reconcile Toggl with Azure DevOps activity using ticket-focused entries, explicit Freshdesk IDs and reviewed splits or overlap repairs. |
 | [branch-integration](skills/specialist/branch-integration/) | Model | Honor the selected integration path, distinguish Git outcomes from verification, and preserve safe cleanup boundaries. |
 | [codebase-audit](skills/specialist/codebase-audit/) | Model | Audit subsystem correctness, security, maintainability, and measured performance; return evidence-backed findings without applying fixes. |
 | [codebase-onboarding](skills/specialist/codebase-onboarding/) | Model | Map repository architecture, entry points, conventions, hotspots, and onboarding artifacts for fast execution. |
@@ -104,9 +104,9 @@ For a focused interview, try `$interview-me Help me decide who can export custom
 
 ### Reconcile Toggl with Azure DevOps
 
-Try `$reconcile-toggl Review yesterday for Contoso in the Engineering workspace. My commit identity is Alex Chen <alex@example.com>. I work Mon–Fri 08:00–18:00.` The [first review](skills/core/reconcile-toggl/SKILL.md) covers one Berlin day and ends at the proposal. Later reviews default to the last seven completed days. Approve all changes, days or rows after reviewing the table. Identify deletions explicitly.
+Try `$reconcile-toggl Review yesterday for Contoso in the Engineering workspace. My commit identity is Alex Chen <alex@example.com>. I work Mon–Fri 08:00–18:00.` The [first review](skills/specialist/reconcile-toggl/SKILL.md) covers one Berlin day and ends at the proposal. Later reviews default to the last seven completed days. Approve all changes, days or rows after reviewing the table. Identify deletions explicitly.
 
-The core group includes [azure-devops](skills/core/azure-devops/) and [toggl-track](skills/core/toggl-track/). Organization-wide discovery uses the separately installed `azure-devops-cli` skill. Azure DevOps stays read-only. The review lists inaccessible repositories and stops if a required capability is missing.
+This specialist workflow requires [azure-devops](skills/core/azure-devops/) and [toggl-track](skills/core/toggl-track/) from core. Organization-wide discovery uses the separately installed `azure-devops-cli` skill. Azure DevOps stays read-only. The review lists inaccessible repositories and stops if a required capability is missing. See [ticket-focused drafts](skills/specialist/reconcile-toggl/references/ticket-entries.md) for typed ticket IDs, project/task choices, source-block splits and separately confirmed overlap repairs.
 
 The skill saves private review snapshots and proposals under `~/.reconcile-toggl/<workspace>-<user>/`. Use the displayed review ID to resume. The first review stays read-only. Later changes require explicit approval and a fresh local backup. For a stand-up summary and edits to descriptions only, use [daily-work-review](skills/core/daily-work-review/).
 

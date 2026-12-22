@@ -45,6 +45,28 @@ class DayChecks(unittest.TestCase):
         self.assertEqual(full["logged_seconds"], 7200)
         self.assertEqual(full["covered_seconds"], 7200)
 
+    def test_confirmed_split_and_three_midpoint_repairs_remove_only_duplicate_time(self):
+        times = [("07:31:00", "10:00:00"), ("10:00:00", "10:05:58"),
+                 ("10:05:59", "11:30:46"), ("11:30:46", "12:22:28"),
+                 ("12:22:00", "13:34:00"), ("14:44:38", "15:10:02"),
+                 ("15:10:00", "15:57:00"), ("15:57:00", "16:25:00"),
+                 ("16:24:00", "16:45:50")]
+        original = [entry(i, f"{DAY}T{start}+02:00", f"{DAY}T{stop}+02:00")
+                    for i, (start, stop) in enumerate(times, 1)]
+        proposed = [dict(row) for row in original]
+        middle = f"{DAY}T08:45:30+02:00"
+        proposed[0]["stop"] = middle
+        proposed.append(dict(original[0], id="second-ticket", start=middle))
+        for left, right, clock in [(3, 4, "12:22:14"), (5, 6, "15:10:01"), (7, 8, "16:24:30")]:
+            proposed[left]["stop"] = proposed[right]["start"] = f"{DAY}T{clock}+02:00"
+        before, after = self.schedule(original), self.schedule(proposed)
+        self.assertEqual(before["logged_seconds"], 29141)
+        self.assertEqual(before["covered_seconds"], 29051)
+        self.assertEqual(after["logged_seconds"], before["logged_seconds"] - 90)
+        self.assertEqual(after["covered_seconds"], before["covered_seconds"])
+        self.assertEqual(after["overlaps"], [])
+        self.assertEqual(len(after["order"]), 10)
+
     def test_clip_by_local_midnight_and_measure_real_elapsed_time(self):
         for day, expected in [
             ("2026-03-29", 23),
@@ -164,6 +186,121 @@ class ReviewChecks(unittest.TestCase):
         text = "PR #1234, Pull Request #45, AB#67, #89 and #89"
         self.assertEqual(self.review("ids", source="toggl", text=text)["ids"], [89])
         self.assertEqual(self.review("ids", source="commit", text=text)["ids"], [67, 89])
+
+    def test_freshdesk_ids_are_a_separate_explicit_namespace(self):
+        text = "FD#4377, #9560, FD#4377 and PR #45"
+        self.assertEqual(self.review("ids", source="toggl", text=text)["ids"], [9560])
+        self.assertEqual(self.review("ids", source="toggl", system="freshdesk", text=text)["ids"], [4377])
+        self.assertEqual(self.review("ids", source="commit", system="freshdesk", text=text)["ids"], [4377])
+
+    def test_ticket_system_is_not_inferred_from_digit_count(self):
+        text = "FD#12345 and #4377; bare 12684 and 4377 are untyped"
+        self.assertEqual(self.review("ids", source="toggl", text=text)["ids"], [4377])
+        self.assertEqual(self.review("ids", source="toggl", system="freshdesk", text=text)["ids"], [12345])
+        invalid = "xFD#4377 FD#0437 FD#4377x FD#0"
+        self.assertEqual(self.review("ids", source="toggl", system="freshdesk", text=invalid)["ids"], [])
+
+    def test_unknown_ticket_system_is_rejected(self):
+        self.review("ids", fail="system", source="toggl", system="other", text="#1234")
+
+    def test_equal_split_can_label_one_case_in_separate_ticket_systems(self):
+        self.rows[0]["payload"].update(description="#12716 Pickup inbox failure", duration=1800)
+        self.rows[1]["payload"].update(description="FD#4377 Pickup inbox failure", duration=1800)
+        self.plan["rows"] = self.rows[:2]
+        review = self.later_review()
+        result = self.review("prepare", review=review, approval={"all": True}, entries=self.entries)
+        self.assertEqual(result["order"], [self.create, self.update])
+        self.assertEqual(sum(row["payload"]["duration"] for row in self.plan["rows"]), 3600)
+
+    def overlap_plan(self, seconds=28):
+        self.entries[1]["start"] = f"{DAY}T01:59:{60-seconds:02d}Z"
+        middle = f"{DAY}T01:59:{60-seconds+seconds//2:02d}Z"
+        self.rows = [
+            {"id": self.update, "action": "update", "confidence": "high", "entry_id": 1,
+             "payload": {"stop": middle}, "overlap": "pair"},
+            {"id": self.create, "action": "update", "confidence": "high", "entry_id": 2,
+             "payload": {"start": middle}, "overlap": "pair"},
+        ]
+        self.plan["rows"] = self.rows
+
+    def test_midpoint_repairs_require_complete_approval_and_fresh_pair(self):
+        self.overlap_plan()
+        self.plan["rows"] = list(reversed(self.rows))
+        review = self.later_review()
+        partial = self.review("prepare", review=review, approval={"rows": [self.update]}, entries=self.entries)
+        self.assertEqual(partial["order"], [])
+        self.assertIsNone(partial["backup"])
+        complete = self.review("prepare", review=review, approval={"all": True}, entries=self.entries)
+        self.assertEqual(complete["order"], [self.update, self.create])
+        stale = [self.entries[0], dict(self.entries[1], at="v2")]
+        result = self.review("prepare", review=review, approval={"all": True}, entries=stale)
+        self.assertEqual(result["order"], [])
+        self.assertEqual(set(result["skipped"]), {self.update, self.create})
+        self.assertIsNone(result["backup"])
+        other = dict(self.entries[0], id=3, start=f"{DAY}T01:30:00Z", stop=f"{DAY}T01:45:00Z")
+        result = self.review("prepare", review=review, approval={"all": True}, entries=self.entries + [other])
+        self.assertEqual(result["order"], [])
+        self.assertEqual(set(result["skipped"]), {self.update, self.create})
+
+    def test_midpoint_repair_cannot_move_outer_bounds_or_choose_another_boundary(self):
+        self.overlap_plan()
+        self.rows[1]["payload"]["start"] = f"{DAY}T01:59:47Z"
+        self.review("save", fail="midpoint", **self.plan)
+        self.overlap_plan()
+        self.rows[0]["payload"]["start"] = f"{DAY}T00:59:00Z"
+        self.review("save", fail="outer", **self.plan)
+
+    def test_midpoint_repair_rejects_nested_and_third_party_overlaps(self):
+        self.overlap_plan()
+        self.entries[1]["stop"] = f"{DAY}T01:59:50Z"
+        self.review("save", fail="crossing", **self.plan)
+        self.entries[1]["stop"] = f"{DAY}T03:00:00Z"
+        self.entries.append(dict(self.entries[0], id=3, start=f"{DAY}T01:30:00Z", stop=f"{DAY}T01:45:00Z"))
+        self.review("save", fail="other entries", **self.plan)
+
+    def test_odd_second_midpoint_keeps_the_remainder_in_the_later_portion(self):
+        self.overlap_plan(seconds=3)
+        self.assertTrue(self.review("save", **self.plan)["first_run"])
+        for row in self.rows:
+            row["payload"] = {key: f"{DAY}T01:59:58.500Z" for key in row["payload"]}
+        self.review("save", fail="midpoint", **self.plan)
+        self.overlap_plan()
+        self.entries[1]["start"] = f"{DAY}T01:59:32.500Z"
+        self.review("save", fail="whole-second", **self.plan)
+
+    def test_overlap_group_cannot_be_empty_or_combined_with_a_split(self):
+        self.overlap_plan()
+        self.rows[0]["split"] = "A"
+        self.review("save", fail="both", **self.plan)
+        del self.rows[0]["split"]
+        self.rows[0]["overlap"] = ""
+        self.review("save", fail="overlap", **self.plan)
+        self.overlap_plan()
+        self.plan["rows"] = self.rows[:1]
+        self.review("save", fail="two", **self.plan)
+
+    def test_no_project_clears_the_linked_task_without_inventing_a_billing_rule(self):
+        self.entries[0].update(project_id=20, task_id=30, billable=True)
+        row = {"id": self.update, "action": "update", "confidence": "high", "entry_id": 1,
+               "payload": {"project_id": None}}
+        self.plan["rows"] = [row]
+        self.review("save", fail="task", **self.plan)
+        row["payload"]["task_id"] = None
+        saved = self.review("save", **self.plan)
+        restored = self.review("load", review=saved["review"])
+        effective = {**restored["entries"][0], **restored["rows"][0]["payload"]}
+        self.assertIsNone(effective["project_id"])
+        self.assertIsNone(effective["task_id"])
+        self.assertTrue(effective["billable"])
+
+    def test_create_cannot_keep_a_project_linked_task_without_a_project(self):
+        row = {"id": self.create, "action": "create", "confidence": "high",
+               "payload": {"start": f"{DAY}T04:00:00Z", "stop": f"{DAY}T05:00:00Z",
+                           "project_id": None, "task_id": 30}}
+        self.plan["rows"] = [row]
+        self.review("save", fail="task", **self.plan)
+        row["payload"]["task_id"] = None
+        self.assertTrue(self.review("save", **self.plan)["first_run"])
 
     def test_first_review_is_one_day_and_permanently_read_only(self):
         self.assertTrue(self.review("status")["first_run"])

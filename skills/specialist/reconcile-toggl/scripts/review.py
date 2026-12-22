@@ -24,8 +24,12 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def item_ids(source, text):
+def item_ids(source, text, system="ado"):
     require(source in ("commit", "toggl"), "source must be commit or toggl")
+    require(system in ("ado", "freshdesk"), "system must be ado or freshdesk")
+    if system == "freshdesk":
+        return list(dict.fromkeys(int(match[1]) for match in
+                    re.finditer(r"(?<![\w#])FD#([1-9][0-9]*)\b", text, re.I)))
     ids = []
     for match in re.finditer(r"(?<![\w#])(AB)?#([1-9][0-9]*)\b", text, re.I):
         if match[1] and source != "commit":
@@ -97,6 +101,24 @@ def validate_split(members, entries):
     require(cursor == end, "split must partition the entire source")
 
 
+def validate_overlap(members, entries):
+    require(len(members) == 2 and all(row["action"] == "update" for row in members),
+            "each overlap repair needs exactly two updates")
+    left, right = sorted(members, key=lambda row: interval(entries[row["entry_id"]])[0])
+    first, left_end = interval(entries[left["entry_id"]])
+    right_start, last = interval(entries[right["entry_id"]])
+    require(first < right_start < left_end < last, "overlap repair needs two crossing intervals")
+    seconds = (left_end - right_start).total_seconds()
+    require(seconds.is_integer(), "overlap midpoint needs whole-second overlap precision")
+    middle = right_start + timedelta(seconds=int(seconds) // 2)
+    require(interval({**entries[left["entry_id"]], **left["payload"]}) == (first, middle) and
+            interval({**entries[right["entry_id"]], **right["payload"]}) == (middle, last),
+            "overlap repair must share the midpoint and preserve outer boundaries")
+    others = {key: value for key, value in entries.items()
+              if key not in (left["entry_id"], right["entry_id"])}
+    require(not occupied((first, last), others), "overlap repair conflicts with other entries")
+
+
 def validate_rows(rows, entries, start, end, scope):
     require(isinstance(rows, list), "rows must be an array")
     seen, targets, groups = set(), set(), {}
@@ -125,7 +147,10 @@ def validate_rows(rows, entries, start, end, scope):
                 value = payload.get(field + "_id", scope[field])
                 require(type(value) is int and value == scope[field],
                         f"payload outside {field} scope")
-            left, right = interval({**entries.get(target, {}), **payload})
+            proposed = {**entries.get(target, {}), **payload}
+            require(proposed.get("project_id") is not None or proposed.get("task_id") is None,
+                    "a project-linked task requires a project; clear task_id with project_id")
+            left, right = interval(proposed)
             require(left < right, "proposed time must have positive duration")
             if "duration" in payload:
                 require(type(payload["duration"]) is int and payload["duration"] == (right - left).total_seconds(),
@@ -134,11 +159,13 @@ def validate_rows(rows, entries, start, end, scope):
             days = affected_days(row, entries, zone)
             require(key[:10] in days and start.isoformat() <= min(days) and max(days) <= end.isoformat(),
                     "row date mismatch or change outside review range")
-        if "split" in row:
-            require(isinstance(row["split"], str) and row["split"].strip(), "missing split ID")
-            groups.setdefault(row["split"], []).append(row)
-    for members in groups.values():
-        validate_split(members, entries)
+        require(not ("split" in row and "overlap" in row), "a row cannot belong to both split and overlap groups")
+        for field in ("split", "overlap"):
+            if field in row:
+                require(isinstance(row[field], str) and row[field].strip(), f"missing {field} ID")
+                groups.setdefault((field, row[field]), []).append(row)
+    for (field, _), members in groups.items():
+        (validate_split if field == "split" else validate_overlap)(members, entries)
 
 
 def save(folder, data, first):
@@ -200,13 +227,15 @@ def prepare(folder, data, record):
     rows = record["rows"]
     selected, days = selection(rows, data["approval"], record)
     original = entry_index(record["entries"], record)
+    validate_rows(rows, original, date.fromisoformat(record["from"]), date.fromisoformat(record["to"]), record)
     fresh = entry_index(data["entries"], record)
     zone = berlin_zone()
     skipped, groups = {}, {}
     for row in rows:
         key, target = row["id"], row.get("entry_id")
-        if "split" in row:
-            groups.setdefault(row["split"], []).append(row)
+        for field in ("split", "overlap"):
+            if field in row:
+                groups.setdefault((field, row[field]), []).append(row)
         if row["action"] == "keep":
             continue
         if key not in selected:
@@ -223,17 +252,25 @@ def prepare(folder, data, record):
     order = []
     for row in rows:
         key = row["id"]
-        if "split" in row:
-            members = groups.pop(row["split"], [])
+        field = next((name for name in ("split", "overlap") if name in row), None)
+        if field:
+            members = groups.pop((field, row[field]), [])
             keys = {member["id"] for member in members}
             if not keys & selected:
                 continue
-            source = next(r["entry_id"] for r in members if r["action"] == "update")
-            if not keys <= selected or keys.intersection(skipped) or occupied(interval(original[source]), fresh, source):
+            sources = {r["entry_id"] for r in members if r.get("entry_id") is not None}
+            spans = [interval(original[source]) for source in sources]
+            span = min(left for left, _ in spans), max(right for _, right in spans)
+            others = {target: value for target, value in fresh.items() if target not in sources}
+            if not keys <= selected or keys.intersection(skipped) or occupied(span, others):
                 for member in keys & selected:
-                    skipped.setdefault(member, "incomplete, stale or conflicting split")
+                    skipped.setdefault(member, f"incomplete, stale or conflicting {field}")
                 continue
-            order.extend(r["id"] for r in sorted(members, key=lambda r: r["action"] == "update"))
+            if field == "split":
+                ordered = sorted(members, key=lambda r: r["action"] == "update")
+            else:
+                ordered = sorted(members, key=lambda r: interval(original[r["entry_id"]])[0])
+            order.extend(r["id"] for r in ordered)
         elif key in selected and key not in skipped and row["action"] != "keep":
             order.append(key)
 
@@ -250,7 +287,7 @@ def prepare(folder, data, record):
 
 def run(command, data):
     if command == "ids":
-        return {"ids": item_ids(data["source"], data["text"])}
+        return {"ids": item_ids(data["source"], data["text"], data.get("system", "ado"))}
     require(all(type(data[key]) is int and data[key] > 0 for key in ("workspace", "user")),
             "workspace and user must be positive integer IDs")
     folder = Path.home() / ".reconcile-toggl" / f"{data['workspace']}-{data['user']}"
@@ -269,9 +306,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                      epilog="""\
 ids      {"source":"toggl","text":"PR #12 for #34"} or source "commit"
+         system defaults to "ado"; use "freshdesk" for explicit FD#4377 IDs.
+         Bare numbers are untyped candidates, never inferred by digit count.
 All other commands need {"workspace":10,"user":11} plus the fields below.
 status   Check for a completed first review. No extra fields.
 save     org, from, to, entries, preview and rows. Writes a private review JSON.
+         Rows may share a split ID or an overlap ID (two midpoint updates), never both.
 load     review ID. Output contains private data, pipe to local processing only.
 prepare  review ID, fresh entries, approval e.g. {"rows":["2026-03-30/R1"]}.
          Creates a local backup for selected changes. Never grants permission.

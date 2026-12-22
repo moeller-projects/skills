@@ -8,6 +8,15 @@ commands, including `az devops invoke` with explicit `--http-method GET`,
 organization and verified resource, route and query parameters. Never change
 CLI defaults. Follow each skill's authentication, redaction and stop rules.
 
+A local CLI resource/version lookup failure is not proof of missing service
+access. Verify the documented endpoint and API version before declaring that
+capability unavailable. Correct the invocation or use the Azure skill's shared
+GET transport for that verified route. A narrow, successful GET establishes
+that route only; it does not complete collection. Do not guess resource names,
+install another client, switch identities or retry authentication failures.
+An unsupported generic metadata GET is not evidence that the actual resource
+is unreadable. The stop rules below still apply to failed required service reads.
+
 Freeze the collection instant. Convert consecutive Berlin midnights independently
 to UTC. Include boundary context where filters are exclusive. Filter each
 event by its own timestamp in `[start, end)`. Retain instants and actor IDs.
@@ -52,6 +61,14 @@ Record targets, page progress, caps, warnings and the last successful step.
    Keep the user's creations, edits, state/area/iteration or project moves and
    comments. Use `System.ChangedDate` and the revision actor, plus each comment's
    author and timestamps. Do not filter by current assignment or last editor.
+   The documented SDK route also supports direct GET
+   `/{org}/_apis/wit/reporting/workitemrevisions?api-version=7.1-preview.2`.
+   Set `includeLatestOnly=false` and `includeIdentityRef=true`; the first page
+   uses `startDateTime` just before the lower bound. Subsequent pages use the
+   returned `continuationToken`, not `startDateTime` as well. Stop only when
+   `isLastBatch` is true; missing/repeated cursors are incomplete coverage.
+   Keep discussion-only changes included. Route lookup and API-version errors
+   are distinct from a failed read of this verified endpoint.
 4. **Pull requests.** Page [PRs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/get-pull-requests?view=azure-devops-rest-7.1)
    that were open during the window, including active PRs and completed or
    abandoned PRs closed since `FROM` (use the closed time filter). Add older
@@ -68,7 +85,45 @@ Record targets, page progress, caps, warnings and the last successful step.
 Deduplicate by full commit hash, preserving branch, push and PR associations.
 Trace squashes through PR membership and cherry-picks through source trailers
 or verified equivalent changes. Group related hashes once. Flag uncertain
-duplicates. Record known unrecoverable history.
+duplicates. Record known unrecoverable history. PR merge-ref commits under
+`refs/pull/<id>/merge` can carry the user's identity; retain their exact hash/ref
+provenance and group them with the PR rather than counting another work effort.
+Text such as `PR #9560` can also create a direct Azure link to an unrelated work
+item numbered 9560. Apply Phase 2's precedence to verified containing-PR links,
+retain that conflict and distinguish link-maintenance revisions from substantive
+work. Fetch complete commit messages before inspecting references or trailers.
+
+## Runtime and rerun checks
+
+On Windows, verify the same `py -3` runtime used for both helpers can load
+`Europe/Berlin`. If its IANA data is unavailable, name that prerequisite and
+request approval for the exact `py -3 -m pip install tzdata` command before any
+installation. Recheck the zone afterwards; do not assume Python's presence
+establishes timezone support.
+
+Azure can return fractional timestamps with a different precision than Python
+3.9 accepts. Preserve the source timestamp and normalize only the parsing copy
+to six fractional digits, padding or truncating as needed. Check short and
+seven-digit fractions as well as UTC offsets; do not drop timezone information.
+
+On reruns, refresh mutable inventory, revisions, PR discussions and Toggl
+entries. Immutable commit contents and a completed date-bounded history query
+may be reused when the IDs, aliases, range and heads still match. Refresh
+push/ref changes since the recorded cutoff and query any newly uncovered tips;
+do not repeat every old branch history or present cached reads as fresh.
+Retain the original first review unchanged and save a new proposal. Never copy
+account profiles, secrets or raw logs into the repository; record account-specific
+choices and read coverage only in the private review home.
+
+When the user resumes work after an explicit interview, privately record the
+confirmed choices, rationale, effects, source and remaining unknowns. Keep
+user-confirmed facts distinct from service observations and inference. Apply
+corrections only to their confirmed account, date and entries; do not generalize
+a one-day billing choice into a permanent rule. Do not start a user-only interview
+workflow implicitly. A final table displayed in chat does not refresh the saved
+review: rebuild and display the exact row/payload preview in a new record before
+any apply. Preserve the old records and do not transfer their approvals to
+changed rows. An interview answer is not permission to write to a service.
 
 ## Human and agent activity
 

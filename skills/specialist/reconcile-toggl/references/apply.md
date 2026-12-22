@@ -43,10 +43,11 @@ Apply one of these outcomes per protection.
    `{"rows":["2026-03-30/R1"]}`. Only `"deletes":["2026-03-30/R2"]` selects
    a specifically approved deletion. Include every affected Berlin day for
    a day-based approval. Exclude protected rows and their groups
-   by expanding broader grants to eligible row IDs first.
+   by expanding broader grants to eligible row IDs first. A midpoint repair
+   requires both rows of its `overlap` group, just as a split needs every member.
 3. Inspect `skipped`, `order` and `backup`. The helper compares existing records
-   by ID and full content, defers partial, stale or conflicting splits and
-   saves the fresh range to a new `toggl-backup-<timestamp>.json` before
+   by ID and full content, defers partial, stale or conflicting split/overlap
+   groups and saves the fresh range to a new `toggl-backup-<timestamp>.json` before
    returning candidate changes. Verify the path, scope and record count.
    An absent or failed backup forbids writes. Never reuse an earlier backup
    for a new attempt.
@@ -71,6 +72,12 @@ Apply one of these outcomes per protection.
   source within the approved split. If unsupported, defer the whole split.
   Recheck the source before shortening. On interruption preserve the source
   and report any verified new IDs, temporary overlaps and uncertain effects.
+- For a midpoint overlap repair, approve both updates together and recheck both
+  source records and the affected interval before starting. The helper orders
+  the earlier entry's stop change before the later entry's start change. These
+  are separate service writes, not an atomic transaction. If the second target
+  drifts or an operation fails, stop and report any completed boundary change
+  and remaining overlap; do not silently finish or undo the pair.
 - Stop writes at the first error or unexpected result. Never replay a create
   or roll back automatically. Reconcile uncertain outcomes by ID and interval.
 - After success or interruption, re-read the complete range when permitted.
