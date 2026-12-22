@@ -13,7 +13,6 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
 SCRIPTS = SKILL_DIR / "scripts"
@@ -23,12 +22,6 @@ spec.loader.exec_module(validator)
 manifest_spec = importlib.util.spec_from_file_location("forge_manifests", SCRIPTS / "sync_manifests.py")
 manifests = importlib.util.module_from_spec(manifest_spec)
 manifest_spec.loader.exec_module(manifests)
-INSTALLER_PATH = SKILL_DIR.parents[1] / "scripts" / "install.py"
-installer = None
-if INSTALLER_PATH.is_file():
-    installer_spec = importlib.util.spec_from_file_location("skill_installer", INSTALLER_PATH)
-    installer = importlib.util.module_from_spec(installer_spec)
-    installer_spec.loader.exec_module(installer)
 lint_spec = importlib.util.spec_from_file_location("forge_repo_lint", SCRIPTS / "repo_lint.py")
 repo_lint = importlib.util.module_from_spec(lint_spec)
 lint_spec.loader.exec_module(repo_lint)
@@ -249,12 +242,6 @@ class ExplicitDependencyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             manifests.build_manifest(directory, block, self.invocations)
 
-    @unittest.skipIf(installer is None, "repository installer is not bundled with a standalone skill")
-    def test_install_closure_uses_generated_transitive_dependencies(self):
-        skills = installer.load_skills(self.root)
-        self.assertEqual(installer.closure(["consumer-skill"], skills),
-                         ["consumer-skill", "leaf-skill", "needed-skill"])
-
     def test_repo_lint_detects_dependency_drift(self):
         self.assertFalse(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
         path = self.root / "skills" / "consumer-skill" / "metadata.json"
@@ -270,156 +257,6 @@ class ExplicitDependencyTests(unittest.TestCase):
         self.catalog["consumer-skill"]["optional"] = ["extra-tool"]
         self.save_manifests()
         self.assertFalse(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
-
-    def install(self, destination, *args, expected=0):
-        report = self.install_report(destination, *args, expected=expected)
-        return {r["skill"]: r["status"] for r in report["results"]}
-
-    def install_report(self, destination, *args, expected=0):
-        proc = subprocess.run([sys.executable, "-B", str(INSTALLER_PATH), "--root", str(self.root),
-                               "--dest", str(destination), "--json", *args],
-                              capture_output=True, text=True, timeout=30)
-        self.assertEqual(proc.returncode, expected, proc.stderr)
-        return json.loads(proc.stdout)
-
-    @unittest.skipIf(installer is None, "installer not bundled")
-    def test_upgrade_all_is_previewable_and_reports_retired_skills(self):
-        dest = self.root / "installed"
-        source = self.root / "skills/user-flow"
-        (source / "old.md").write_text("obsolete")
-        self.install(dest, "--harness", "pi", "--apply")
-        retired = dest / "workflow-authorization"
-        retired.mkdir()
-        (retired / "SKILL.md").write_text("preserve")
-        (dest / "unrelated").mkdir()
-        (source / "old.md").unlink()
-        (source / "new.md").write_text("new")
-        args = ("--upgrade", "--harness", "codex")
-        preview = self.install_report(dest, *args)
-        self.assertIn("AGENTS.md", preview["reminder"])
-        self.assertEqual(preview["retired"], ["workflow-authorization"])
-        self.assertTrue((dest / "user-flow/old.md").exists())
-        self.assertFalse((dest / "user-flow/new.md").exists())
-        self.assertEqual(self.install(dest, *args, "--apply")["user-flow"], "written")
-        self.assertEqual(self.install_report(dest, "--upgrade")["harness"], "codex")
-        self.assertEqual((retired / "SKILL.md").read_text(), "preserve")
-        self.assertFalse((dest / "user-flow/old.md").exists())
-        self.assertTrue((dest / "user-flow/agents/openai.yaml").exists())
-        self.assertNotIn("disable-model-invocation", (dest / "user-flow/SKILL.md").read_text())
-        self.assertEqual((dest / "user-flow/new.md").read_text(), "new")
-        self.assertEqual(set(self.install(dest, *args, "--apply").values()), {"unchanged"})
-
-    @unittest.skipIf(installer is None, "installer not bundled")
-    def test_identical_untracked_copy_gets_file_hashes_on_apply_only(self):
-        dest = self.root / "installed"
-        args = ("--skill", "user-flow", "--harness", "pi")
-        self.install(dest, *args, "--apply")
-        flow = dest / "user-flow"
-        receipt = flow / installer.RECEIPT
-        receipt.unlink()
-        self.assertEqual(self.install(dest, *args), {"user-flow": "would-track"})
-        self.assertFalse(receipt.exists())
-        self.assertEqual(self.install(dest, *args, "--apply"), {"user-flow": "tracked"})
-        self.assertEqual(installer.read_receipt(flow)["files"], installer.hashes(installer.installed_files(flow)))
-        self.assertEqual(self.install(dest, "--upgrade", "--skill", "user-flow"), {"user-flow": "unchanged"})
-
-    @unittest.skipIf(installer is None, "installer not bundled")
-    def test_legacy_upgrade_checks_the_whole_release_before_adoption(self):
-        skill = self.root / "installed" / "user-flow"
-        skill.mkdir(parents=True)
-        old = {Path("SKILL.md"): b"---\nname: user-flow\n---\nold\n", Path("rules.md"): b"previous\n"}
-        release = {"fixture": {skill.name: [installer.legacy_digest(old)]}}
-        (self.root / "legacy-installs.json").write_text(json.dumps(release), encoding="utf-8")
-        for path, data in old.items():
-            (skill / path).write_bytes(data.replace(b"\n", b"\r\n"))
-        with patch.object(installer, "SCRIPT_DIR", self.root):
-            current = installer.installed_files(skill)
-            self.assertEqual(installer.upgrade_conflicts(skill.name, skill, current), [])
-            for path in old:
-                edited = {**current, path: b"my edits"}
-                self.assertTrue(installer.upgrade_conflicts(skill.name, skill, edited))
-            self.assertTrue(installer.upgrade_conflicts(skill.name, skill, {Path("SKILL.md"): old[Path("SKILL.md")]}))
-
-    @unittest.skipIf(installer is None, "installer not bundled")
-    def test_upgrade_detects_edits_deletions_additions_and_unknown_copies(self):
-        for case in ("edit", "delete", "extra", "untracked", "bad-receipt"):
-            with self.subTest(case=case):
-                dest = self.root / case
-                args = ("--skill", "consumer-skill")
-                self.install(dest, *args, "--apply")
-                source = self.root / "skills/consumer-skill/SKILL.md"
-                source.write_text(source.read_text() + "\nrevision")
-                leaf = dest / "leaf-skill"
-                doc = leaf / "SKILL.md"
-                if case == "delete":
-                    doc.unlink()
-                elif case == "extra":
-                    (leaf / "mine.txt").write_text("local")
-                else:
-                    doc.write_text("local")
-                if case == "untracked":
-                    (leaf / installer.RECEIPT).unlink()
-                if case == "bad-receipt":
-                    (leaf / installer.RECEIPT).write_text("{")
-                def snapshot():
-                    return {p: p.read_bytes() for p in dest.rglob("*") if p.is_file()}
-                before = snapshot()
-                result = self.install(dest, *args, "--upgrade", "--apply", expected=1)
-                self.assertIn(result["leaf-skill"], {"error", "conflict"})
-                self.assertEqual(result["consumer-skill"], "blocked")
-                self.assertEqual(before, snapshot())
-
-    @unittest.skipIf(installer is None, "installer not bundled")
-    def test_second_install_and_force_preserve_shared_dependency(self):
-        dest = self.root / "installed"
-        self.catalog["user-flow"]["requires"] = ["needed-skill"]
-        self.save_manifests()
-        self.install(dest, "--skill", "user-flow", "--apply")
-        result = self.install(dest, "--skill", "consumer-skill", "--apply")
-        self.assertEqual(result, {"needed-skill": "unchanged", "leaf-skill": "unchanged",
-                                  "consumer-skill": "written"})
-        local = dest / "leaf-skill" / "SKILL.md"
-        local.write_text("local edits", encoding="utf-8")
-        target = dest / "consumer-skill" / "SKILL.md"
-        target.write_text("old", encoding="utf-8")
-        result = self.install(dest, "--skill", "consumer-skill", "--apply", "--force", expected=1)
-        self.assertEqual(result["leaf-skill"], "conflict")
-        self.assertEqual(result["consumer-skill"], "blocked")
-        self.assertEqual(local.read_text(encoding="utf-8"), "local edits")
-        self.assertEqual(target.read_text(encoding="utf-8"), "old")
-        self.assertNotIn("written", result.values())
-
-    @unittest.skipIf(installer is None, "installer not bundled")
-    def test_harness_overlays_are_user_only(self):
-        for harness in installer.HARNESSES:
-            with self.subTest(harness=harness):
-                dest = self.root / harness
-                args = ["--harness", harness, "--skill", "user-flow", "--skill", "consumer-skill"]
-                self.install(dest, *args)
-                self.assertFalse(dest.exists())
-                self.install(dest, *args, "--apply")
-                self.assertEqual(set(self.install(dest, *args, "--apply").values()), {"unchanged"})
-                for name in ("user-flow", "consumer-skill", "leaf-skill"):
-                    text = (dest / name / "SKILL.md").read_text(encoding="utf-8")
-                    self.assertEqual("disable-model-invocation: true" in text,
-                                     name == "user-flow" and harness in ("pi", "claude-code"))
-                    policy = dest / name / "agents/openai.yaml"
-                    self.assertEqual(policy.exists(), name == "user-flow" and harness == "codex")
-                    if policy.exists():
-                        self.assertEqual(policy.read_text(encoding="utf-8"), "policy:\n  allow_implicit_invocation: false\n")
-
-    @unittest.skipIf(installer is None, "repository installer is not bundled with a standalone skill")
-    def test_reinstall_replaces_stale_pi_user_invocation_overlay(self):
-        destination = self.root / "installed"
-        target = destination / "consumer-skill"
-        target.mkdir(parents=True)
-        (target / "SKILL.md").write_text("---\ndisable-model-invocation: true\n---\nold", encoding="utf-8")
-        installer.copy_skill("consumer-skill", installer.load_skills(self.root), destination, "pi", True)
-        self.assertNotIn("disable-model-invocation", (target / "SKILL.md").read_text(encoding="utf-8"))
-        user_text = (self.root / "skills" / "user-flow" / "SKILL.md").read_text(encoding="utf-8")
-        overlaid = installer.overlay(user_text, "pi", "user")
-        self.assertEqual(overlaid.count("disable-model-invocation: true"), 1)
-        self.assertEqual(installer.overlay(overlaid, "pi", "user"), overlaid)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ compatibility: Requires Python 3.8+ to run the bundled scripts (stdlib only; PyY
 license: MIT
 metadata:
   title: "Skill Forge"
-  version: "4.0.1"
+  version: "4.0.2"
   summary: "Create, refactor and validate skills with explicit dependencies and behavioral evaluations."
   invocation: "model"
   spec: agentskills.io
@@ -53,7 +53,7 @@ their context.
   and the AGENTS runner list, or check drift without writing.
 - `scripts/package_skill.py <dir> [out-dir] [--strict]` — use for authorized
   packaging; validation precedes archive creation and excludes generated archives.
-- `tests/run-validation.py [--include-packaging]` — run for parser, manifest, dependency and installer regressions. Use the optional flag for disposable packaging checks when requested.
+- `tests/run-validation.py [--include-packaging]` — run for parser, invocation, manifest and dependency regressions. Use the optional flag for disposable packaging checks when requested.
 
 ## Gotchas
 

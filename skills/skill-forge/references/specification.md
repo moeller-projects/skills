@@ -39,7 +39,7 @@ The validator checks these settings against the invocation class.
 Repository dependency declarations belong in
 `catalog.json` `requires`, not a new frontmatter list or inferred prose. The
 manifest generator checks that each dependency exists and is model-invoked.
-Optional external integrations belong in `catalog.json` under `optional`. Link them with `skill://<name>`. The installer skips them.
+Optional external integrations belong in `catalog.json` under `optional`. Link them with `skill://<name>`. Install those integrations separately when needed.
 Parsing note: official tooling uses strict YAML — quote values containing `:`
 and prefer folded blocks (`>`) for long descriptions.
 

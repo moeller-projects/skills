@@ -4,25 +4,27 @@ Reusable instructions for coding agents. Each skill's `SKILL.md` describes when 
 
 ## Get started
 
-1. Review the [working agreement](AGENTS.md#working-agreement). To reuse it elsewhere, copy that block into the instructions your harness loads for every task. Keep the four linked guides accessible by copying [rules](rules/) and [references](references/) beside those instructions or by pointing the links at this checkout. Load each guide only for the situation named in the block. Configure tool permissions for hard limits on external or destructive effects. The installer leaves personal instructions and permissions alone.
-2. Preview an installation. For example, run `python scripts/install.py --dest <skills-directory> --skill plan-workitem --harness codex`. Repeat `--skill` to select more skills or omit it to install all. Add `--apply` to write the files.
-3. Choose the harness explicitly for user-only workflows. Pi and [Claude Code](https://code.claude.com/docs/en/skills) receive `disable-model-invocation: true`. [Codex](https://developers.openai.com/codex/skills/) receives `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. The default `generic` preserves portable source files and cannot enforce explicit invocation.
-4. The installer skips identical copies. Use `--upgrade` for existing installations. Review and back up local changes before using `--force` to replace an explicitly named skill. Dependencies stay protected unless named too.
+Install all 38 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
 
-`catalog.json` declares required model skills and optional external integrations. Generated manifests drive the installation of required dependencies. Optional tools and neighboring handoffs stay outside the install. Keep each skill directory intact.
+```sh
+npx skills add moeller-projects/skills --skill '*' --agent pi --global
+```
+
+To preview the catalog, run `npx skills add moeller-projects/skills --list`. If you select individual skills, include their required skills from [catalog.json](catalog.json). The `optional` entries identify separate integrations.
+
+The seven user-invoked workflows ship with `disable-model-invocation: true` for Pi and [Claude Code](https://code.claude.com/docs/en/skills), and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for [Codex](https://developers.openai.com/codex/skills/).
+
+To use the [working agreement](AGENTS.md#working-agreement) across projects, copy that section into your agent's global instructions. Place [rules](rules/) and [references](references/) beside them so the four linked guides remain accessible. Configure tool permissions separately.
 
 ### Upgrade an installation
 
-Preview the full upgrade, check the destination, conflicts and retired skills, then repeat with `--apply`. Substitute your own skills directory and harness. Use `--skill NAME` to upgrade just one skill and its dependencies. Without `--harness`, an upgrade tries to reuse the selected skills' installed harness. Older Pi and Claude Code overlays are identical. Specify the harness explicitly for copies that lack settings.
+Back up any local edits, then update the skills installed globally with `npx skills`.
 
 ```sh
-python scripts/install.py --dest ~/.pi/agent/skills --harness pi --upgrade
-python scripts/install.py --dest ~/.pi/agent/skills --harness pi --upgrade --apply
+npx skills update --global
 ```
 
-Each installed skill stores SHA-256 hashes of its installed files in `.moeller-skills-install.json`, including harness settings. The first upgrade recognizes unedited copies of `8da1219` and `5be7cd1` using [release fingerprints](scripts/legacy-installs.json). It also recognizes copies of `8da1219` without generated manifests. Identical copies without a record get one on apply. Unknown versions or local edits, additions and deletions block the whole batch before writing. Preserve your changes and compare them with the updated skill before replacing any conflicting copy.
-
-Retired skills stay on disk and may still activate. Check the reported list, preserve customizations and move those directories outside the tool's skill search path. In particular, the retired `workflow-authorization` can still require approval for local tests. The installer reminds you to install the working agreement separately. JSON output includes `retired`, `reminder` and per-skill `conflicts`.
+For a project installation, run `npx skills update` in the project. Review installed names with `npx skills list --global` and remove retired skills with `npx skills remove <name> --global`.
 
 ## Skill catalog
 
@@ -81,7 +83,7 @@ Model-invoked skills apply when their descriptions match the task. User-invoked 
 
 For a focused interview, try `$interview-me Help me decide who can export customer data.` The agent asks one question at a time, illustrates the options, recommends one and waits. It ends with a summary in chat. Routine questions during other work still follow the working agreement.
 
-[interview-me](skills/interview-me/SKILL.md) installs on its own. A single decision needs only the entrypoint. [Linked decisions](skills/interview-me/references/linked-decisions.md) and [conflicting sources](skills/interview-me/rules/source-conflicts.md) each have a separate guide. If you have the old `clarify-change` installed, preserve any customizations and retire that copy separately. It can still start automatically.
+[interview-me](skills/interview-me/SKILL.md) installs on its own. A single decision needs only the entrypoint. [Linked decisions](skills/interview-me/references/linked-decisions.md) and [conflicting sources](skills/interview-me/rules/source-conflicts.md) each have a separate guide.
 
 ### Azure work items
 
@@ -91,7 +93,7 @@ Run each command separately, in the same workspace or with an explicit ledger pa
 2. [build-workitem](skills/build-workitem/) resumes the plan, runs the checks and reviews, and commits the work locally.
 3. [publish-workitem](skills/publish-workitem/) verifies the reviewed revision, previews the push and linked draft PR, and checks the published result after approval.
 
-These commands replace `implement-workitem`. Retire its installed copy after preserving customizations. Also review old installations of `skill-routing`, `workflow-authorization`, `concise-output` and `verification-before-completion`. The installer never removes retired skills automatically. For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `git-stack` otherwise.
+For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `git-stack` otherwise.
 
 ## Renames
 
@@ -123,7 +125,7 @@ Skills with `tests/run-validation.py` (6 of 38):
 Skills without a runner (32): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `incident-response`, `interview-me`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
 <!-- /generated:readme-validation-runners -->
 
-[CI](.github/workflows/validate.yml) checks generated files, lints with PyYAML and the fallback parser, loads every skill with Pi 1.10.0 and runs the bundled offline checks on pushes and pull requests. Run a specific suite with `python skills/<name>/tests/run-validation.py`. Packaging checks in `skill-forge` use the optional `--include-packaging` flag.
+[CI](.github/workflows/validate.yml) checks generated files, lints with PyYAML and the fallback parser, loads both the source and an `npx skills` installation with Pi 1.10.0 and runs the bundled offline checks on pushes and pull requests. Run a specific suite with `python skills/<name>/tests/run-validation.py`. Packaging checks in `skill-forge` use the optional `--include-packaging` flag.
 
 ## Contributing
 

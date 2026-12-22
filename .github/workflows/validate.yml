@@ -29,8 +29,11 @@ jobs:
       - name: Load the full catalog in Pi
         run: |
           node scripts/check-loader.mjs
-          python scripts/install.py --dest "$RUNNER_TEMP/pi" --harness pi --apply
-          node scripts/check-loader.mjs "$RUNNER_TEMP/pi"
+          mkdir "$RUNNER_TEMP/pi"
+          (cd "$RUNNER_TEMP/pi" && npx --yes skills@1.12.2 add "$GITHUB_WORKSPACE" --skill '*' --agent pi --copy --yes)
+          node scripts/check-loader.mjs "$RUNNER_TEMP/pi/.agents/skills"
+        env:
+          DISABLE_TELEMETRY: "1"
       - name: Run bundled checks
         run: |
           failed=0

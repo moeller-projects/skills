@@ -47,7 +47,7 @@ Fix at the source. When an eval or review fails, repair the one canonical rule a
 
 ## Repository scripts
 
-- `scripts/install.py` — installs a skill with its explicitly declared model-invoked `requires` closure; dry-run by default. Refresh installed copies after invocation changes; do not silently delete retired skill directories.
+- Use `npx skills` as described in the [README](README.md#get-started). Include required skills when selecting a subset. Refresh installed copies after invocation changes and ask before removing retired skills.
 - `skills/skill-forge/scripts/` — `validate_skill.py` (spec + layout), `repo_lint.py` (repo hygiene and handoff graph), `sync_manifests.py`, `sync_readme.py`.
 
 ## Change workflow
