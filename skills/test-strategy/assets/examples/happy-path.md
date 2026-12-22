@@ -68,4 +68,4 @@ risk:
 - Happy path and edge cases both covered.
 - Coverage gaps are explicit, not hidden.
 - Every case follows GIVEN/WHEN/THEN.
-- Each case is independently runnable; none is claimed written or passing. Any material ambiguity in negative-price behavior goes through `clarify-change` before choosing its expected result.
+- Each case is independently runnable; none is claimed written or passing. Any material ambiguity in negative-price behavior goes with the user before choosing its expected result.

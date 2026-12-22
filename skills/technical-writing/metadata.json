@@ -1,7 +1,7 @@
 {
   "name": "technical-writing",
   "title": "Technical Writing",
-  "version": "3.0.0",
+  "version": "4.1.0",
   "summary": "Create accurate technical docs, READMEs, AGENTS.md files, and developer guides with clear structure.",
   "invocation": "model",
   "compatibility": [
@@ -9,15 +9,8 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
-  "requires": [
-    "clarify-change",
-    "concise-output",
-    "workflow-authorization"
-  ],
-  "type": "rule",
-  "risk_level": "medium",
-  "requires_network": false,
-  "maintainer": "Lukas"
+  "requires": []
 }

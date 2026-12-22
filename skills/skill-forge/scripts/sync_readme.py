@@ -103,8 +103,7 @@ def build_agents_runners(skills: dict) -> str:
     have, _ = runner_lists(skills)
     names = ", ".join(f"`{n}`" for n in have)
     return (
-        f"\nSkills with `tests/run-validation.py` are {names}; run one only "
-        "when test execution is explicitly authorized.\n"
+        f"\nSkills with `tests/run-validation.py` are {names}.\n"
     )
 
 

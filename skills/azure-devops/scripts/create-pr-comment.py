@@ -17,7 +17,7 @@ def main():
     if "--help" in sys.argv[1:]:
         print("usage: create-pr-comment.py [--mode thread|reply] [--pull-request-url URL] [--organization ORG] [--project PROJECT] [--repository-id ID] [--pull-request-id ID] --content TEXT [--confirm]")
         return 0
-    mode='thread'; pr_url=''; org=os.environ.get('ADO_ORGANIZATION',''); project=os.environ.get('ADO_PROJECT',''); repo=os.environ.get('ADO_REPOSITORY_ID',''); pr=os.environ.get('ADO_PULL_REQUEST_ID',''); thread=''; content=''; path=''; side='right'; line=''; end=''; confirm=False
+    mode='thread'; pr_url=None; org=os.environ.get('ADO_ORGANIZATION',''); project=os.environ.get('ADO_PROJECT',''); repo=os.environ.get('ADO_REPOSITORY_ID',''); pr=os.environ.get('ADO_PULL_REQUEST_ID',''); thread=''; content=''; path=''; side='right'; line=''; end=''; confirm=False
     args=sys.argv[1:]; i=0; mapping={'--mode':'mode','--pull-request-url':'pr_url','--organization':'org','--project':'project','--repository-id':'repo','--pull-request-id':'pr','--thread-id':'thread','--content':'content','--file-path':'path','--side':'side','--line':'line','--end-line':'end'}
     while i<len(args):
         a=args[i]
@@ -25,7 +25,9 @@ def main():
         if a in mapping:
             v=args[i+1] if i+1<len(args) else ''; i+=2; k=mapping[a]
             if k=='mode': mode=v
-            elif k=='pr_url': pr_url=v
+            elif k=='pr_url':
+                if pr_url is not None: err('Duplicate PR URL.', 'Supply only one --pull-request-url.')
+                pr_url=v
             elif k=='org': org=v
             elif k=='project': project=v
             elif k=='repo': repo=v
@@ -38,13 +40,13 @@ def main():
             else: end=v
             continue
         print(f'Unknown argument: {a}',file=sys.stderr); return 1
-    if pr_url:
+    if pr_url is not None:
         parsed=lib.parse_pull_request_url(pr_url)
         if parsed is None: err('Invalid pull request URL.','Provide a URL such as '+lib.PR_URL_HINT+'.')
-        if not org: org=parsed['organization']
-        if not project: project=parsed['project']
-        if not repo: repo=parsed['repository_id']
-        if not pr: pr=parsed['pull_request_id']
+        org=parsed['organization']
+        project=parsed['project']
+        repo=parsed['repository_id']
+        pr=parsed['pull_request_id']
     if mode not in ('thread','reply'): err("--mode must be 'thread' or 'reply'.",'Use --mode thread for a new thread or --mode reply for an existing thread.')
     if side not in ('left','right'): err("--side must be 'left' or 'right'.",'Omit --side for right-side comments or pass left/right.')
     if mode=='reply' and thread and not re.fullmatch(r'[0-9]+',thread): err('--thread-id must be an integer.','Provide a numeric thread id for --mode reply.')
@@ -62,7 +64,9 @@ def main():
     if mode=='reply' and not thread: missing.append('thread_id')
     if missing: lib.emit_blocker('MISSING_INPUT',missing,'Provide the missing values before creating the PR comment.')
     if confirm: lib.require_pat()
-    base=f'https://dev.azure.com/{org}/{project}/_apis/git/repositories/{repo}/pullRequests/{pr}/threads'
+    if not re.fullmatch(r'[1-9][0-9]{0,9}', str(pr)) or int(pr) > 2147483647:
+        err('Invalid PR id.', 'Provide a positive PR number.')
+    base=f'https://dev.azure.com/{lib.quote_segment(org, name="organization")}/{lib.quote_segment(project, name="project")}/_apis/git/repositories/{lib.quote_segment(repo, name="repository_id")}/pullRequests/{pr}/threads'
     if mode=='reply': url=base+'/'+thread+'/comments?api-version=7.1'; action='reply-pr-comment'; body={'content':content,'commentType':1}
     else:
         url=base+'?api-version=7.1'; action='create-pr-comment-thread'

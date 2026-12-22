@@ -33,7 +33,7 @@ def main():
     if missing: lib.emit_blocker('MISSING_INPUT',missing,'Provide the missing values before creating a work item comment.')
     if not re.fullmatch(r'[0-9]+',wid): lib.emit_error('PARSE_FAILED','parse','--work-item-id must be an integer.','Provide a numeric work item id.')
     if confirm: lib.require_pat()
-    url=f'https://dev.azure.com/{organization}/{project}/_apis/wit/workItems/{wid}/comments?api-version=7.1-preview.4'; body={'text':text}
+    url=f'https://dev.azure.com/{lib.quote_segment(organization, name="organization")}/{lib.quote_segment(project, name="project")}/_apis/wit/workItems/{wid}/comments?api-version=7.1-preview.4'; body={'text':text}
     if not confirm:
         print(json.dumps({'action_type':'create-work-item-comment','dry_run':True,'requires_confirmation':True,'risk':'high','method':'POST','url':url,'content_type':'application/json','required_scopes':['Work Items: Read & write','OAuth: vso.work_write'],'body':body})); return 0
     out=lib.http_write_json('POST','application/json',url,json.dumps(body).encode(),label='create work item comment'); print(out); return 0

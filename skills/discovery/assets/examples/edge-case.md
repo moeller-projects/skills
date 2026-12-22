@@ -47,7 +47,7 @@ recommendation:
 
 next:
 - inspect existing queue/library constraints before selecting implementation details; any experiment stays planned until authorized
-- open: use clarify-change for the required growth/retention horizon after inspecting available volume evidence; return the decision to the caller
+- open: resolve the required growth/retention horizon after inspecting available volume evidence; return the decision to the caller
 ```
 
 ## Why This Is Correct
@@ -55,4 +55,4 @@ next:
 - Only one viable option given hard constraints.
 - Alternatives ruled out are stated with explicit reasons, not silently dropped.
 - Blind spots are called out.
-- Available volume facts are inspected by the agent; the remaining policy decision uses `clarify-change`.
+- Check the available volume data before asking the user to choose a policy.

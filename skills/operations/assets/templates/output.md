@@ -45,5 +45,5 @@ security:
 
 - List risks before the plan; do not bury them at the end.
 - Every destructive or irreversible step must have a rollback entry.
-- Record production/destructive/irreversible execution gates per the entrypoint. `workflow-authorization` reuses matching grants; drafting a plan/verdict requires no deployment approval and executes nothing.
+- Record production/destructive/irreversible execution gates per the entrypoint. Flag every production step that needs approval before execution.
 - Every check must be a concrete, executable command or observable state.

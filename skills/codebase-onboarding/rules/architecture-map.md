@@ -1,20 +1,8 @@
-# Rule: Architecture Map
+# Architecture Map
 
-> Impact: high
-
-## Description
-
-Summarize the repository as a set of meaningful domains, layers, and execution paths instead of a flat directory list.
-
-## Apply When
-
-- The task requires repository orientation or system understanding.
+Choose one representative flow. Follow the actual route, import or build rule through each package to its observable output. Record data ownership at each boundary and mark unverified links. A directory name alone cannot establish runtime ownership.
 
 ## Checks
 
 - Name the major domains or packages and their role.
 - Show how data, requests, or build steps flow across them.
-
-## Anti-Pattern
-
-Treating folder names alone as architecture without describing how the system actually fits together.

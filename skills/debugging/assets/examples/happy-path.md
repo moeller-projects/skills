@@ -10,7 +10,7 @@ A local test started failing after a parser refactor with `KeyError: 'token'`.
 status: fixed
 root_cause:
 - finding: the refactor renamed the parser output key to `access_token`, but the request builder still reads `token`
-- evidence: the bottom stack frame points to request_builder.py; a minimal fixture reproduces the KeyError, and commit bisect identifies the rename commit
+- evidence: the throwing frame points to request_builder.py; a minimal fixture reproduces the KeyError, and commit bisect identifies the rename commit
 repro_steps:
 - run `pytest tests/test_request_builder.py -q` with fixture `valid_auth_response.json`
 - observe `KeyError: 'token'` in the request builder

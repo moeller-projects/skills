@@ -33,9 +33,7 @@ Only `SKILL.md` is required. Create optional directories only when used.
 No other fields are allowed. Repository dependency declarations belong in
 `catalog.json` `requires`, not a new frontmatter list or inferred prose. The
 manifest generator checks that each dependency exists and is model-invoked.
-Repository capability mappings also live in `catalog.json`, not frontmatter;
-`sync_manifests.py` compiles their targets and invocation classes into the routing
-registry without adding optional targets to the installation closure.
+Optional external integrations belong in `catalog.json` under `optional`. Link them with `skill://<name>`. The installer skips them.
 Parsing note: official tooling uses strict YAML — quote values containing `:`
 and prefer folded blocks (`>`) for long descriptions.
 
@@ -47,12 +45,11 @@ under ~500 lines / 5,000 tokens; split detail into `references/` files.
 
 ## Progressive disclosure (three levels)
 
-1. **Metadata** (~100 tokens, always loaded): name + description.
-2. **SKILL.md body** (<5,000 tokens, loaded on activation).
-3. **Resources** (loaded on demand; scripts can run without being read).
+1. **Discovery.** Harnesses can list names, paths and descriptions with different budgets and invocation settings. Choose a clear name and put the trigger and boundary in the description.
+2. **Activation.** Keep essential instructions in `SKILL.md` so the selected skill can handle its routine case.
+3. **Resources.** Link optional rules, procedures, templates and examples with precise conditions. Scripts can run without loading their source into context.
 
-Implication: the description alone decides triggering; anything needed at
-decision time must live there, not in the body.
+For harness-specific behavior see [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) and [Claude Code skill loading](https://code.claude.com/docs/en/skills).
 
 ## File references
 

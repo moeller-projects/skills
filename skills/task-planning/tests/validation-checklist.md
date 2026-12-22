@@ -1,11 +1,12 @@
 # Task Planning — Validation Checklist
 
-Run this checklist before accepting a delivery plan as complete.
+Use the sections relevant to the artifact under review. Record any unmet check with its evidence and impact.
 
 ## Trigger Check
 
-- [ ] Settled scope/spec/brief is reused without a new confirmation; unresolved material human choices use `clarify-change`.
 - [ ] Task is NOT writing requirements or acceptance criteria — use spec-writing first.
+
+For small single-engineer work, check the numbered list, inline estimates, done conditions, unknowns and critical path. Use the full graph checks only for the full format.
 
 ## Task Quality Check
 
@@ -15,7 +16,7 @@ Run this checklist before accepting a delivery plan as complete.
 
 ## Estimate Check
 
-- [ ] Every task has an estimate (S / M / L) or a timebox (for spikes).
+- [ ] Understood tasks have estimates. Spikes have timeboxes. Blocked estimates can be blank or pending.
 - [ ] `estimate_reliability: low` is set for any task with unresolved unknowns or unvalidated assumptions.
 - [ ] No estimate is fabricated for a task that depends on an unresolved unknown.
 
@@ -24,7 +25,7 @@ Run this checklist before accepting a delivery plan as complete.
 - [ ] All unknowns are in the `unknowns:` section with a unique ID (U-01, U-02, ...).
 - [ ] Each unknown names what must be resolved and who can resolve it.
 - [ ] No unknown is hidden inside a task title or description.
-- [ ] If there are no unknowns, the section explicitly states `unknowns: none`.
+- [ ] With no unknowns, say so explicitly using the chosen plan format.
 
 ## Dependencies Check
 
@@ -40,7 +41,7 @@ Run this checklist before accepting a delivery plan as complete.
 ## Validation Check
 
 - [ ] Validation steps cover the full delivery, not just individual tasks.
-- [ ] Validation is concrete and executable, but remains planned until authorized through `workflow-authorization`.
+- [ ] Validation steps are executable. Planned checks are clearly distinguished from observed results.
 - [ ] Work-item tasks retain `work-item-alignment` source mapping and acknowledged scope deltas in the same report.
 - [ ] Internal coverage/evidence review is automatic; primitive reports are not duplicated as mandatory exact blocks.
 

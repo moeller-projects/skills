@@ -82,6 +82,8 @@ def main(argv: list[str]) -> int:
     if work_item_file:
         with open(work_item_file, encoding="utf-8") as fh:
             work_item = json.load(fh)
+        if isinstance(work_item, dict) and work_item.get("type") == "Bug" and not (work_item.get("description") or "").strip():
+            work_item["description"] = work_item.get("repro_steps") or ""
     if pr_comments_file:
         with open(pr_comments_file, encoding="utf-8") as fh:
             source = json.load(fh)

@@ -1,7 +1,7 @@
 {
   "name": "decision-mapping",
   "title": "Decision Mapping",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "summary": "Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification.",
   "invocation": "user",
   "compatibility": [
@@ -9,18 +9,13 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
     "discovery",
     "domain-modeling",
     "prototype",
-    "research",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "medium",
-  "requires_network": false,
-  "maintainer": "Lukas"
+    "research"
+  ]
 }

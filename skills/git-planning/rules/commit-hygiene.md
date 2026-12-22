@@ -13,7 +13,7 @@ Keep each commit one logical change, review the staged diff, and use a precise C
 ## Checks
 
 - `type(scope): imperative description` is used; the subject is concise and has no trailing period.
-- One commit has one logical change; unrelated files are split or removed.
+- One commit has one logical change; exclude unrelated files from staging and preserve their contents.
 - `git diff --cached`, secret scans, and generated/debris checks happen before commit.
 - Breaking API or behavior changes include a `BREAKING CHANGE:` footer.
 

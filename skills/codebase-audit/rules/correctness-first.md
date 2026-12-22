@@ -1,20 +1,8 @@
-# Rule: Correctness First
+# Correctness First
 
-> Impact: critical
-
-## Description
-
-Prioritize bugs, undefined behavior, data loss, and security-adjacent defects before style or aesthetic cleanup.
-
-## Apply When
-
-- Reviewing or refactoring production code.
+For a mixed patch, separate the reproducible defect, its data or user impact and the minimum correction from optional cleanup. A formatting improvement cannot offset a data-loss path. Check behavior before and after each proposed change.
 
 ## Checks
 
 - High-risk correctness issues MUST appear before readability suggestions.
 - Proposed fixes MUST preserve intended behavior.
-
-## Anti-Pattern
-
-Focusing on naming or formatting while real defects remain unresolved.

@@ -1,5 +1,7 @@
 # End-to-End Python Flow
 
+Supply both IDs or a PR URL and `--work-item-id` to read both sources. A single explicit target ignores the other source’s environment ID unless `--mode work-item-plus-pr-comments` is requested.
+
 Set `AZURE_DEVOPS_PAT` in the environment using your platform's shell, then run:
 
 ```text

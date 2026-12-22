@@ -63,7 +63,7 @@ acceptance criterion; a representative sample is insufficient.
 
 | Source ID and expected behavior | Spec/OpenSpec clause | Task or changed code path | Check and observed result at revision | Assessment / gap |
 | --- | --- | --- | --- | --- |
-| 456-AC1: support agents cannot export | export/spec.md, access rule | export handler, permission branch | negative-role test; not run — not authorized | implementation present; behavior unverified |
+| 456-AC1: support agents cannot export | export/spec.md, access rule | export handler, permission branch | negative-role test; not run — <reason> | implementation present; behavior unverified |
 
 Before implementation, code/check columns may be planned, clearly labeled as
 such. Mark genuinely inapplicable artifact columns with a reason; do not create a

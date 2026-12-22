@@ -1,5 +1,5 @@
 {
-  "note": "Golden dry-run output captured before the azure-devops 2.0.0 refactor. Phase 4 compares against these to prove only intended changes.",
+  "note": "Offline dry-run previews. Regenerate expected from the fixture arguments after intentional changes.",
   "fixtures": [
     {
       "name": "create-work-item",
@@ -24,7 +24,7 @@
         "requires_confirmation": true,
         "risk": "high",
         "method": "POST",
-        "url": "https://dev.azure.com/contoso/Contoso Project/_apis/wit/workitems/$Bug?api-version=7.1",
+        "url": "https://dev.azure.com/contoso/Contoso%20Project/_apis/wit/workitems/$Bug?api-version=7.1",
         "content_type": "application/json-patch+json",
         "required_scopes": [
           "Work Items: Read & write",
@@ -68,7 +68,7 @@
         "requires_confirmation": true,
         "risk": "high",
         "method": "POST",
-        "url": "https://dev.azure.com/contoso/Contoso Project/_apis/wit/workItems/42/comments?api-version=7.1-preview.4",
+        "url": "https://dev.azure.com/contoso/Contoso%20Project/_apis/wit/workItems/42/comments?api-version=7.1-preview.4",
         "content_type": "application/json",
         "required_scopes": [
           "Work Items: Read & write",
@@ -104,7 +104,7 @@
         "requires_confirmation": true,
         "risk": "high",
         "method": "POST",
-        "url": "https://dev.azure.com/contoso/Contoso Project/_apis/git/repositories/00000000-0000-0000-0000-000000000001/pullrequests?api-version=7.1",
+        "url": "https://dev.azure.com/contoso/Contoso%20Project/_apis/git/repositories/00000000-0000-0000-0000-000000000001/pullrequests?api-version=7.1",
         "content_type": "application/json",
         "required_scopes": [
           "Code: Read & write",
@@ -145,7 +145,7 @@
         "requires_confirmation": true,
         "risk": "high",
         "method": "POST",
-        "url": "https://dev.azure.com/contoso/Contoso Project/_apis/git/repositories/00000000-0000-0000-0000-000000000001/pullRequests/7/threads?api-version=7.1",
+        "url": "https://dev.azure.com/contoso/Contoso%20Project/_apis/git/repositories/00000000-0000-0000-0000-000000000001/pullRequests/7/threads?api-version=7.1",
         "content_type": "application/json",
         "required_scopes": [
           "Code: Read & write",

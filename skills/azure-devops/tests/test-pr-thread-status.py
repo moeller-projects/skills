@@ -2,7 +2,7 @@
 """No-network regression tests for targeted PR snapshots and guarded status writes.
 
 Inputs: sibling scripts. Outputs: unittest results. Side effects: temporary files
-and mocked HTTP only. Run only with test permission: python tests/test-pr-thread-status.py
+and mocked HTTP only. Run with: python tests/test-pr-thread-status.py
 Requires Python 3.9+, standard library only.
 """
 from __future__ import annotations

@@ -4,7 +4,7 @@
 
 ## Description
 
-Plan destructive history rewrites with a specific execution grant, blast-radius disclosure, and a recoverable reference; `workflow-authorization` owns grant assessment.
+Plan destructive history rewrites with a specific execution grant, blast-radius disclosure, and a recoverable reference; the working agreement owns grant assessment.
 
 ## Apply When
 

@@ -1,0 +1,24 @@
+8da1219 with the test-strategy description quoted. Offline matching only.
+lexical top result 36 model skills 16573 description characters
+01a miss azure-devops 0.00 [['review-response']]
+01b pass azure-devops 0.00 [['review-response']]
+02a miss discovery 0.00 [['plan-execution']]
+02b pass discovery 0.00 [['work-item-alignment']]
+03a miss spec-writing 0.00 [['work-item-alignment']]
+03b pass spec-writing 0.00 [['discovery']]
+04a miss git-planning 0.00 [['git-worktrees']]
+04b pass git-planning 0.00 [['setup-wizard']]
+05a miss test-strategy 0.00 [['prototype']]
+05b miss test-strategy 1.00 [['test-strategy']]
+06a pass pr-review 1.00 [['pr-review']]
+06b pass pr-review 0.00 [['pr-body']]
+train 6 / 12
+07a miss azure-devops 0.00 [['git-stack']]
+07b pass azure-devops 0.00 [['test-driven-development']]
+08a miss discovery 0.00 [['setup-wizard']]
+08b pass discovery 0.00 [['spec-writing']]
+09a miss spec-writing 0.00 [['work-item-alignment']]
+09b pass spec-writing 0.00 [['codebase-design']]
+10a pass debugging 1.00 [['debugging']]
+10b pass debugging 0.00 [['incident-response']]
+validation 5 / 8

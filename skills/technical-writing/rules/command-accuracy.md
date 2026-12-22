@@ -12,8 +12,8 @@ Commands, paths, flags, and workflow steps must match the repository or system r
 
 ## Checks
 
-- Check syntax, commands, and workflow claims against current source/toolchain evidence; paths and filenames are exact and current.
-- `workflow-authorization` governs any execution, including test/build/restore side effects. Documentation work does not authorize running its commands; distinguish source-checked guidance from runtime results and list unrun gaps.
+- Verify syntax, working directory, commands and paths against the current source and toolchain. Distinguish placeholder values from literal arguments.
+- Separate checks against source from commands actually executed. List unverified steps. Inspect side effects before running examples, particularly deployment, migration and live-service commands.
 
 ## Anti-Pattern
 

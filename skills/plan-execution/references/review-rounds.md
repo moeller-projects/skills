@@ -4,7 +4,7 @@ Procedure for step 7's whole-branch review. Adapted from the task-to-pr review l
 
 ## Reviewer independence
 
-Prefer a fresh reviewer subagent with no session history when the user/harness permits it. An already-authorized fresh headless run is another option; do not launch one to evade delegation or evaluation restrictions. Otherwise perform a separate inline pass recorded as `not independent`, without seeking approval merely for the substitution. A forked context carrying this session is not fresh. These internal reviews do not grant tests, builds, restores, or evaluations.
+Prefer a fresh reviewer subagent with no session history when the user/harness permits it. An already-authorized fresh headless run is another option; do not launch one to evade delegation or evaluation restrictions. Otherwise perform a separate inline pass recorded as `not independent`, without seeking approval merely for the substitution. A forked context carrying this session is not fresh.
 
 ## Reviewer brief
 
@@ -19,8 +19,8 @@ Prefer a fresh reviewer subagent with no session history when the user/harness p
 - **False positive:** prove it with a concrete case from the code; ledger `Decision: <finding> — false positive — <case>`.
 - **Intended:** cite the spec clause, acceptance criterion, or earlier ruling; ledger `Decision: <finding> — intended — <source>`.
 
-Do not accept a finding because it was written down, and do not reject one because it is extra work. Investigate facts first. When material intent remains unresolved, use `clarify-change`, preserve affected blockers, and continue independent authorized work. Resume covered fixes automatically once settled; scope-owner evidence and missing operation grants still follow their canonical primitives.
+Do not accept a finding because it was written down, and do not reject one because it is extra work. Investigate facts first. When material intent remains unresolved, ask the user, preserve affected blockers, and continue independent authorized work. Resume covered fixes automatically once settled; keep scope-owner evidence in the ledger.
 
 ## Stop
 
-Stop when a round reports no `blocker` or `major` finding. After three rounds with such findings still open, surface them and the round history. Use `clarify-change` for a genuinely unresolved scope/next-step decision, not a generic approval of the review; preserve confirmed defects and do not claim a clean final review.
+Stop when a round reports no `blocker` or `major` finding. After three rounds with such findings still open, surface them and the round history.

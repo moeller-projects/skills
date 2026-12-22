@@ -1,0 +1,40 @@
+# Branch and publication safety
+
+## Tool selection
+
+Use `azure-devops` for the normalized handoff consumed by `spec-writing`; do not manufacture its producer envelope from ad-hoc CLI output. Prefer the CLI for supplementary ADO reads and approved draft-PR/link operations. Keep local branch creation, commits, and pushes in Git.
+
+For same-repository creation without the CLI, run this preview from the installed `azure-devops` directory. Add `--confirm` only for the approved payload. Use a supported update path for existing PRs.
+
+```text
+python scripts/create-pull-request.py --organization <org> --project <project> --repository-id <repo-id> --source-branch <work-branch> --target-branch <recorded-base-branch> --title <title> --description <body> --draft --work-item-id <id>
+```
+
+`skill://humanizer` is an optional installed prose skill, not a bundled dependency. Read it before use; use embedded mode for PR text and file mode for docs. Preserve IDs, refs, SHAs, code, commands, links, evidence, requirements, and MUST/SHALL strength. Apply it before approvals; a semantic edit afterward requires renewed approval. Report unavailable optional skills without claiming they ran.
+
+## Publication action plan
+
+Before the single publication approval, automatically verify current source/target identity, remote state, and lifecycle phase. Show:
+
+- Work item, verified source repository, explicit push remote/destination branch, and current local HEAD SHA.
+- Outgoing commits and whole-branch diff against the recorded PR target, including any commits not produced by this workflow. Unrelated commits must be resolved before publication; never silently publish them.
+- Base repository and actual target branch, draft state, PR title/body, and work-item-link action.
+- Tests, restore, and build actually run, known failures, unrun verification, and review verdicts.
+- Requirement/criterion fulfillment, current source freshness, and owner-acknowledgment evidence from `work-item-alignment`.
+- Finalization commits included in the outgoing range, or the official gate requiring a later lifecycle/publication phase.
+
+Reuse exact matching grants or collect missing push, draft-PR create/update, and link actions together in ONE approval request. Record each action separately, including declined/excluded operations. CLI PR creation has no assumed dry-run: show a non-executed command/action preview. For `azure-devops` fallback scripts use the actual dry-run envelope and confirmation gate. Prose approval alone is not write permission. If HEAD/destination or PR body/metadata/link changes materially, renew only the affected action, not unchanged independent grants.
+
+Never silently publish with observed failing checks or unresolved critical/important review findings. Unrun verification is a reported gap; it does not imply passing checks. A draft PR with unrun verification is allowed only when the publication approval explicitly includes those gaps.
+
+## Push and PR creation
+
+1. Query existing PRs for the exact source repository/branch and target with complete pagination. Only a complete lookup with no matching PR establishes absence. Verify and reuse one matching active PR; never duplicate it. Ask about unresolved multiple matches, conflicting targets, or completed/abandoned-PR branch reuse; a decision does not itself authorize reopening/writing.
+2. Recheck HEAD and remote branch immediately before the granted push. On first publication, push the named work branch to the explicit verified remote and establish its upstream. Later pushes still name that destination explicitly. Never force. Rejection/divergence stops the action; use `git-planning` for recovery without auto-rebase/merge.
+3. Run the push verification helper from the entrypoint. Push success alone is insufficient evidence that the selected destination is correct.
+4. Create only the approved draft and work-item link. Pass each argument as data. Never concatenate ticket text into shell source. Keep credentials out of previews. Do not enable auto-completion, source branch deletion, votes or work-item transitions.
+5. Leave an existing matching PR's readiness state unchanged. Execute body/link updates only under their separately recorded actions from the combined publication preview; do not ask again for unchanged grants. Matching metadata/link needs no write. Never change reviewers, policies, or target as a reuse side effect.
+6. Read back the PR and linked work items. Verify ID/URL, repository, source ref, recorded target ref, draft state for a newly created PR, and work-item association. If an approved link action fails after PR creation, report the existing PR and incomplete linking; do not create another PR.
+7. A timeout or unknown create/update outcome requires a read-back lookup before retry. Partial or unavailable lookup blocks retry. Report successful push separately from failed/uncertain PR creation.
+
+Keep the worktree and branch for review feedback. No automatic merge, PR completion, work-item closure, branch deletion, or workspace cleanup belongs to this workflow.

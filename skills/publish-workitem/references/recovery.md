@@ -1,0 +1,46 @@
+# Resuming publication
+
+Inspect the ledger, reviewed HEAD and base, worktree, remote branch, PR and linked items before repeating anything. A stored approval records history. Establish what the current conversation authorizes. Preserve unrelated work and every confirmed side effect.
+
+| Observed state | Next action |
+| --- | --- |
+| Missing base or mismatched workspace | Recover the recorded target from provenance or the verified PR. Never infer it from the feature branch's upstream. Stop if evidence conflicts. |
+| HEAD, destination or outgoing range changed | Refresh the diff, reviews and checks. Renew approval for the changed push and any affected PR action. |
+| Push was rejected or its outcome is uncertain | Compare the actual destination ref with approved HEAD. Reconcile divergence before retrying. Never force or silently rebase. |
+| Push succeeded but PR creation timed out | Verify the remote SHA and query all matching PRs. Record the existing PR if found. If lookup is incomplete, block retry. |
+| PR exists but its link or description is missing | Reuse the verified ID and readiness state. Preview only the missing link or update. Preserve a ready PR. |
+| Required archive is pending after publication | Record the successful push and PR separately. Leave finalization pending for the user to resume in the build phase. Review any later commits as a new outgoing range. |
+
+Keep a declined action distinct from a missing tool, permission, rejected request or unresolved outcome. Never recreate the branch, PR or archive to recover a missing later step.
+
+## Complete record
+
+Use the existing ledger for the end-to-end report. Keep the latest command phase distinct from the overall outcome. For an explicit consolidated report, include the following fields from all phases.
+
+```text
+work_item: <id and title>
+status: implemented|published|kept-local|blocked
+workspace: <absolute path and branch>
+base: <repository, ref and recorded SHA>
+pr_target: <repository and refs/heads/branch>
+artifacts: <spec, graph, ledger, alignment table and change paths>
+openspec:
+  mode: <openspec or freeform, reason>
+  changes: <names and planning roots>
+  archive: <verified destination and sync result, pending reason or not applicable>
+tasks:
+- <ID, progress, SHA range, observed checks and gaps>
+verification:
+  tests: <commands, results and revision or gap>
+  restore: <result or gap>
+  build: <result or gap>
+publication:
+  pushed: <verified SHA, no or uncertain>
+  pull_request: <URL and draft state, none or uncertain>
+  work_item_link: <verified, missing, uncertain or not requested>
+reviews: <spec, graph, task and final verdicts, independence and remaining findings>
+optional_skills: <tools used or skipped and why>
+open_risks: <owner acknowledgment gaps, pending gates and next action>
+```
+
+Use `implemented` for a completed local build awaiting a publication decision. Reserve `kept-local` for an explicit decision to retain work locally. A failed or uncertain write, missing prerequisite or pending required finalization leaves the overall outcome `blocked` even when a prior operation succeeded. Mark `published` only with the verified remote tip, intended PR, correct link and completed required lifecycle.

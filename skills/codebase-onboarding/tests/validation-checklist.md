@@ -1,6 +1,6 @@
 # Codebase Onboarding — Validation Checklist
 
-Run this checklist before accepting a repo map as complete.
+Use the sections relevant to the artifact under review. Record any unmet check with its evidence and impact.
 
 ## Trigger Check
 
@@ -36,7 +36,6 @@ Run this checklist before accepting a repo map as complete.
 ## Agent Artifacts Check
 
 - [ ] Artifacts describe observed scope and gaps; no unrequested AGENTS.md/docs were created or discovered commands executed.
-- [ ] `workflow-authorization` governs new writes/execution; `clarify-change` resolves material target/audience/term decisions after fact inspection.
 - [ ] Partial maps include a gap summary and instructions for completing the scan.
 
 ## Error Format

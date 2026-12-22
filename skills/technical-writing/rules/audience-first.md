@@ -12,9 +12,9 @@ Optimize the document for the reader's task, context, and likely questions rathe
 
 ## Checks
 
-- Establish the intended audience from the request and source; route material audience, purpose, term, or behavior ambiguities through `clarify-change`, then resume writing.
+- Identify the reader's role, experience, immediate goal and terminology from the request and source. Resolve ambiguities that would change the instructions before writing.
 - Content answers what the reader must do next.
-- The reader's current need is named in mode terms: are they learning (tutorial), performing a known task (how-to), looking up a fact (reference), or trying to understand (explanation)? See `rules/diataxis-mode.md`.
+- Choose the reader's main need per section. Use a tutorial to teach, a how-to to complete a known task, reference to look up a fact and explanation to show why.
 
 ## Anti-Pattern
 

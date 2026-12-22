@@ -1,11 +1,11 @@
 ---
 name: daily-work-review
-description: "User-invoked workflow to summarize Toggl time entries and Azure DevOps work items, commits, and PR activity across projects and repositories. Defaults to the configured Git email and yesterday in the Toggl timezone, accepts identity/time overrides, and proposes concise descriptions for existing Toggl entries only. Description writes require exact approval."
+description: "Review a day of Toggl and Azure DevOps activity and propose updates to existing time entries."
 license: MIT
 compatibility: "Requires authenticated Toggl Track API access and Azure DevOps CLI access to the approved organization."
 metadata:
   title: Daily Work Review
-  version: "2.0.0"
+  version: "3.0.0"
   summary: "Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions."
   invocation: user
 ---
@@ -14,7 +14,7 @@ metadata:
 
 ## Purpose
 
-Prepare a concise, evidence-backed stand-up overview from Toggl entries and Azure DevOps activity in the selected time window (default: yesterday) across all accessible projects and repositories. Propose description updates only for existing Toggl entries. Use `toggl-track` for Toggl API rules and `azure-devops-cli` or read-only Azure DevOps APIs for Azure queries. Use `workflow-authorization` for scoped permission reuse and exact writes, and `clarify-change` only for user decisions left unresolved after inspection. Feed primitive results into this workflow's report, not additional output blocks.
+Prepare a concise, evidence-backed stand-up overview from Toggl entries and Azure DevOps activity in the selected time window (default: yesterday) across all accessible projects and repositories. Propose description updates only for existing Toggl entries. Use `toggl-track` for Toggl API rules and `azure-devops-cli` or read-only Azure DevOps APIs for Azure queries. Feed primitive results into this workflow's report, not additional output blocks.
 
 ## Safety boundaries
 
@@ -22,12 +22,12 @@ Prepare a concise, evidence-backed stand-up overview from Toggl entries and Azur
 - Read Toggl credentials only from `TOGGL_API_TOKEN`. Never expose or persist the token or the `api_token` field returned by `/me`.
 - Keep every discovery request read-only. Stop on 401, 403, or 429; do not retry blindly.
 - Never create, split, start, stop, delete, or duplicate a Toggl time entry. Never change its start, stop, duration, workspace, project, task, billability, tags, or other fields. Only update the description of existing entry IDs after the write checkpoint.
-- Resolve the default Git email from the current repository's local Git config when available; otherwise use the global Git email. State the email and its source, then proceed without a default-confirmation round. Accept one or more explicit email addresses as a query-only override; never modify Git config. Match the selected address list against both commit author and committer emails. Treat Azure `push.pushedBy` as separate corroborating evidence, not a substitute. If no email can be resolved, use `clarify-change` before querying commits; independent authorized reads may continue.
-- Use the approved Azure organization `https://dev.azure.com/aveato` only while it remains the configured/confirmed organization. If configuration conflicts, resolve the intended target with `clarify-change` and collect only any missing read-scope permission through `workflow-authorization` before querying another organization.
+- Resolve the default Git email from the current repository's local Git config when available; otherwise use the global Git email. State the email and its source, then proceed without a default-confirmation round. Accept one or more explicit email addresses as a query-only override; never modify Git config. Match the selected address list against both commit author and committer emails. Treat Azure `push.pushedBy` as separate corroborating evidence, not a substitute. If no email can be resolved, ask the user before querying commits; independent authorized reads may continue.
+- Read the organization name from `ADO_ORGANIZATION` or an explicit task input. Use `https://dev.azure.com/<organization>`. Resolve a missing or conflicting target before any Azure query.
 
 ## Workflow
 
-1. **Set the identity and time window.** Read Toggl `/me` only to obtain the timezone and workspace. Use the repository-local Git email, falling back to the global value, and yesterday in the Toggl timezone: local midnight yesterday through local midnight today. Honor supplied email/time overrides instead. State the selected identity, source, exact bounds, and timezone, then query without waiting when unambiguous. Accept one or more email addresses and natural-language or explicit date/time ranges. Date-only custom start/end dates are inclusive local calendar dates; timestamp windows are half-open `[start, end)`. Resolve accessible facts first; use `clarify-change` only for missing identity/timezone/workspace choices or ambiguous overrides. Convert the selected bounds to UTC for Azure filters. Never change Git configuration.
+1. **Set the identity and time window.** Read Toggl `/me` only to obtain the timezone and workspace. Use the repository-local Git email, falling back to the global value, and yesterday in the Toggl timezone: local midnight yesterday through local midnight today. Honor supplied email/time overrides instead. State the selected identity, source, exact bounds, and timezone, then query without waiting when unambiguous. Accept one or more email addresses and natural-language or explicit date/time ranges. Date-only custom start/end dates are inclusive local calendar dates; timestamp windows are half-open `[start, end)`. Resolve accessible facts first; ask the user only for missing identity/timezone/workspace choices or ambiguous overrides. Convert the selected bounds to UTC for Azure filters. Never change Git configuration.
 2. **Read Toggl entries.** Query the verified endpoint `GET https://track.toggl.com/api/v9/me/time_entries?start_date=<first-local-date>&end_date=<day-after-last-local-date>&meta=true&include_sharing=true&include_expenses=true`, using the selected window's encompassing local dates. Use the day after the final date as `end_date`; do not set it equal to `start_date`. Filter returned entries by overlap with the selected exact time window. Retain each existing entry ID, description, interval, duration, project, task, billability, and tags for review. If the response is empty or the date boundary is ambiguous, verify the date range before concluding that no entries exist.
 3. **Inventory Azure coverage.** List all accessible organization projects and all repositories in each project, including disabled repositories in the inventory. Refresh the inventory each run. Paginate until complete. Attempt read-only activity queries for each listed repository; record repositories that fail or are inaccessible, and never label an incomplete sweep as complete.
 4. **Read work-item activity.** Prefer project-scoped Azure Analytics `WorkItemRevisions` filtered by the review window and the user's Azure identity. Use revision history, not only the current `ChangedBy` value: a later edit can hide a revision made yesterday. When Analytics is unavailable, use scoped WIQL to find candidates, then read their update history and filter revisions by revised date and identity. Do not infer a work-item ID from its title.
@@ -76,8 +76,6 @@ write_status: not approved|updated and read back|partial failure
 
 ## Handoffs
 
-- Use `workflow-authorization` to reuse matching grants, collect only missing exact-description write permission, and record each entry's operation separately.
-- Use `clarify-change` for genuine remaining identity, target, time-window, or scope decisions; resume authorized reads automatically once settled. A decision does not authorize description writes.
 - Use `toggl-track` and installed `skill://azure-devops-cli` for their respective API rules; neither tool access nor a read result grants write authority.
 
 ## Gotchas

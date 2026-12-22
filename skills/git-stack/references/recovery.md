@@ -73,7 +73,7 @@ PRs to retarget or abandon; apply `SKILL.md`'s authorization boundary to those w
 ## A pushed layer was rewritten
 
 Someone amended, rebased, or reset a layer that was already pushed, so local and remote disagree.
-Inspect which side has what; honor a settled resolution or use `clarify-change` if ownership/intent
+Inspect which side has what; honor a settled resolution or ask the user if ownership/intent
 remains genuinely ambiguous:
 
 ```bash

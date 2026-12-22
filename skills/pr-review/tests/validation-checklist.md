@@ -41,5 +41,5 @@ Run this checklist before accepting a pull request review as complete.
 
 - [ ] External posting of comments, votes, or verdicts had a matching explicit grant; unchanged exact-action approval was not requested again.
 - [ ] Local advisory verdicts, including on auth, payments, and data-deletion paths, did not require human approval.
-- [ ] Unresolved material user decisions used `clarify-change` after inspection without weakening confirmed findings or the verdict.
+
 - [ ] Work-item fulfillment claims used `work-item-alignment`; missing evidence remained explicit.

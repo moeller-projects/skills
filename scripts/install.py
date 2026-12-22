@@ -1,25 +1,9 @@
 #!/usr/bin/env python3
-"""Install skills, together with the model-invoked primitives they require.
+"""Install named skills and required model skills. Dry-run unless --apply is given.
 
-Reads each skill's generated ``metadata.json`` ``requires`` list (the
-model-invoked primitives explicitly declared in ``catalog.json``)
-and copies the transitive closure. Prose handoffs do not define dependencies. This replaces the README's manual "copy the
-primitives named in Handoffs" step.
-
-Dry-run by default: prints the plan and writes nothing. Pass ``--apply`` to
-copy. ``--harness pi`` adds ``disable-model-invocation: true`` to the installed
-frontmatter of user-invoked skills; ``generic`` copies them unchanged (the
-"User-invoked only:" description prefix is the fallback on harnesses with no
-such mechanism).
-
-Usage:
-    python scripts/install.py --dest DIR [--skill NAME ...] [--harness generic|pi]
-        [--apply] [--force] [--json]
-
-Exit codes:
-    0  plan printed, or install completed
-    1  a destination already exists and --force was not given
-    2  usage error / unknown skill / missing metadata
+Use --harness pi, claude-code or codex to restrict user workflows to explicit
+invocation. Generic installs preserve portable frontmatter. Existing identical
+skills are skipped. Name a changed skill explicitly with --force to refresh it.
 """
 
 from __future__ import annotations
@@ -34,7 +18,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_ROOT = SCRIPT_DIR.parent
 SKIP_DIRS = {"__pycache__", ".git", ".baseline"}
 SKIP_SUFFIXES = {".skill", ".pyc"}
-HARNESSES = ("generic", "pi")
+HARNESSES = ("generic", "pi", "claude-code", "codex")
 USER_INVOKED_FIELD = "disable-model-invocation: true"
 
 
@@ -72,37 +56,57 @@ def closure(names: list[str], skills: dict) -> list[str]:
 
 
 def overlay(text: str, harness: str, invocation: str) -> str:
-    if harness != "pi" or invocation != "user" or USER_INVOKED_FIELD in text:
+    if harness not in ("pi", "claude-code") or invocation != "user":
         return text
     lines = text.splitlines(keepends=True)
-    if lines and lines[0].strip() == "---":
+    if lines and lines[0].strip() == "---" and USER_INVOKED_FIELD not in text.split("---", 2)[1]:
         lines.insert(1, USER_INVOKED_FIELD + "\n")
     return "".join(lines)
 
 
+def files(directory: Path):
+    for path in sorted(directory.rglob("*")):
+        relative = path.relative_to(directory)
+        if SKIP_DIRS.intersection(relative.parts) or path.suffix in SKIP_SUFFIXES:
+            continue
+        if path.is_symlink():
+            raise ValueError(f"refusing linked file: {path}")
+        if path.is_file():
+            yield relative, path
+
+
+def desired_files(skill: dict, harness: str) -> dict:
+    result = {}
+    for relative, path in files(skill["dir"]):
+        if relative == Path("SKILL.md"):
+            text = overlay(path.read_text(encoding="utf-8"), harness, skill["invocation"])
+            result[relative] = text.encode("utf-8")
+        else:
+            result[relative] = path.read_bytes()
+    if harness == "codex" and skill["invocation"] == "user":
+        policy = Path("agents/openai.yaml")
+        if policy in result:
+            raise ValueError("cannot overwrite a bundled agents/openai.yaml policy")
+        result[policy] = b"policy:\n  allow_implicit_invocation: false\n"
+    return result
+
+
 def copy_skill(name: str, skills: dict, dest: Path, harness: str, force: bool) -> None:
-    source = skills[name]["dir"]
-    target = dest / name
+    source = skills[name]["dir"].resolve()
+    target = dest.resolve() / name
+    if target.is_symlink() or target.resolve() != target or target in (source, *source.parents) or source in target.parents:
+        raise ValueError(f"unsafe installation target: {target}")
+    desired = desired_files(skills[name], harness)
     if target.exists():
         if not force:
-            raise SystemExit(f"error: {target} exists; pass --force to overwrite")
+            raise FileExistsError(target)
         shutil.rmtree(target)
-    for path in sorted(source.rglob("*")):
-        if SKIP_DIRS.intersection(path.relative_to(source).parts):
-            continue
-        if path.suffix in SKIP_SUFFIXES:
-            continue
-        relative = path.relative_to(source)
-        if path.is_dir():
-            (target / relative).mkdir(parents=True, exist_ok=True)
-            continue
-        (target / relative).parent.mkdir(parents=True, exist_ok=True)
-        if relative.as_posix() == "SKILL.md":
-            text = path.read_text(encoding="utf-8")
-            with (target / relative).open("w", encoding="utf-8", newline="\n") as handle:
-                handle.write(overlay(text, harness, skills[name]["invocation"]))
-        else:
-            shutil.copy2(path, target / relative)
+    for relative, content in desired.items():
+        path = target / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        if (source / relative).is_file():
+            shutil.copymode(source / relative, path)
 
 
 def main() -> int:
@@ -117,7 +121,7 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true",
                         help="write the files (default: dry run)")
     parser.add_argument("--force", action="store_true",
-                        help="overwrite an existing destination skill")
+                        help="refresh only explicitly named skills")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
@@ -129,35 +133,62 @@ def main() -> int:
     requested = args.skill or sorted(skills)
     names = closure(requested, skills)
 
+    if args.force and not args.skill:
+        parser.error("--force requires at least one explicit --skill")
+    dest = args.dest.resolve()
+    if dest == root / "skills" or root / "skills" in dest.parents:
+        parser.error("destination must be outside the source skills directory")
     results = []
+    failed = False
     for name in names:
-        target = args.dest.resolve() / name
-        status = "would-write" if not args.apply else "written"
-        if target.exists() and not args.force:
-            status = "exists"
-        results.append({"skill": name, "invocation": skills[name]["invocation"],
+        target = dest / name
+        skill = skills[name]
+        status = "would-write"
+        try:
+            if target.is_symlink() or target.resolve() != target:
+                raise ValueError(f"refusing linked destination: {target}")
+            desired = desired_files(skill, args.harness)
+            if target.exists():
+                if not target.is_dir():
+                    raise ValueError(f"expected a skill directory: {target}")
+                if {rel: path.read_bytes() for rel, path in files(target)} == desired:
+                    status = "unchanged"
+                elif not (args.force and name in requested):
+                    status = "conflict"
+                    failed = True
+                    print(f"{target} differs. Review edits before naming --skill {name} --force.", file=sys.stderr)
+        except (OSError, ValueError) as exc:
+            print(exc, file=sys.stderr)
+            failed = True
+            status = "error"
+        results.append({"skill": name, "invocation": skill["invocation"],
                         "target": str(target), "status": status})
 
-    blocked = [r for r in results if r["status"] == "exists"]
+    if args.apply:
+        for row in results:
+            if row["status"] != "would-write":
+                continue
+            if failed:
+                row["status"] = "blocked"
+                continue
+            name = row["skill"]
+            try:
+                copy_skill(name, skills, dest, args.harness, args.force and name in requested)
+                row["status"] = "written"
+            except (OSError, ValueError) as exc:
+                print(exc, file=sys.stderr)
+                row["status"] = "error"
+                failed = True
     if args.json:
         print(json.dumps({"apply": args.apply, "harness": args.harness,
-                          "dest": str(args.dest.resolve()), "results": results},
-                         indent=2))
+                          "dest": str(dest), "results": results}, indent=2))
     else:
-        verb = "Install" if args.apply else "Would install"
-        print(f"{verb} {len(results)} skill(s) to {args.dest.resolve()} (harness: {args.harness})")
-        for r in results:
-            print(f"  {r['status']:>11}  {r['skill']} ({r['invocation']}-invoked)")
+        print(f"Destination {dest} ({args.harness})")
+        for row in results:
+            print(f"  {row['status']:>11}  {row['skill']} ({row['invocation']}-invoked)")
         if not args.apply:
             print("dry run; pass --apply to write")
-
-    if blocked:
-        print("destination already exists; pass --force to overwrite", file=sys.stderr)
-        return 1
-    if args.apply:
-        for r in results:
-            copy_skill(r["skill"], skills, args.dest.resolve(), args.harness, args.force)
-    return 0
+    return int(failed)
 
 
 if __name__ == "__main__":

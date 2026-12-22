@@ -7,44 +7,69 @@ Outputs: Dry-run JSON or guarded API response.
 Side effects: POSTs to Azure DevOps only with --confirm.
 Requires Python 3.9+, standard library only. Run with: python scripts/create-pull-request.py
 """
-import json, os, sys
+import argparse
+import json
+import os
+import re
+import sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parent))
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _ado_lib as lib
 
+
 def main():
-    if "--help" in sys.argv[1:]:
-        print("usage: create-pull-request.py [--organization ORG] [--project PROJECT] [--repository-id ID] --source-branch BRANCH --target-branch BRANCH --title TITLE [--description TEXT] [--reviewers-json JSON] [--confirm]")
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--organization", default=os.environ.get("ADO_ORGANIZATION"))
+    parser.add_argument("--project", default=os.environ.get("ADO_PROJECT"))
+    parser.add_argument("--repository-id", default=os.environ.get("ADO_REPOSITORY_ID"))
+    parser.add_argument("--source-branch", required=True)
+    parser.add_argument("--target-branch", required=True)
+    parser.add_argument("--title", required=True)
+    parser.add_argument("--description", default="")
+    parser.add_argument("--reviewers-json", default="[]")
+    parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--work-item-id")
+    parser.add_argument("--confirm", action="store_true")
+    args = parser.parse_args()
+    missing = [key for key in ("organization", "project", "repository_id", "source_branch", "target_branch", "title")
+               if not (getattr(args, key) or "").strip()]
+    if missing:
+        lib.emit_blocker("MISSING_INPUT", missing, "Provide missing PR inputs.")
+    try:
+        reviewers = json.loads(args.reviewers_json)
+        if not isinstance(reviewers, list):
+            raise ValueError
+    except ValueError:
+        lib.emit_error("PARSE_FAILED", "parse", "Expected a reviewers array.", "Check --reviewers-json.")
+
+    def ref(branch):
+        return branch if branch.startswith("refs/heads/") else "refs/heads/" + branch
+
+    org = lib.quote_segment(args.organization, name="organization")
+    project = lib.quote_segment(args.project, name="project")
+    repo = lib.quote_segment(args.repository_id, name="repository_id")
+    url = f"https://dev.azure.com/{org}/{project}/_apis/git/repositories/{repo}/pullrequests?api-version={lib.API_VERSION}"
+    body = {"sourceRefName": ref(args.source_branch), "targetRefName": ref(args.target_branch),
+            "title": args.title, "description": args.description}
+    if reviewers:
+        body["reviewers"] = reviewers
+    if args.draft:
+        body["isDraft"] = True
+    if args.work_item_id is not None:
+        if not re.fullmatch(r"[1-9][0-9]{0,9}", args.work_item_id) or int(args.work_item_id) > 2147483647:
+            lib.emit_error("PARSE_FAILED", "parse", "Invalid work item id.", "Provide a positive integer.")
+        body["workItemRefs"] = [{"id": args.work_item_id}]
+    if not args.confirm:
+        print(json.dumps({"action_type": "create-pull-request", "dry_run": True,
+                          "requires_confirmation": True, "risk": "high", "method": "POST",
+                          "url": url, "content_type": "application/json",
+                          "required_scopes": ["Code: Read & write", "OAuth: vso.code_write"], "body": body}))
         return 0
-    organization=os.environ.get('ADO_ORGANIZATION',''); project=os.environ.get('ADO_PROJECT',''); repo=os.environ.get('ADO_REPOSITORY_ID',''); source=''; target='main'; title=''; description=''; reviewers='[]'; confirm=False
-    args=sys.argv[1:]; i=0
-    while i<len(args):
-        a=args[i]
-        if a=='--confirm': confirm=True; i+=1; continue
-        mapping={'--organization':'o','--project':'p','--repository-id':'r','--source-branch':'s','--target-branch':'t','--title':'i','--description':'d','--reviewers-json':'v'}
-        if a in mapping:
-            val=args[i+1] if i+1<len(args) else ''; i+=2; k=mapping[a]
-            if k=='o': organization=val
-            elif k=='p': project=val
-            elif k=='r': repo=val
-            elif k=='s': source=val
-            elif k=='t': target=val
-            elif k=='i': title=val
-            elif k=='d': description=val
-            else: reviewers=val
-            continue
-        print(f'Unknown argument: {a}',file=sys.stderr); return 1
-    missing=[n for n,v in [('organization',organization),('project',project),('repository_id',repo),('source_branch',source),('target_branch',target),('title',title)] if not v]
-    if missing: lib.emit_blocker('MISSING_INPUT',missing,'Provide the missing values before creating a pull request.')
-    try: rv=json.loads(reviewers)
-    except Exception: lib.emit_error('PARSE_FAILED','parse','--reviewers-json must be a JSON array.','Pass reviewers as \'[{"id":"..."}]\' or omit --reviewers-json.')
-    if not isinstance(rv,list): lib.emit_error('PARSE_FAILED','parse','--reviewers-json must be a JSON array.','Pass reviewers as \'[{"id":"..."}]\' or omit --reviewers-json.')
-    if confirm: lib.require_pat()
-    def ref(x): return x if x.startswith('refs/heads/') else 'refs/heads/'+x
-    url=f'https://dev.azure.com/{organization}/{project}/_apis/git/repositories/{repo}/pullrequests?api-version=7.1'
-    body={'sourceRefName':ref(source),'targetRefName':ref(target),'title':title,'description':description}
-    if rv: body['reviewers']=rv
-    if not confirm:
-        print(json.dumps({'action_type':'create-pull-request','dry_run':True,'requires_confirmation':True,'risk':'high','method':'POST','url':url,'content_type':'application/json','required_scopes':['Code: Read & write','OAuth: vso.code_write'],'body':body})); return 0
-    out=lib.http_write_json('POST','application/json',url,json.dumps(body).encode(),label='create pull request'); print(out); return 0
-if __name__=='__main__': sys.exit(main())
+    lib.require_pat()
+    print(lib.http_write_json("POST", "application/json", url, json.dumps(body).encode(), label="create pull request"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

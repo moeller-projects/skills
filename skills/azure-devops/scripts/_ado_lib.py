@@ -32,7 +32,7 @@ REQUEST_TIMEOUT_SECONDS = 30
 
 _BEARER_PATTERN = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+")
 _TOKEN_PATTERN = re.compile(
-    r"\b(?:ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|pat_[A-Za-z0-9]+|AZURE_DEVOPS_PAT|[A-Za-z0-9]{20,}\.[A-Za-z0-9._-]{10,}|[A-Za-z0-9]{52}|[A-Za-z0-9]{75}AZDO[A-Za-z0-9]{5})\b"
+    r"\b(?:ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|pat_[A-Za-z0-9]+|AZURE_DEVOPS_PAT|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|[A-Za-z0-9]{52}|[A-Za-z0-9]{75}AZDO[A-Za-z0-9]{5})\b"
 )
 
 def _current_secret_patterns() -> list[str]:
@@ -83,7 +83,7 @@ def require_pat() -> str:
     The secret is only ever referenced by its environment variable name.
     """
     pat = os.environ.get("AZURE_DEVOPS_PAT", "")
-    if not pat:
+    if not pat.strip():
         emit_blocker(
             "MISSING_AUTH",
             ["AZURE_DEVOPS_PAT"],
@@ -149,12 +149,22 @@ def parse_pull_request_url(url: str) -> dict[str, Any] | None:
     match = _PR_URL_PATTERN.match(url)
     if not match:
         return None
-    organization, project, repository_id, pull_request_id, _ = match.groups()
+    try:
+        organization, project, repository_id = (
+            urllib.parse.unquote(part, errors="strict") for part in match.group(1, 2, 3)
+        )
+        pull_request_id = int(match.group(4))
+    except ValueError:
+        return None
+    if not 0 < pull_request_id <= 2147483647:
+        return None
+    for name, value in (("organization", organization), ("project", project), ("repository_id", repository_id)):
+        quote_segment(value, name=name)
     return {
         "organization": organization,
         "project": project,
         "repository_id": repository_id,
-        "pull_request_id": int(pull_request_id),
+        "pull_request_id": pull_request_id,
     }
 
 

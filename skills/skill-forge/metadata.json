@@ -1,23 +1,16 @@
 {
   "name": "skill-forge",
   "title": "Skill Forge",
-  "version": "2.2.0",
-  "summary": "Create and refactor skills with explicit composition, shared decision/permission primitives, static validation, and authorized behavioral evaluation.",
+  "version": "3.0.1",
+  "summary": "Create, refactor and validate skills with explicit dependencies and behavioral evaluations.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
-  "requires": [
-    "clarify-change",
-    "concise-output",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "medium",
-  "requires_network": false,
-  "maintainer": "Lukas"
+  "requires": []
 }

@@ -1,6 +1,6 @@
 # Debugging — Validation Checklist
 
-Run this checklist before accepting a diagnosis as complete. Execute automated validation only when test execution is explicitly authorized.
+Use the sections relevant to the artifact under review. Record any unmet check with its evidence and impact.
 
 ## Trigger and Boundary Check
 
@@ -10,9 +10,8 @@ Run this checklist before accepting a diagnosis as complete. Execute automated v
 ## Evidence Check
 
 - [ ] Exact command, inputs, environment, state, expected behavior, and observed output are recorded.
-- [ ] Supplied failures are respected without a mandatory rerun; new reproduction permissions use `workflow-authorization`, and missing evidence remains explicit.
-- [ ] Material expected-behavior/target decisions use `clarify-change`; internal source/evidence review needs no extra approval.
-- [ ] Stack trace is read bottom-up; symptom and cause are distinguished.
+- [ ] Supplied observations retain the command, state and revision needed to assess them.
+- [ ] The innermost exception and throwing frame are distinguished from wrappers and symptoms.
 - [ ] Hypotheses are ranked and variables isolated one at a time; static source/trace hypotheses name their missing experiment.
 - [ ] Bisect or binary search is used when practical.
 
@@ -20,9 +19,9 @@ Run this checklist before accepting a diagnosis as complete. Execute automated v
 
 - [ ] Root cause includes non-empty `finding` and `evidence`; confirmation requires a falsifiable experiment.
 - [ ] Fix is narrow and does not claim unsupported behavior.
-- [ ] Original reproduction is rerun after the fix when reproduction execution is explicitly authorized; otherwise supplied evidence is retained and verification is reported as unrun.
-- [ ] Relevant nearby behavior is checked when the relevant execution is explicitly authorized.
-- [ ] Regression check fails before the fix or its limitation is documented; run the check only when test execution is explicitly authorized.
+- [ ] The original reproduction was checked on the changed revision or its precise gap was recorded.
+- [ ] Nearby behavior has results or a stated evidence gap.
+- [ ] The regression check failed before the fix and passed afterward, or the limitation is documented.
 
 ## Output Mechanics
 

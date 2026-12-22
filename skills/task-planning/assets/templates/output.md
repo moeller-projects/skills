@@ -6,7 +6,7 @@
 tasks:
 - id: T-01
   title: <what the task delivers — end-to-end shippable slice>
-  estimate: S|M|L
+  estimate: S|M|L|pending
   estimate_reliability: high|low
   depends_on: []
   done_when: <concrete, verifiable completion condition>
@@ -73,45 +73,19 @@ validation:
 
 ## Fast Path (small, single-engineer delivery)
 
-For small, low-risk work use the same schema with abbreviated entries. All required sections must still be present:
+For one engineer and no cross-team dependency, use a numbered list with estimates and done conditions. Add one line each for unknowns and critical path. Use the full graph when someone else needs to act on it.
 
-```text
-tasks:
-- id: T-01
-  title: <title>
-  estimate: S|M|L
-  estimate_reliability: high
-  depends_on: []
-  done_when: <condition>
+1. T-01 (S) Reject missing customer IDs. Done when the API returns 400 for an empty ID.
+2. T-02 (S, after T-01) Show the validation message. Done when the form identifies the missing ID.
 
-- id: T-02
-  title: <title>
-  estimate: S|M|L
-  estimate_reliability: high
-  depends_on: [T-01]
-  done_when: <condition>
-
-dependencies:
-- T-01 → T-02: <reason>
-
-risks:
-- <risk> — low / low
-
-critical_path:
-- T-01 → T-02
-
-unknowns: none
-
-validation:
-- <how to confirm completion>
-```
+Unknowns — none.
+Critical path — T-01 → T-02.
 
 ## Rules
 
 - Every task must be independently shippable — no horizontal layers.
 - `done_when` must be concrete and verifiable, not subjective ("works correctly" is not a done condition).
-- Mark `estimate_reliability: low` whenever the task depends on an unresolved unknown or unvalidated assumption.
-- Unknowns live in the `unknowns:` section, not inside task titles.
+- Mark uncertainty with `estimate_reliability: low`. Leave the estimate pending when an unresolved dependency prevents sizing.
+- For full graphs, unknowns live in the `unknowns:` section, not inside task titles.
 - Critical path must list task IDs in order, not just name the area of risk.
-- Reuse settled scope; material human decisions compose `clarify-change`. Planned validation does not grant execution (`workflow-authorization`).
 - Work-item plans include `work-item-alignment` evidence in the caller's existing artifact/report, not another required output block.

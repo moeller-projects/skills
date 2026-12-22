@@ -1,6 +1,6 @@
 # Spec Writing — Validation Checklist
 
-Run this checklist before accepting a spec as complete.
+Use the sections relevant to the artifact under review. Record any unmet check with its evidence and impact.
 
 ## Trigger Check
 
@@ -11,7 +11,6 @@ Run this checklist before accepting a spec as complete.
 
 - [ ] Every requirement is testable (no "should", "might", "as needed", "where appropriate").
 - [ ] Every requirement has a unique identifier (REQ-XX).
-- [ ] Material behavior/term/audience conflicts use `clarify-change`; facts and settled scope are not re-asked.
 
 ## Acceptance Criteria Check
 
@@ -24,7 +23,7 @@ Run this checklist before accepting a spec as complete.
 - [ ] IN scope is explicit.
 - [ ] OUT scope is explicit; nothing is left ambiguous.
 - [ ] Work-item requirements/criteria map through `work-item-alignment`; owner acknowledgment and source/evidence gaps are preserved.
-- [ ] Requested targeted revisions preserve user changes without another overwrite approval; unrequested wholesale replacement uses `workflow-authorization`.
+- [ ] Requested revisions preserve unrelated and user-owned content.
 
 ## Quality Gates Check
 
@@ -46,6 +45,8 @@ recovery: <action taken — e.g., surfaced as open question OQ-XX>
 ```
 
 ## OpenSpec Output Check (`output_format=openspec`)
+
+Use the selected schema and resolved change paths. These layout checks apply to the default proposal format. Skip delta checks when `skip_specs` applies.
 
 - [ ] Output declares `output_format: openspec`.
 - [ ] Proposal includes `Why`, `What Changes`, `Capabilities`, and `Impact`.

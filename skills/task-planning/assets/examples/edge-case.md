@@ -58,4 +58,4 @@ validation:
 - Each spike has a fixed timebox, not an open-ended estimate.
 - The critical path is honest about what is not yet plannable.
 - Investigation spikes stay planned until execution is authorized; available endpoint/ownership facts are researched rather than sent to the user as lookups.
-- `clarify-change` resolves remaining material scope/ownership decisions, then returns to planning without reconfirming the answers.
+- Resolve material ownership gaps before scheduling affected tasks.

@@ -21,7 +21,11 @@ RANKS = {"blocker": 4, "major": 3, "minor": 2, "nit": 1}
 def validate_output(input_text: str) -> list[str]:
     errors: list[str] = []
 
-    verdicts = re.findall(r"^verdict:\s*(\S+)", input_text, re.MULTILINE)
+    input_text = input_text.replace("\r\n", "\n").replace("\r", "\n")
+    for field in ("summary", "findings", "risk", "out-of-scope", "not-checked"):
+        if len(re.findall(rf"^{field}:", input_text, re.MULTILINE)) > 1:
+            errors.append(f"duplicate {field} section")
+    verdicts = [v.strip() for v in re.findall(r"^verdict:([^\n]*)$", input_text, re.MULTILINE)]
     if len(verdicts) != 1:
         errors.append("expected exactly one 'verdict:' line")
     elif verdicts[0] not in VALID_VERDICTS:
@@ -38,13 +42,15 @@ def validate_output(input_text: str) -> list[str]:
     for section in ("findings", "out-of-scope", "not-checked", "risk"):
         if section not in sections:
             errors.append(f"missing '{section}:' section")
-        elif not sections[section].strip():
+        elif not sections[section].strip().strip("- \t\n") or re.fullmatch(r"-?\s*<[^>]+>", sections[section].strip()):
             errors.append(f"empty '{section}:' section")
     findings_body = sections.get("findings", "")
     if re.fullmatch(r"\s*-\s*none\s*", findings_body, re.IGNORECASE):
         finding_starts = []
     else:
         finding_starts = list(re.finditer(r"^- (?:(?P<id>F\d+) )?\[([^\]]+)\](?P<text>.*)$", findings_body, re.MULTILINE))
+        if len(finding_starts) != len(re.findall(r"(?m)^-[ \t]", findings_body)):
+            errors.append("each finding must be structured; '- none' must stand alone")
         if not finding_starts:
             errors.append("findings must contain '- none' or structured severity findings")
         for number, match in enumerate(finding_starts, start=1):
@@ -56,11 +62,11 @@ def validate_output(input_text: str) -> list[str]:
     for index, finding in enumerate(finding_starts):
         end = finding_starts[index + 1].start() if index + 1 < len(finding_starts) else len(findings_body)
         block = findings_body[finding.start():end]
-        if not re.search(r"\b[^ \n:]+:\d+\s*(?:—|-)\s*\S", finding.group("text")):
+        if not re.search(r"^\s*\S[^\n]*?:[1-9]\d*\s*(?:—|-)\s*\S", finding.group("text")):
             errors.append("each finding must include a nonempty issue after its file path and line")
-        if not re.search(r"(?im)^\s*why:\s*\S", block):
+        if len(re.findall(r"(?im)^[ \t]*why:[ \t]*\S", block)) != 1:
             errors.append("each finding must include why")
-        if not re.search(r"(?im)^\s*suggestion:\s*\S", block):
+        if len(re.findall(r"(?im)^[ \t]*suggestion:[ \t]*\S", block)) != 1:
             errors.append("each finding must include suggestion")
 
     if len(severities) > 1:
@@ -72,7 +78,6 @@ def validate_output(input_text: str) -> list[str]:
                 break
             last_rank = rank
 
-    summary_match = re.search(r"^summary:[ \t]*(\S[^\r\n]*)$", input_text, re.MULTILINE)
     summary = summary_match.group(1).strip() if summary_match else ""
     risk = sections.get("risk", "").strip()
     if not summary or summary.startswith("<"):

@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """Static validation fixtures for the Git Planning skill.
-
-Run only when test execution is explicitly authorized.
 """
 
 import importlib.util
@@ -73,6 +71,18 @@ def main() -> None:
     if validate(VALID):
         fail("valid output unexpectedly rejected")
     print("PASS: valid contract")
+    for subject in ("upgrade to .NET 10", "bump Serilog to 4.2.0"):
+        if validate(VALID.replace("add quoted token support", subject)):
+            fail("internal dots rejected")
+    if not validate(VALID.replace("add quoted token support", "add support.")):
+        fail("trailing period accepted")
+    for command in ("git clean -fdx", "git checkout -- .", "git stash clear", "git push origin +main",
+                    "git status && git -C repo push origin --force", "git status; git reset --hard HEAD",
+                    'git update-ref -d refs/heads/rescue/parser-before-rewrite "$original_tip"',
+                    "git clean -fdx && git checkout -- . && git stash clear"):
+        if not validate(VALID.replace("git status --short", command)):
+            fail(f"dangerous operation marked safe: {command}")
+    print("PASS: risk and dotted subject regressions")
     granted = VALID.replace(
         "confirmation: REQUIRED: permission for the private-branch rewrite",
         "confirmation: GRANTED: user authorized this private-branch rewrite in the current request",

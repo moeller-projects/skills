@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ensure-env.py
-Purpose: Check optional PAT availability before Azure DevOps scripts run.
-Inputs: Optional --require-pat flag; current environment variables.
+Purpose: Check PAT availability before Azure DevOps scripts run.
+Inputs: Legacy --require-pat flag; current environment variables.
 Outputs: Nothing on stdout when valid; structured BLOCKER output on stderr when PAT is missing.
 Side effects: None.
 Requires Python 3.9+, standard library only. Run with: python scripts/ensure-env.py
@@ -19,8 +19,7 @@ def main() -> None:
     if "--help" in sys.argv[1:]:
         print("usage: ensure-env.py [--require-pat]")
         return
-    if "--require-pat" in sys.argv[1:]:
-        lib.require_pat()
+    lib.require_pat()
 
 
 if __name__ == "__main__":

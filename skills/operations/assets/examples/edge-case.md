@@ -17,7 +17,6 @@ risk:
 - No canary or blue/green strategy configured — high / critical
 - Rollback requires manual DB migration reversal; no script exists — high / critical
 
-
 plan:
 status: blocked
 ABORT: deploying without mitigation paths for critical risks is not safe.
@@ -25,7 +24,7 @@ Required before reopening the plan:
 - Charge-flow integration checks pass in staging after separately authorized test execution.
 - A canary or feature-flag strategy limits blast radius.
 - A rollback script exists with observed staging verification from authorized checks; permission alone is not evidence that recovery works.
-- Before execution, the next production deployment has its matching explicit human grant through workflow-authorization.
+- Before execution, the next production deployment has its matching explicit human grant.
 
 checks:
 - [ ] Integration tests pass in CI for payments-service

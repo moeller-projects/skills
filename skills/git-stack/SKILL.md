@@ -1,11 +1,11 @@
 ---
 name: git-stack
-description: Run the stacked-branch workflow on Azure DevOps or any non-GitHub git server — plan layers, build a chain of branches that each build on the one below, open one reviewable PR per layer, keep the chain in sync during review, and land everything together by completing the PRs top-down so the bottom PR merges the whole feature. Use when splitting a feature into dependent, separately reviewable branches outside GitHub, or when a user mentions a stack, branch layers, or stacked or dependent PRs on Azure DevOps. Do not use for GitHub repositories with stacked PRs enabled (use gh-stack), for general Git history, branching, or recovery planning (use git-planning), or for reviewing PR content (use pr-review).
+description: "Use when managing stacked branches on Azure DevOps, plain Git or GitHub without stacked PR support. For gh stack use gh-stack."
 license: MIT
-compatibility: chatgpt, codex, claude-code, cursor, opencode
+compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Git Stack
-  version: "4.0.0"
+  version: "5.0.0"
   summary: Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR.
 ---
 
@@ -36,13 +36,10 @@ Exact Azure DevOps commands for every step are in `references/azure-devops.md`.
   branch named `stack/<topic>` itself: git cannot hold a branch and folder with the same name.
 - **Preflight:** a clean working tree, Git 2.23+, and the trunk (the remote's default branch unless the
   user names another). Resolve the remote from the request, branch configuration, and repository
-  policy; use `clarify-change` only when distinct plausible targets remain. `origin` below stands for
+  policy; ask the user only when distinct plausible targets remain. `origin` below stands for
   the resolved remote. On Azure DevOps, use `az` with the `azure-devops` extension inside the clone;
   on other servers, the server's own PR tooling.
-- **Authorization:** use `workflow-authorization` for the requested operations. Building a local
-  chain does not grant pushes, PR creation/publication/description updates, reviewer changes,
-  completion, branch deletion, tests/builds/restores, or repository/CI configuration changes.
-  Reuse matching grants across layers; command examples are recipes, not permission.
+- Match each layer to its source and target before publication.
 
 ## 1. Build the chain
 
@@ -93,8 +90,7 @@ git push origin stack/billing/1-schema stack/billing/2-api stack/billing/3-ui
 ## 4. Land everything together
 
 Landing needs a matching explicit grant for the stack and completion/deletion scope: a completed PR
-can only be reverted, not undone. Use `workflow-authorization` for any missing permission, not a new
-confirmation at each layer covered by that grant. Before completing each PR, fetch its source branch
+can only be reverted. Before completing each PR, fetch its source branch
 to retain the commit objects locally. After completion, record its actual source revision, not an
 assumed pre-completion tip. Then, with every PR approved at its current source revision:
 
@@ -127,9 +123,7 @@ delete only verified branches using `git branch -D <verified-layer>`, then `git 
 
 Maintain one current stack record with `assets/templates/stack-status.md` in the caller's existing
 artifact or an authorized report: every layer's branch, PR, target, review/check state, containment
-evidence, and real next action. Use `concise-output` for meaningful progress deltas and final human
-delivery, not a full unchanged stack table after every step. Preserve unknown evidence and landing
-blockers; formatting an update does not authorize another containment/check command.
+evidence, and real next action. Preserve unknown evidence and landing blockers.
 
 ## More detail
 
@@ -146,8 +140,7 @@ blockers; formatting an update does not authorize another containment/check comm
 ## Handoffs
 
 - Use `stack-design` for neutral layer design; no GitHub tooling is needed for that discipline.
-- Use `workflow-authorization` for operation scope and missing permissions.
-- Use `clarify-change` for material user choices left after inspection, then resume this stack.
+
 - Follow `git-planning` for history-safety discipline before rewriting pushed layers.
 - Hand off GitHub repositories with stacked PRs enabled to `gh-stack`.
 - Hand off Git history, recovery, and commit planning outside this workflow to `git-planning`.

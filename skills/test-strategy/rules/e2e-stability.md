@@ -1,20 +1,8 @@
-# Rule: E2E Stability
+# E2E Stability
 
-> Impact: high
-
-## Description
-
-Keep end-to-end and Playwright tests deterministic by using stable selectors, explicit waits, isolated data, and robust environment control.
-
-## Apply When
-
-- Recommending or reviewing browser or workflow automation.
+Use a unique fixture per case, locate controls by stable accessible name and wait for an observable result. For a save, verify persisted state after a reload. Each case must work in isolation and in a different order.
 
 ## Checks
 
 - Prefer user-facing, stable selectors and deterministic setup.
 - MUST remove timing assumptions and shared mutable state.
-
-## Anti-Pattern
-
-Relying on sleeps, fragile selectors, or test order dependencies that create flakiness.

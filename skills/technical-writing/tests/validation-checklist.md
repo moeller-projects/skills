@@ -1,6 +1,6 @@
 # Technical Writing — Validation Checklist
 
-Run this checklist before accepting a documentation output as complete.
+Use the sections relevant to the artifact under review. Record any unmet check with its evidence and impact.
 
 ## Trigger Check
 
@@ -15,9 +15,8 @@ Run this checklist before accepting a documentation output as complete.
 
 ## Accuracy Check
 
+- [ ] Examples with real side effects were reviewed safely. No deployment, publication or migration was performed merely to check documentation.
 - [ ] Commands, paths, and workflow claims are checked against source; runtime verification and unrun gaps are distinguished.
-- [ ] `workflow-authorization` governs any execution; documenting a test/build/restore command does not authorize running it.
-- [ ] Material audience, term, behavior, or purpose decisions use `clarify-change`, not silent assumptions or an ad hoc question rule.
 
 ## Completeness Check
 

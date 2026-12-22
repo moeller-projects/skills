@@ -1,4 +1,4 @@
 {
   "findings": {},
-  "note": "Known repo-lint errors only. The router now includes ste-clarity; fix a defect before adding or removing a baseline entry."
+  "note": "Known repo-lint errors only. Fix a defect before adding or removing a baseline entry."
 }

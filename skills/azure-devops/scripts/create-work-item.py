@@ -9,20 +9,20 @@ Requires Python 3.9+, standard library only. Run with: python scripts/create-wor
 """
 import json, os, sys
 from pathlib import Path
-from urllib.parse import quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _ado_lib as lib
 
 def main():
     if "--help" in sys.argv[1:]:
-        print("usage: create-work-item.py [--organization ORG] [--project PROJECT] --type TYPE --title TITLE [--description TEXT] [--fields-json JSON] [--confirm]")
+        print("usage: create-work-item.py [--organization ORG] [--project PROJECT] --type TYPE --title TITLE [--description TEXT] [--markdown] [--fields-json JSON] [--confirm]")
         return 0
     organization=os.environ.get('ADO_ORGANIZATION',''); project=os.environ.get('ADO_PROJECT',''); typ=''; title=''; description=''; fields='{}'; confirm=False
     args=sys.argv[1:]; i=0
     names={'--organization':'organization','--project':'project','--type':'typ','--title':'title','--description':'description','--fields-json':'fields'}
-    vals=locals()
+    markdown = False
     while i<len(args):
         a=args[i]
+        if a=='--markdown': markdown=True; i+=1; continue
         if a=='--confirm': confirm=True; i+=1; continue
         if a in names:
             if i+1>=len(args): val=''; i+=1
@@ -41,11 +41,15 @@ def main():
     except Exception: lib.emit_error('PARSE_FAILED','parse','--fields-json must be a JSON object.','Pass fields as \'{"System.Tags":"tag"}\' or omit --fields-json.')
     if not isinstance(extra,dict): lib.emit_error('PARSE_FAILED','parse','--fields-json must be a JSON object.','Pass fields as \'{"System.Tags":"tag"}\' or omit --fields-json.')
     if confirm: lib.require_pat()
-    url=f'https://dev.azure.com/{organization}/{project}/_apis/wit/workitems/${quote(typ,safe="")}?api-version=7.1'
+    url=f'https://dev.azure.com/{lib.quote_segment(organization, name="organization")}/{lib.quote_segment(project, name="project")}/_apis/wit/workitems/${lib.quote_segment(typ, name="type")}?api-version=7.1'
     body=[{'op':'add','path':'/fields/System.Title','value':title}]
     if description:
         field='Microsoft.VSTS.TCM.ReproSteps' if typ=='Bug' else 'System.Description'
         body.append({'op':'add','path':'/fields/'+field,'value':description})
+        if markdown:
+            body.append({'op':'add','path':'/multilineFieldsFormat/'+field,'value':'Markdown'})
+    elif markdown:
+        lib.emit_error('PARSE_FAILED','parse','--markdown requires --description.','Supply Markdown text.')
     body += [{'op':'add','path':'/fields/'+k,'value':v} for k,v in extra.items()]
     if not confirm:
         print(json.dumps({'action_type':'create-work-item','dry_run':True,'requires_confirmation':True,'risk':'high','method':'POST','url':url,'content_type':'application/json-patch+json','required_scopes':['Work Items: Read & write','OAuth: vso.work_write'],'body':body})); return 0

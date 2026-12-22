@@ -1,7 +1,7 @@
 {
   "name": "operations",
   "title": "Operations",
-  "version": "2.0.1",
+  "version": "3.1.0",
   "summary": "Plan safer delivery across CI/CD, containers, Kubernetes, reliability, threat modeling, and rollback decisions.",
   "invocation": "model",
   "compatibility": [
@@ -9,14 +9,8 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
-  "requires": [
-    "clarify-change",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "high",
-  "requires_network": false,
-  "maintainer": "Lukas"
+  "requires": []
 }

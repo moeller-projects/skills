@@ -1,7 +1,7 @@
 {
   "name": "git-worktrees",
   "title": "Git Worktrees",
-  "version": "2.0.0",
+  "version": "3.1.0",
   "summary": "Establish an isolated, verified-clean workspace before starting implementation work.",
   "invocation": "model",
   "compatibility": [
@@ -9,14 +9,8 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
-  "requires": [
-    "clarify-change",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "medium",
-  "requires_network": false,
-  "maintainer": "Lukas"
+  "requires": []
 }

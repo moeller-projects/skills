@@ -1,7 +1,7 @@
 {
   "name": "review-response",
   "title": "Review Response",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "summary": "Assess review findings for correctness, likelihood, impact, and PR versus follow-up scope before acting.",
   "invocation": "model",
   "compatibility": [
@@ -9,16 +9,10 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
-    "test-driven-development",
-    "verification-before-completion",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "low",
-  "requires_network": false,
-  "maintainer": "Lukas"
+    "test-driven-development"
+  ]
 }

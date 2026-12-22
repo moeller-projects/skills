@@ -10,7 +10,34 @@ All write scripts are dry-run by default. A write executes only when `--confirm`
 python scripts/create-work-item.py --organization example-org --project example-project --type Bug --title "Example dry-run"
 ```
 
-Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata. Apply `workflow-authorization` to the plan before execution: `--confirm` and `requires_confirmation` are script safeguards, not new user consent or a reason to repeat an unchanged exact-action approval. Route only unresolved material input/target choices to `clarify-change`.
+Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata. Apply the working agreement to the plan before execution: `--confirm` and `requires_confirmation` are script safeguards, not new user consent or a reason to repeat an unchanged exact-action approval. Route only unresolved material input/target choices to the user.
+
+## Supported Write Actions
+
+| Action | Script | HTTP method | Required scope | Default behavior |
+|---|---|---:|---|---|
+| Create work item | `create-work-item.py` | POST | Work Items: Read & write / `vso.work_write` | dry-run |
+| Create work item comment | `create-work-item-comment.py` | POST | Work Items: Read & write / `vso.work_write` | dry-run |
+| Create pull request | `create-pull-request.py` | POST | Code: Read & write / `vso.code_write` | dry-run |
+| Create new PR comment thread | `create-pr-comment.py --mode thread` | POST | Code: Read & write / `vso.code_write` | dry-run |
+| Reply to PR comment thread | `create-pr-comment.py --mode reply` | POST | Code: Read & write / `vso.code_write` | dry-run |
+| Set PR thread status | `set-pr-thread-status.py` | PATCH | Documented OAuth `vso.code_write`, `vso.threads_full`; see write reference for PAT caveat | dry-run |
+
+## Preview and result
+
+```json
+{
+  "action_type": "create-work-item|create-work-item-comment|create-pull-request|create-pr-comment-thread|reply-pr-comment|set-pr-thread-status",
+  "dry_run": true,
+  "requires_confirmation": true,
+  "method": "POST|PATCH",
+  "url": "https://dev.azure.com/...",
+  "required_scopes": [],
+  "body": {}
+}
+```
+
+Status dry-runs additionally carry expected status and snapshot fingerprint in `preconditions`. Confirmed status operations emit a redacted JSON attempt/outcome/verification record even when blocked or uncertain; inspect `status_result` and `write_outcome`, not only the exit code.
 
 ## Create Work Item
 
@@ -22,17 +49,17 @@ python scripts/create-work-item.py --organization example-org --project example-
 
 For `--type Bug`, `--description` populates `Microsoft.VSTS.TCM.ReproSteps` (reproduction steps), not `System.Description`. For other types, it populates `System.Description`. The dry-run shows the exact field patch sent with `--confirm`.
 
-Optional fields can be supplied as a JSON object with `--fields-json`.
+Pass `--markdown` for Markdown descriptions, including bug repro steps. This adds the [field format operation](https://devblogs.microsoft.com/devops/markdown-support-arrives-for-work-items/) even for short values. Omit it for HTML. Optional fields can be supplied as a JSON object with `--fields-json`.
 
 ## Create Pull Request
 
 Endpoint: `POST /{organization}/{project}/_apis/git/repositories/{repositoryId}/pullrequests?api-version=7.1` with content type `application/json`.
 
 ```text
-python scripts/create-pull-request.py --organization example-org --project example-project --repository-id example-repo --source-branch feature/my-change --target-branch main --title "Add checkout validation" --description "Adds validation and tests."
+python scripts/create-pull-request.py --organization example-org --project example-project --repository-id example-repo --source-branch feature/my-change --target-branch dev --draft --work-item-id 42 --title "Add checkout validation" --description "Adds validation and tests."
 ```
 
-Branches are normalized to `refs/heads/<name>` when the prefix is omitted.
+Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted.
 
 ## Create Work Item Comment
 

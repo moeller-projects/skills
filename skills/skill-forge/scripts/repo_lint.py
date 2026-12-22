@@ -6,10 +6,7 @@ Checks run per skill and across the tree:
 - frontmatter fields, manifest sync, and resource discovery (delegated to
   ``validate_skill.py`` so the rules live in one place)
 - explicit catalog dependencies are valid model primitives and match manifests
-- capability registrations are unambiguous and match the bundled routing registry
-- required catalog keys: ``license``, ``compatibility``, ``metadata.title``,
-  ``version``, ``summary``, and the manifest's ``invocation``, ``type``,
-  ``risk_level``
+- required frontmatter and manifest identity, optional integration declarations
 - every bundled file is linked from ``SKILL.md`` with a use condition
 - resource list items live under a resource section heading
 - backticked skill references resolve to a real skill
@@ -75,24 +72,6 @@ SKILL_REF_PHRASE_RE = re.compile(
     r"delegate[sd]?\s+to|route[sd]?\s+to|hand\s+to|composes?\b",
     re.IGNORECASE,
 )
-# Bidirectional handoffs are intentional in this catalog (each direction names
-# a different transition). New mutual references outside this set warn.
-INTENTIONAL_CYCLES = {
-    frozenset({"azure-devops", "spec-writing"}),
-    frozenset({"branch-integration", "git-planning"}),
-    frozenset({"codebase-audit", "codebase-onboarding"}),
-    frozenset({"codebase-audit", "test-strategy"}),
-    frozenset({"codebase-design", "domain-modeling"}),
-    frozenset({"codebase-design", "test-driven-development"}),
-    frozenset({"codebase-onboarding", "technical-writing"}),
-    frozenset({"codebase-onboarding", "test-strategy"}),
-    frozenset({"debugging", "test-driven-development"}),
-    frozenset({"gh-stack", "git-planning"}),
-    frozenset({"git-planning", "git-worktrees"}),
-    frozenset({"git-worktrees", "plan-execution"}),
-    frozenset({"pr-review", "review-response"}),
-    frozenset({"spec-writing", "task-planning"}),
-}
 INVOKE_RE = re.compile(
     r"\b(invoke[sd]?|start[s]?|execute[sd]?|call[s]?|automatically|trigger[s]?)\b",
     re.IGNORECASE,
@@ -202,7 +181,7 @@ def check_required_keys(report: Report, root: Path, skill_dir: Path,
                    "metadata.json is missing", ident="metadata.json")
         return
     manifest_rel = posix(skill_dir.relative_to(root) / "metadata.json")
-    for field in ("invocation", "type", "risk_level"):
+    for field in ("invocation",):
         value = manifest.get(field)
         if not isinstance(value, str) or not value.strip():
             report.add("required-key", skill_dir.name, manifest_rel,
@@ -360,6 +339,14 @@ def check_declared_dependencies(report: Report, root: Path, meta: dict) -> None:
             if not isinstance(block, dict):
                 raise ValueError(f"{name}: missing or invalid catalog block")
             expected = sync_manifests.declared_requires(name, block, invocations)
+            optional = sync_manifests.optional_skills(name, block, invocations)
+            if meta[name].get("optional", []) != optional:
+                raise ValueError(f"{name}: optional dependencies differ from the manifest")
+            directory = root / "skills" / name
+            references = {token for path in directory.rglob("*.md")
+                          for token in re.findall(r"skill://([a-z0-9-]+)", path.read_text(encoding="utf-8"))}
+            if references - set(invocations) != set(optional):
+                raise ValueError(f"{name}: optional must match external skill:// references {sorted(references - set(invocations))}")
         except ValueError as exc:
             report.add("dependency-manifest", name, "catalog.json", str(exc), ident=name)
             continue
@@ -367,30 +354,6 @@ def check_declared_dependencies(report: Report, root: Path, meta: dict) -> None:
             report.add("dependency-manifest", name, f"skills/{name}/metadata.json",
                        "requires does not match catalog.json; regenerate manifests",
                        ident=name)
-
-
-def check_capability_registry(report: Report, root: Path) -> None:
-    """Validate registered capabilities, not universal catalog reachability."""
-    directory = root / "skills" / "skill-routing"
-    try:
-        source = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
-        capabilities = source.get("capabilities", {})
-        if not directory.is_dir() and capabilities == {}:
-            return
-        if not directory.is_dir():
-            raise ValueError("capability registry requires the skill-routing skill")
-        expected = sync_manifests.build_routing_registry(capabilities, sync_manifests.load_invocations(root))
-    except (OSError, ValueError, TypeError, AttributeError) as exc:
-        report.add("capability-registry", "skill-routing", "catalog.json", str(exc), ident="source")
-        return
-    path = directory / "assets" / "routes.json"
-    try:
-        current = path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    except (OSError, ValueError):
-        current = ""
-    if current != sync_manifests.manifest_text(expected):
-        report.add("capability-registry", "skill-routing", posix(path.relative_to(root)),
-                   "routing registry is missing or stale; run sync_manifests.py", ident="bundle")
 
 
 def check_graph(report: Report, root: Path, skills: set[str], meta: dict) -> None:
@@ -421,8 +384,6 @@ def check_graph(report: Report, root: Path, skills: set[str], meta: dict) -> Non
             if pair in seen_pairs:
                 continue
             seen_pairs.add(pair)
-            if pair in INTENTIONAL_CYCLES:
-                continue
             if a in handoffs.get(b, []):
                 report.add("graph-cycle", a,
                            posix((root / "skills" / a / "SKILL.md").relative_to(root)),
@@ -510,6 +471,7 @@ def lint(root: Path, only: set[str] | None) -> Report:
         meta[skill_dir.name] = {
             "invocation": (manifest or {}).get("invocation", "model"),
             "requires": (manifest or {}).get("requires", []),
+            "optional": (manifest or {}).get("optional", []),
         }
         if frontmatter is None or body is None:
             continue
@@ -531,8 +493,6 @@ def lint(root: Path, only: set[str] | None) -> Report:
         check_invariants(report, root)
     if wanted("dangling-skill"):
         check_dangling_skills(report, root, skills)
-    if wanted("capability-registry"):
-        check_capability_registry(report, root)
     if wanted("graph-user-invoked-handoff") or wanted("graph-cycle"):
         check_graph(report, root, skills, meta)
     return report

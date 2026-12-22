@@ -1,6 +1,6 @@
 # Operations — Validation Checklist
 
-Run this checklist before accepting an operational plan as complete.
+Use the sections relevant to the artifact under review. Record any unmet check with its evidence and impact.
 
 ## Trigger Check
 
@@ -16,12 +16,11 @@ Run this checklist before accepting an operational plan as complete.
 ## Plan Check
 
 - [ ] Safe drafts have numbered steps; `BLOCKED`/`ABORT` plans contain unblock conditions, not executable deployment steps.
-- [ ] Inline or wrapped conditional abort instructions are not state declarations; bare/colon `ABORT`/`BLOCKED` and `status: blocked` still enforce the blocked-plan gate.
-- [ ] Drafting/reviewing a plan does not require execution approval or execute commands; material user decisions use `clarify-change`.
+- [ ] A conditional abort instruction is distinct from a plan already marked blocked.
 - [ ] Each step has an owner or tool.
 - [ ] Staging precedes production for any behavioral change.
 
-## Checks Check
+## Verification
 
 - [ ] Every check is a concrete, executable command or observable state.
 - [ ] Pre- and post-conditions are both represented.
@@ -36,7 +35,7 @@ Run this checklist before accepting an operational plan as complete.
 - [ ] Human approval is required before any production deployment.
 - [ ] Human approval is required before any destructive operation.
 - [ ] Human approval is required before any irreversible rollback.
-- [ ] Matching step-specific grants are reused through `workflow-authorization`, not re-asked; a generic approval cannot replace another step's grant.
+- [ ] Each approval applies to the actual target and step. Changed actions have been reviewed again.
 - [ ] Automatic safety/evidence review remains blocking when safeguards fail, regardless of permission. Unrun checks are not passing.
 
 ## Error Format

@@ -1,20 +1,8 @@
-# Rule: Flaky Test Reduction
+# Flaky Test Reduction
 
-> Impact: high
-
-## Description
-
-Treat flakiness as a product defect in the test system and reduce it by isolating non-determinism, retries of last resort, and root-cause tracking.
-
-## Apply When
-
-- Existing tests are unreliable or hard to trust.
+Capture the failing seed, execution order, time zone and shared fixture state. Compare an isolated run with a suite run, changing one variable at a time. If a temporary retry is necessary, record the original failure and the condition for removing the retry.
 
 ## Checks
 
 - MUST identify the source of non-determinism before adding retries.
 - Prefer deterministic fixtures, cleanup, and synchronization.
-
-## Anti-Pattern
-
-Masking flaky behavior with broad retries while the underlying instability remains.

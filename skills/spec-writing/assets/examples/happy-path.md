@@ -15,7 +15,7 @@ Product manager says: "We need a user password reset flow via email."
 
 ```text
 spec:
-- goal: allow authenticated users to reset their password via a time-limited email link
+- goal: allow users who forgot their password to reset their password via a time-limited email link
 - scope:
   - IN: request reset link, send email, validate token, set new password
   - OUT: social login recovery, admin-initiated reset, SMS recovery
@@ -48,7 +48,7 @@ open_questions:
 - All requirements are testable (no "should" or vague language).
 - All AC follow GIVEN/WHEN/THEN.
 - Security gates are explicit.
-- The unresolved unregistered-email decision is a blocker for readiness and uses `clarify-change`, not an invented policy. Serialization below remains a draft until that decision is settled.
+- Keep the serialized spec in draft until the user decides how to handle unregistered email addresses.
 
 ## OpenSpec Serialization (same spec, different output_format)
 

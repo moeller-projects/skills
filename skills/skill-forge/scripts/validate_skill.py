@@ -106,13 +106,8 @@ def _minimal_yaml(raw):
                         "install PyYAML for YAML escape decoding"
                     ) from exc
             return value[1:-1].replace("''", "'")
-        if value.startswith(("[", "{", "- ")) or value in {
-            "true", "false", "null", "~"
-        } or re.fullmatch(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)", value):
-            raise ValueError(
-                f"Unsupported YAML type/syntax on line {line_no}; "
-                "install PyYAML for non-string frontmatter values"
-            )
+        if re.search(r":(?:\s|$)|(?:^|\s)#", value):
+            raise ValueError(f"Quote YAML value containing a mapping or comment on line {line_no}")
         return value
 
     while i < len(lines):

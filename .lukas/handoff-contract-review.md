@@ -25,7 +25,6 @@ risk:
 
 ## Reviewed state and method
 
-- Workspace: `C:/Users/Lukasvonlaekkeraicom/.t3/worktrees/skills/t3-b211ff93-2d92b8381372b236`.
 - HEAD and comparison baseline: `c50e84453a7cc9862b6800553b819333be667f01`.
 - Scope: the full tracked diff against that commit (43 files), plus the untracked `skills/concise-output/evals/evals.json`.
 - Requirements source: the complete confirmed `.lukas/handoff-contract-analysis.md`. Its earlier source line numbers were treated as historical references and resolved against current files.

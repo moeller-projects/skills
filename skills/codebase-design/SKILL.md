@@ -1,13 +1,12 @@
 ---
 name: codebase-design
-description: Shared vocabulary and discipline for designing deep modules — a lot of behavior behind a small interface, placed at a clean seam, testable through that interface. Use when designing or improving a module's interface, deciding where a test seam belongs, evaluating whether an abstraction earns its place, or making code more testable and navigable. Do not use for domain terminology (use domain-modeling) or for reviewing an existing diff (use pr-review).
+description: "Use when designing module boundaries, interfaces and test seams. For shared business vocabulary use domain-modeling."
 license: MIT
-compatibility: chatgpt, codex, claude-code, cursor, opencode
+compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Codebase Design
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Design deep modules — small interfaces over real behavior, at clean seams, testable through the interface.
-allowed-tools: read_file
 ---
 
 # Codebase Design
@@ -15,7 +14,6 @@ allowed-tools: read_file
 ## Purpose
 
 Design **deep modules**: a lot of behavior behind a small interface, placed at a clean seam, testable through that interface. The aim is leverage for callers, locality for maintainers, and testability for everyone. This skill is the shared vocabulary other skills consult — a reference, not a session to run.
-
 
 ## Vocabulary
 
@@ -48,13 +46,11 @@ Design **deep modules**: a lot of behavior behind a small interface, placed at a
 2. Sketch the smallest interface that delivers it; ask what can be hidden, not what can be exposed.
 3. Apply the deletion test and the one-adapter rule before committing to a seam.
 4. Prefer existing seams over new ones; the ideal number of seams in a codebase is small.
-5. Choose ordinary interface details from the evidence; use `clarify-change` only for unresolved user-owned behavior or constraints, then resume design without a second confirmation.
-6. Propose an ADR via `domain-modeling` only for a hard-to-reverse, surprising, real trade-off. Use `workflow-authorization` before any requested artifact edits; design discussion alone does not authorize an ADR or design-note write.
+5. Choose ordinary interface details from the evidence; ask the user only for unresolved user-owned behavior or constraints, then resume design without a second confirmation.
+6. Propose an ADR via `domain-modeling` only for a hard-to-reverse, surprising, real trade-off.
 
 ## Handoffs
 
-- Use `clarify-change` for material user decisions that remain after inspecting the design context.
-- Use `workflow-authorization` to distinguish design advice from requested artifact edits.
 - Hand off domain naming questions to `domain-modeling`.
 - Hand off the diff-level review of a designed change to `pr-review`.
 - Hand off test-at-seam design to `test-strategy` and per-test discipline to `test-driven-development`.
