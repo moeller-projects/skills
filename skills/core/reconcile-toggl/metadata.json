@@ -1,0 +1,22 @@
+{
+  "name": "reconcile-toggl",
+  "title": "Reconcile Toggl",
+  "version": "2.1.0",
+  "summary": "Compare Toggl Track with Azure DevOps activity across all branches, review daily discrepancies and apply only approved Toggl changes.",
+  "invocation": "user",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": [
+    "azure-devops",
+    "toggl-track"
+  ],
+  "optional": [
+    "azure-devops-cli"
+  ]
+}

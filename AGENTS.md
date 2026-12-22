@@ -58,7 +58,7 @@ Fix at the source. When an eval or review fails, repair the one canonical rule a
 3. Review paths, commands, links, and versions against the tree.
 
 <!-- generated:agents-validation-runners -->
-Skills with `tests/run-validation.py` are `azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `skill-forge`, `toggl-track`.
+Skills with `tests/run-validation.py` are `azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `reconcile-toggl`, `skill-forge`, `toggl-track`.
 <!-- /generated:agents-validation-runners -->
 
 Push and pull-request CI runs manifest checks, lint, Pi loading and all bundled runners.

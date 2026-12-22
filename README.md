@@ -4,13 +4,13 @@ Reusable instructions for coding agents. Each skill's `SKILL.md` describes when 
 
 ## Get started
 
-Install all 41 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
+Install all 42 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
 
 ```sh
 npx skills add moeller-projects/skills --skill '*' --agent pi --global
 ```
 
-For servers and containers, install just [core](#core). Its 30 skills include the ten workflows you start by name and all 20 model skills they require. The full installation also includes 11 [specialist skills](#specialist).
+For servers and containers, install just [core](#core). Its 31 skills include the 11 workflows you start by name and all 20 model skills they require. The full installation also includes 11 [specialist skills](#specialist).
 
 ```sh
 npx skills add https://github.com/moeller-projects/skills/tree/main/skills/core --skill '*' --agent pi --global --yes
@@ -18,7 +18,7 @@ npx skills add https://github.com/moeller-projects/skills/tree/main/skills/core 
 
 To preview the catalog, run `npx skills add moeller-projects/skills --list`. If you select individual skills, include their required skills from [catalog.json](catalog.json). The `optional` entries identify separate integrations.
 
-The ten user-invoked workflows ship with `disable-model-invocation: true` for Pi and [Claude Code](https://code.claude.com/docs/en/skills), and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for [Codex](https://developers.openai.com/codex/skills/).
+The 11 user-invoked workflows ship with `disable-model-invocation: true` for Pi and [Claude Code](https://code.claude.com/docs/en/skills), and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for [Codex](https://developers.openai.com/codex/skills/).
 
 To use the [working agreement](AGENTS.md#working-agreement) across projects, copy that section into your agent's global instructions. Place [rules](rules/) and [references](references/) beside them so the four linked guides remain accessible. Configure tool permissions separately.
 
@@ -45,6 +45,7 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [review-workitem-change](skills/core/review-workitem-change/) | You | Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts. |
 | [respond-to-pr-comments](skills/core/respond-to-pr-comments/) | You | Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies. |
 | [daily-work-review](skills/core/daily-work-review/) | You | Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions. |
+| [reconcile-toggl](skills/core/reconcile-toggl/) | You | Compare Toggl Track with Azure DevOps activity across all branches, review daily discrepancies and apply only approved Toggl changes. |
 | [interview-me](skills/core/interview-me/) | You | Resolve open decisions in a read-only interview with concrete examples and a recommendation for each question. |
 | [decision-mapping](skills/core/decision-mapping/) | You | Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification. |
 | [guided-learning](skills/core/guided-learning/) | You | Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records. |
@@ -101,6 +102,14 @@ For a focused interview, try `$interview-me Help me decide who can export custom
 
 [interview-me](skills/core/interview-me/SKILL.md) installs on its own. A single decision needs only the entrypoint. [Linked decisions](skills/core/interview-me/references/linked-decisions.md) and [conflicting sources](skills/core/interview-me/rules/source-conflicts.md) each have a separate guide.
 
+### Reconcile Toggl with Azure DevOps
+
+Try `$reconcile-toggl Review yesterday for Contoso in the Engineering workspace. My commit identity is Alex Chen <alex@example.com>. I work Mon–Fri 08:00–18:00.` The [first review](skills/core/reconcile-toggl/SKILL.md) covers one Berlin day and ends at the proposal. Later reviews default to the last seven completed days. Approve all changes, days or rows after reviewing the table. Identify deletions explicitly.
+
+The core group includes [azure-devops](skills/core/azure-devops/) and [toggl-track](skills/core/toggl-track/). Organization-wide discovery uses the separately installed `azure-devops-cli` skill. Azure DevOps stays read-only. The review lists inaccessible repositories and stops if a required capability is missing.
+
+The skill saves private review snapshots and proposals under `~/.reconcile-toggl/<workspace>-<user>/`. Use the displayed review ID to resume. The first review stays read-only. Later changes require explicit approval and a fresh local backup. For a stand-up summary and edits to descriptions only, use [daily-work-review](skills/core/daily-work-review/).
+
 ### Azure work items
 
 Run each command separately, in the same workspace or with an explicit ledger path. The default record is `.lukas/ledger-<id>.md`.
@@ -134,9 +143,9 @@ For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `
 ## Validation runners
 
 <!-- generated:readme-validation-runners -->
-Skills with `tests/run-validation.py` (6 of 41):
+Skills with `tests/run-validation.py` (7 of 42):
 
-`azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `skill-forge`, `toggl-track`.
+`azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `reconcile-toggl`, `skill-forge`, `toggl-track`.
 
 Skills without a runner (35): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `decision-mapping`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `incident-response`, `interview-me`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `session-handoff`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
 <!-- /generated:readme-validation-runners -->
