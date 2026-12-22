@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Incident Response
-  version: "4.1.0"
+  version: "4.1.1"
   summary: Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups.
 ---
 
@@ -65,7 +65,6 @@ Update the incident record after each status change. Preserve evidence and parti
 - Hand off to `operations` for permanent infrastructure, deployment, or reliability fixes once the incident is stable.
 - Hand off to `codebase-audit` for systemic code findings, or `debugging`/`test-driven-development` for a concrete permanent code fix once the fire is out.
 - Hand off to `technical-writing` when the postmortem must become a durable document for a wider audience.
-- Recommend `session-retro` for agent-environment lessons; initiation remains the human's choice.
 - Prioritize stabilization during live response without bypassing authority, rollback, security, or evidence checks.
 
 ## Error Handling

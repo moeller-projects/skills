@@ -1,7 +1,7 @@
 {
   "name": "research",
   "title": "Research",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "summary": "Investigate primary sources, return cited findings, and create a report only within the requested artifact scope.",
   "invocation": "model",
   "compatibility": [

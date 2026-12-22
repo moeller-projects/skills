@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Research
-  version: "4.0.0"
+  version: "4.0.1"
   summary: Investigate primary sources, return cited findings, and create a report only within the requested artifact scope.
   invocation: model
 ---
@@ -42,7 +42,6 @@ Every key finding MUST name its primary source. A claim no primary source could 
 ## Handoffs
 
 - Hand off decisions the findings unblock to `discovery` or `spec-writing`.
-- Recommend `guided-learning` for training-level knowledge gaps; initiation remains the human's choice.
 
 ## Error Handling
 

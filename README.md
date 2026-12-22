@@ -50,15 +50,11 @@ Retired skills stay on disk and may still activate. Check the reported list, pre
 | [branch-integration](skills/branch-integration/) | Honor the selected integration path, distinguish Git outcomes from verification, and preserve safe cleanup boundaries. |
 | [test-driven-development](skills/test-driven-development/) | Drive behavior implementation with a failing test first, then minimal passing code and refactoring; use for feature, bugfix, and behavior-change tests. |
 | [pr-body](skills/pr-body/) | Write PR bodies with the smallest clarifying visual, before/after evidence, and an honest call on what merging risks, including gaps in verification. |
-| [session-handoff](skills/session-handoff/) | Create a portable handoff document that lets a fresh agent or colleague continue work with its state, decisions, next action, and references. |
-| [session-retro](skills/session-retro/) | Turn a completed session's observed failures into improvements to the agent environment—navigation, checks, standards, tooling, and steering. |
 | [domain-modeling](skills/domain-modeling/) | Keep the project's shared language sharp; propose glossary terms and ADRs, and mutate artifacts only when explicitly requested. |
 | [codebase-design](skills/codebase-design/) | Design deep modules — small interfaces over real behavior, at clean seams, testable through the interface. |
 | [prototype](skills/prototype/) | Answer one design question with throwaway code; distinguish observed results from unrun experiments and separately scoped design capture. |
 | [research](skills/research/) | Investigate primary sources, return cited findings, and create a report only within the requested artifact scope. |
 | [setup-wizard](skills/setup-wizard/) | Turn human-only procedures into interactive bash wizards with captured values and confirmation gates. |
-| [decision-mapping](skills/decision-mapping/) | Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification. |
-| [guided-learning](skills/guided-learning/) | Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records. |
 | [daily-work-review](skills/daily-work-review/) | Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions. |
 | [toggl-track](skills/toggl-track/) | Manage Toggl Track data, reports, and webhook subscriptions through its APIs. |
 | [git-stack](skills/git-stack/) | Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR. |
@@ -120,11 +116,11 @@ These commands replace `implement-workitem`. Retire its installed copy after pre
 ## Validation runners
 
 <!-- generated:readme-validation-runners -->
-Skills with `tests/run-validation.py` (6 of 42):
+Skills with `tests/run-validation.py` (6 of 38):
 
 `azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `skill-forge`, `toggl-track`.
 
-Skills without a runner (36): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `decision-mapping`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `incident-response`, `interview-me`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `session-handoff`, `session-retro`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
+Skills without a runner (32): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `incident-response`, `interview-me`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
 <!-- /generated:readme-validation-runners -->
 
 [CI](.github/workflows/validate.yml) checks generated files, lints with PyYAML and the fallback parser, loads every skill with Pi 1.10.0 and runs the bundled offline checks on pushes and pull requests. Run a specific suite with `python skills/<name>/tests/run-validation.py`. Packaging checks in `skill-forge` use the optional `--include-packaging` flag.

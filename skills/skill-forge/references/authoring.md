@@ -53,8 +53,7 @@ validators inspect the full relevant payload, not a shortened chat summary.
 Specify inline-only versus a permitted output path in actual agent dispatches,
 with accessible task/spec sections, workspace/revision, relevant constraints,
 return contract, and resume point. Preserve source-specific artifact locations
-and user-only invocation boundaries; saving a report is not invoking
-`session-handoff`.
+and user-only invocation boundaries.
 
 Treat default assistant-output changes as potential compatibility changes even
 when a CLI/schema stays stable. Update affected callers/examples/evaluations and

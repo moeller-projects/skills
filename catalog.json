@@ -50,14 +50,6 @@
     "debugging": {
       "requires": []
     },
-    "decision-mapping": {
-      "requires": [
-        "discovery",
-        "domain-modeling",
-        "prototype",
-        "research"
-      ]
-    },
     "discovery": {
       "requires": [
         "domain-modeling"
@@ -83,11 +75,6 @@
     },
     "git-worktrees": {
       "requires": []
-    },
-    "guided-learning": {
-      "requires": [
-        "research"
-      ]
     },
     "incident-response": {
       "requires": []
@@ -177,12 +164,6 @@
         "pr-review",
         "work-item-alignment"
       ]
-    },
-    "session-handoff": {
-      "requires": []
-    },
-    "session-retro": {
-      "requires": []
     },
     "setup-wizard": {
       "requires": [
