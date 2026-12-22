@@ -1,0 +1,13 @@
+{
+  "ref": "8da121926b593553d34704f79a8a3b2c3c6e9044",
+  "model": "openai-codex/gpt-6-luna",
+  "runs": 6,
+  "method": "Pi first assistant turn, only read enabled, fresh session per prompt",
+  "baselineFix": "Quote test-strategy description",
+  "promptHashes": {
+    "old": "f3a54ed2b8f77ef8d82f08b1b52d199b762cb6dd3c082b0f4e55caf9069a1ba2",
+    "new": "f95008a68a64dfccf0f0bac609f990899e8711d9ba03df7f3c83a8459da7bcd9",
+    "empty": "609b61fb942b6388117b4501f19c1bde8be612b2593599b64029b06411c736cb"
+  },
+  "prompts": "501f865641fc29b015790ee42eb84b44d22675099baefed7fb1b1abf45434cb7"
+}

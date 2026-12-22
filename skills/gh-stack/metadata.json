@@ -1,7 +1,7 @@
 {
   "name": "gh-stack",
   "title": "GH Stack",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "summary": "Create, maintain, and merge stacked pull requests with the gh stack CLI extension.",
   "invocation": "model",
   "compatibility": [
@@ -9,16 +9,11 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
     "git-planning",
-    "stack-design",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "high",
-  "requires_network": true,
-  "maintainer": "Lukas"
+    "stack-design"
+  ]
 }

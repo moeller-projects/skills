@@ -12,9 +12,9 @@ Prioritize safe rollout, blast-radius control, health verification, and operator
 
 ## Checks
 
-- The plan MUST include staging, gating, or progressive rollout where appropriate.
+- Stage behavioral changes before production. Define entry and exit criteria, progressive rollout steps where applicable and the conditions for halting or reversing the rollout.
 - Health checks and failure signals MUST be defined.
-- Draft/review the safety plan without executing it; `workflow-authorization` handles grants at execution, including the entrypoint's production/destructive step gates. No approval substitutes for missing safety evidence.
+- Keep planning separate from execution. Approval cannot replace missing health or rollback evidence. Record the responsible operator and exact production target for each step.
 
 ## Anti-Pattern
 

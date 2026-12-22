@@ -68,6 +68,6 @@ decision:
 ## Rules
 
 - State purpose and audience before expanding any prose.
-- Apply requested targeted revisions in place and show the material diff; preserve unrelated/user-owned content. `workflow-authorization` governs unrequested wholesale replacement.
+- Apply requested targeted revisions in place and show the material diff; preserve unrelated/user-owned content.
 - List every gap explicitly; do not silently omit missing information.
 - Check every command, path, and step against source; distinguish runtime-verified results from unrun guidance and report exact gaps. Compose primitive evidence into the caller's report.

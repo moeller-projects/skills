@@ -11,7 +11,6 @@ import hashlib
 import json
 import os
 import re
-from urllib.parse import unquote
 
 import _ado_lib as lib
 
@@ -65,7 +64,7 @@ def parse_args(argv, *, writer=False):
         parsed = lib.parse_pull_request_url(values["url"])
         if parsed is None:
             raise ValueError("Invalid Azure DevOps pull request URL.")
-        target = {key: unquote(value) if isinstance(value, str) else value for key, value in parsed.items()}
+        target = parsed
     else:
         target = {key: values.get(key, os.environ.get(env, "")) for key, env in TARGET_ENV.items()}
     if any(not value for value in target.values()) or "thread_id" not in values:

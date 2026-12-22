@@ -1,6 +1,6 @@
 # Incident Response — Validation Checklist
 
-Run this checklist before accepting an incident artifact as complete.
+Use the sections relevant to the artifact under review. Record any unmet check with its evidence and impact.
 
 ## Trigger Check
 
@@ -16,7 +16,7 @@ Run this checklist before accepting an incident artifact as complete.
 ## Mitigation Check
 
 - [ ] Mitigation precedes root-cause analysis on the timeline.
-- [ ] Executed production/destructive mitigations had matching grants assessed by `workflow-authorization`; rollback/security safeguards are preserved.
+- [ ] Each production or destructive mitigation had approval and a recovery path with security safeguards.
 - [ ] One variable changed at a time; each attempt and effect recorded.
 - [ ] "No safe mitigation exists" was stated explicitly when applicable, not skipped.
 
@@ -30,7 +30,6 @@ Run this checklist before accepting an incident artifact as complete.
 - [ ] Updates state impact, current action, and next update time.
 - [ ] Suspected causes are labeled suspected; no blame appears anywhere.
 - [ ] Published external communications had an exact audience/channel/payload grant; a draft was not treated as publication.
-- [ ] Material human choices use `clarify-change`, not an ad hoc approval/interview loop.
 
 ## Closure Check
 

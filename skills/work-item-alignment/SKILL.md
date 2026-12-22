@@ -1,19 +1,18 @@
 ---
 name: work-item-alignment
-description: "Trace work-item requirements and acceptance criteria through specs, tasks, code, and observed checks. Use when authoring or reviewing a work-item change, reconciling source updates, assessing scope-owner acknowledgment, or preparing publication/spec sync/archive. Do not treat agreement with a rewritten spec or a passing checklist as proof of source fulfillment."
+description: "Use when tracing work-item criteria to specs, tasks, code and checks or verifying scope changes. For fetching tickets use azure-devops."
 license: MIT
-compatibility: chatgpt, codex, claude-code, cursor, opencode
+compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Work Item Alignment
-  version: "1.0.0"
+  version: "2.0.0"
   summary: Preserve authoritative work-item scope, bidirectional traceability, current source evidence, and honest per-criterion fulfillment.
   invocation: model
 ---
 
 # Work Item Alignment
 
-Own the work-item-specific evidence discipline. Keep generic completion proof in
-`verification-before-completion` and execution/permission handling with the caller.
+Trace each requirement to its source, implementation and observed checks. Record gaps alongside each criterion.
 
 ## Workflow
 

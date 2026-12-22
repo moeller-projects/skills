@@ -1,7 +1,7 @@
 {
   "name": "guided-learning",
   "title": "Guided Learning",
-  "version": "2.0.0",
+  "version": "3.0.1",
   "summary": "Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records.",
   "invocation": "user",
   "compatibility": [
@@ -9,15 +9,10 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
-    "research",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "low",
-  "requires_network": false,
-  "maintainer": "Lukas"
+    "research"
+  ]
 }

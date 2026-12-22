@@ -13,7 +13,7 @@ End with a recommendation that is specific enough to decide on, including the re
 ## Checks
 
 - MUST state the recommended path and why it is preferred now.
-- Include concrete next steps and unresolved blockers; use `clarify-change` for human decisions and `workflow-authorization` for execution permissions.
+- Include concrete next steps, blockers and the owner of any remaining decision. Distinguish the choice of direction from permission to execute it.
 - Return settled decisions to the active caller; do not add a generic confirmation gate.
 
 ## Anti-Pattern

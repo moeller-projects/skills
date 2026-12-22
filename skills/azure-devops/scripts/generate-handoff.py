@@ -29,7 +29,7 @@ def main(argv: list[str]) -> int:
         print("usage: generate-handoff.py [--pull-request-url URL] [--organization ORG] [--project PROJECT] [--repository-id ID] [--pull-request-id ID] [--work-item-id ID] [--mode MODE]")
         return 0
     script_dir = Path(__file__).resolve().parent
-    pull_request_url = ""
+    pull_request_url = None
     organization = os.environ.get("ADO_ORGANIZATION", "")
     project = os.environ.get("ADO_PROJECT", "")
     repository_id = os.environ.get("ADO_REPOSITORY_ID", "")
@@ -45,7 +45,10 @@ def main(argv: list[str]) -> int:
                 print(f"Unknown argument: {arg}", file=sys.stderr)
                 return 1
             value = argv[i + 1]
-            if arg == "--pull-request-url": pull_request_url = value
+            if arg == "--pull-request-url":
+                if pull_request_url is not None:
+                    lib.emit_error("PARSE_FAILED", "parse", "Duplicate PR URL.", "Supply only one --pull-request-url.")
+                pull_request_url = value
             elif arg == "--organization": organization = value
             elif arg == "--project": project = value
             elif arg == "--repository-id": repository_id = value
@@ -56,15 +59,22 @@ def main(argv: list[str]) -> int:
         else:
             print(f"Unknown argument: {arg}", file=sys.stderr)
             return 1
-    if pull_request_url:
+    if pull_request_url is not None:
         parsed = lib.parse_pull_request_url(pull_request_url)
         if parsed is None:
             lib.emit_blocker("INVALID_PR_URL", [lib.PR_URL_HINT], "Provide a valid Azure DevOps pull request URL or explicit identifiers.")
-        if not organization: organization = parsed["organization"]
-        if not project: project = parsed["project"]
-        if not repository_id: repository_id = parsed["repository_id"]
-        if not pull_request_id: pull_request_id = str(parsed["pull_request_id"])
+        organization = parsed["organization"]
+        project = parsed["project"]
+        repository_id = parsed["repository_id"]
+        pull_request_id = str(parsed["pull_request_id"])
     if not mode:
+        # A supplied target must not pick up a second, unrelated source from the shell.
+        explicit_pr = pull_request_url is not None or "--pull-request-id" in argv
+        explicit_item = "--work-item-id" in argv
+        if explicit_pr and not explicit_item:
+            work_item_id = ""
+        elif explicit_item and not explicit_pr:
+            pull_request_id = ""
         if work_item_id and pull_request_id: mode = "work-item-plus-pr-comments"
         elif work_item_id: mode = "work-item"
         elif pull_request_id: mode = "pr-comments"
@@ -138,8 +148,8 @@ def main(argv: list[str]) -> int:
                     print(result.stderr, file=sys.stderr)
                 comments_file.unlink(missing_ok=True)
         args = [sys.executable, str(script_dir / "emit-handoff.py"), "--mode", mode, "--organization", organization, "--project", project, "--repository-id", repository_id]
-        if work_item_id: args += ["--work-item-id", work_item_id]
-        if pull_request_id: args += ["--pull-request-id", pull_request_id]
+        args += ["--work-item-id", "null" if mode == "pr-comments" else work_item_id or "null"]
+        args += ["--pull-request-id", "null" if mode == "work-item" else pull_request_id or "null"]
         if work_item_file: args += ["--work-item-file", work_item_file]
         if pr_comments_file: args += ["--pr-comments-file", pr_comments_file]
         for warning in warnings:

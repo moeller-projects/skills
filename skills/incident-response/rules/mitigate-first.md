@@ -13,7 +13,7 @@ Stop the bleeding before diagnosing the wound. Root-cause analysis during an act
 ## Checks
 
 - A mitigation (rollback, flag, failover, rate limit) is attempted or explicitly ruled out before root-cause work begins.
-- Prefer reversible mitigations with recorded rollback/security safeguards; use `workflow-authorization` and the entrypoint's execution-time production/destructive gates, not urgency as authority.
+- Prefer reversible mitigations. Record the target, rollback path, security safeguards and stop condition. Check production approval even during an urgent incident.
 - Only one mitigation variable changes at a time.
 
 ## Anti-Pattern

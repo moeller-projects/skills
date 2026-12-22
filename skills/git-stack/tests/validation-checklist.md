@@ -11,7 +11,7 @@
 - [ ] Layers have one concern each, named `stack/<topic>/<n>-<concern>` or the repository's convention.
 - [ ] No branch is named `stack/<topic>` itself.
 - [ ] Each layer was branched from the one below, and layer 1 from the remote trunk.
-- [ ] The remote was resolved from evidence; only genuinely ambiguous targets needed `clarify-change`.
+
 - [ ] Each side effect has a matching grant; implementation alone did not authorize publishing, landing, cleanup, or execution.
 
 ## PR Check

@@ -2,14 +2,14 @@
 
 ## Default Flow
 
-1. Read settled scope, success bar, and constraints without reconfirming them. Investigate facts and route material unresolved human choices through `clarify-change` before planning dependent tasks.
+1. Read settled scope, success bar, and constraints without reconfirming them. Investigate the facts and ask the user about any remaining decisions that affect dependent tasks before planning them.
 2. Break work into vertical slices — each independently shippable end-to-end.
 3. Map hard dependencies (blockers) and soft dependencies (ordering preferences) separately.
-4. Assign S / M / L estimates; mark `estimate_reliability: low` wherever understanding is incomplete.
+4. Size understood tasks S / M / L. Mark incomplete understanding with `estimate_reliability: low`. Keep blocked estimates pending.
 5. Define a concrete `done_when` condition for every task.
 6. Collect all unknowns with owner names into the unknowns section.
 7. Trace the critical path through the dependency graph.
-8. List validation steps for the full delivery, not just individual tasks. They are planned checks, not permission to run tests/builds/restores; use `workflow-authorization` for execution.
+8. List validation steps for the full delivery, not just individual tasks.
 9. For work-item plans, carry `work-item-alignment` source IDs, acknowledged deltas, and planned evidence into this same task artifact/report.
 
 ## Spike Path

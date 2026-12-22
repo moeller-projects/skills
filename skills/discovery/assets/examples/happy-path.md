@@ -10,7 +10,7 @@ Developer asks: "We need to add real-time notifications to our app. Not sure how
 - Scale: ~5000 concurrent users.
 - Infra: single EC2 instance, no message broker yet.
 - Team: 2 engineers, 2-week sprint capacity.
-- Existing brief and `clarify-change` decisions: one-way notifications must arrive within 2 seconds; offline persistence remains undecided. No implementation/experiment execution grant.
+- Existing brief and the user decisions: one-way notifications must arrive within 2 seconds; offline persistence remains undecided. No implementation/experiment execution grant.
 
 ## Expected Output
 
@@ -49,7 +49,7 @@ recommendation:
 
 next:
 - planned only: spike SSE implementation with EventSource on frontend (1 day); execution permission is missing
-- open: use clarify-change for offline delivery/persistence policy, then return to the caller; do not reconfirm the one-way or latency decisions
+- open: resolve offline delivery/persistence policy, then return to the caller; do not reconfirm the one-way or latency decisions
 ```
 
 ## Why This Is Correct
@@ -58,4 +58,4 @@ next:
 - Assumptions audited with risk if wrong.
 - Three materially different options, each with pros/cons/cost.
 - Recommendation includes a blind spot.
-- The remaining persistence decision goes to `clarify-change`; settled requirements are not re-asked and the spike is not silently executed.
+- The remaining persistence decision goes to the user; settled requirements are not re-asked and the spike is not silently executed.

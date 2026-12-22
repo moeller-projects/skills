@@ -19,4 +19,4 @@ agent_artifacts:
 - <artifact> — <how to use it>
 ```
 
-The validator checks each section locally. It does not accept JSON, global counts, generic filler, or an absence marker mixed with substantive entries.
+Review each section on its own. Avoid generic filler or mixing absence markers with substantive entries.

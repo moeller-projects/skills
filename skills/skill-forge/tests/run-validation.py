@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Exercise frontmatter, manifest, discovery, and optional packaging behavior.
 
-Run only with explicit test authorization. --include-packaging additionally
-requires explicit packaging authorization and creates disposable archives.
+The optional --include-packaging flag creates disposable archives.
 """
 
 import importlib.util
@@ -14,6 +13,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
 SCRIPTS = SKILL_DIR / "scripts"
@@ -63,6 +63,19 @@ class ForgeValidationTests(unittest.TestCase):
 
     def report(self):
         return validator.validate_skill(self.skill)
+
+    def test_plain_yaml_separators(self):
+        for value in ("Plan coverage: select levels", "Read ticket #42"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    validator._minimal_yaml("description: " + value)
+                for quote in ("'", '"'):
+                    raw = "description: " + quote + value + quote
+                    self.assertEqual(validator._minimal_yaml(raw)["description"], value)
+        self.assertEqual(validator._minimal_yaml("url: https://example.org/#intro")["url"],
+                         "https://example.org/#intro")
+        with self.assertRaises(ValueError):
+            validator.parse_frontmatter("---\ndescription: Plan coverage: select levels\n---\n")
 
     def test_valid_manifest_and_conditional_resources(self):
         for folder in ("rules", "tests", "evals"):
@@ -157,7 +170,6 @@ class ExplicitDependencyTests(unittest.TestCase):
             "leaf-skill": "model", "mentioned-skill": "model", "user-flow": "user",
         }
         self.catalog = {}
-        self.capabilities = {}
         for name, invocation in self.invocations.items():
             directory = self.root / "skills" / name
             directory.mkdir(parents=True)
@@ -167,14 +179,13 @@ class ExplicitDependencyTests(unittest.TestCase):
                 '---\n# Fixture\n\n## Handoffs\n\n- Use `mentioned-skill` as an example, not a dependency declaration.\n',
                 encoding="utf-8",
             )
-            self.catalog[name] = {"type": "rule", "risk_level": "low", "requires_network": False,
-                                  "maintainer": "Test", "requires": []}
+            self.catalog[name] = {"requires": []}
         self.catalog["consumer-skill"]["requires"] = ["needed-skill"]
         self.catalog["needed-skill"]["requires"] = ["leaf-skill"]
         self.save_manifests()
 
     def save_manifests(self):
-        (self.root / "catalog.json").write_text(json.dumps({"skills": self.catalog, "capabilities": self.capabilities}), encoding="utf-8")
+        (self.root / "catalog.json").write_text(json.dumps({"skills": self.catalog}), encoding="utf-8")
         for name, block in self.catalog.items():
             directory = self.root / "skills" / name
             manifest = manifests.build_manifest(directory, block, self.invocations)
@@ -217,62 +228,150 @@ class ExplicitDependencyTests(unittest.TestCase):
         path.write_text(json.dumps(manifest), encoding="utf-8")
         self.assertTrue(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
 
-    def add_routing_registry(self):
-        directory = self.root / "skills" / "skill-routing"
-        directory.mkdir()
-        template = (self.root / "skills" / "consumer-skill" / "SKILL.md").read_text(encoding="utf-8")
-        (directory / "SKILL.md").write_text(template.replace("consumer-skill", "skill-routing"), encoding="utf-8")
-        self.invocations["skill-routing"] = "model"
-        self.catalog["skill-routing"] = {**self.catalog["consumer-skill"], "requires": ["needed-skill"]}
-        self.capabilities = {"example.resolve": [{"skill": "mentioned-skill"}],
-                             "example.user": [{"skill": "user-flow"}]}
+    def test_external_skill_declaration_matches_references(self):
+        path = self.root / "skills/consumer-skill/SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8") + "Optional `skill://extra-tool`.\n", encoding="utf-8")
+        self.assertTrue(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
+        self.catalog["consumer-skill"]["optional"] = ["extra-tool"]
         self.save_manifests()
-        path = directory / "assets" / "routes.json"
-        path.parent.mkdir()
-        path.write_text(manifests.manifest_text(manifests.build_routing_registry(self.capabilities, self.invocations)), encoding="utf-8")
-        return path
+        self.assertFalse(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
 
-    def test_capability_registry_keeps_user_invocation_and_does_not_replace_dependencies(self):
-        self.add_routing_registry()
-        registry = manifests.build_routing_registry(self.capabilities, self.invocations)
-        self.assertEqual(registry["skills"]["user-flow"]["invocation"], "user")
-        self.assertEqual(set(registry["skills"]), {"mentioned-skill", "user-flow"})
-        self.assertEqual(manifests.build_manifest(self.root / "skills" / "skill-routing",
-                         self.catalog["skill-routing"], self.invocations)["requires"], ["needed-skill"])
+    def install(self, destination, *args, expected=0):
+        report = self.install_report(destination, *args, expected=expected)
+        return {r["skill"]: r["status"] for r in report["results"]}
 
-    def test_invalid_or_overlapping_capability_registrations_are_rejected(self):
-        for capabilities in (None, {}, {"not-a-capability": [{"skill": "needed-skill"}]},
-                             {"example.resolve": []}, {"example.resolve": [{"skill": "missing-skill"}]},
-                             {"example.resolve": [{"skill": "needed-skill", "when": {"forge": True}}]},
-                             {"example.resolve": [{"skill": "needed-skill", "priority": 1}]},
-                             {"example.resolve": [{"skill": "needed-skill"}, {"skill": "leaf-skill"}]},
-                             {"example.resolve": [{"skill": "needed-skill", "when": {"forge": "github"}},
-                                                  {"skill": "leaf-skill", "when": {"stacked_prs": "enabled"}}]},
-                             {"example.resolve": [{"skill": "skill-routing"}]}):
-            with self.subTest(capabilities=capabilities):
-                with self.assertRaises(ValueError):
-                    manifests.build_routing_registry(capabilities, {**self.invocations, "skill-routing": "model"})
+    def install_report(self, destination, *args, expected=0):
+        proc = subprocess.run([sys.executable, "-B", str(INSTALLER_PATH), "--root", str(self.root),
+                               "--dest", str(destination), "--json", *args],
+                              capture_output=True, text=True, timeout=30)
+        self.assertEqual(proc.returncode, expected, proc.stderr)
+        return json.loads(proc.stdout)
 
-    def test_capability_lint_detects_bundle_drift_but_does_not_require_universal_routing(self):
-        path = self.add_routing_registry()
-        checks = {"capability-registry", "graph-cycle", "graph-user-invoked-handoff"}
-        self.assertFalse(repo_lint.lint(self.root, checks).findings)
-        path.write_text("{}", encoding="utf-8")
-        self.assertTrue(repo_lint.lint(self.root, {"capability-registry"}).findings)
-        path.unlink()
-        self.assertTrue(repo_lint.lint(self.root, {"capability-registry"}).findings)
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_upgrade_all_is_previewable_and_reports_retired_skills(self):
+        dest = self.root / "installed"
+        source = self.root / "skills/user-flow"
+        (source / "old.md").write_text("obsolete")
+        self.install(dest, "--harness", "pi", "--apply")
+        retired = dest / "workflow-authorization"
+        retired.mkdir()
+        (retired / "SKILL.md").write_text("preserve")
+        (dest / "unrelated").mkdir()
+        (source / "old.md").unlink()
+        (source / "new.md").write_text("new")
+        args = ("--upgrade", "--harness", "codex")
+        preview = self.install_report(dest, *args)
+        self.assertIn("AGENTS.md", preview["reminder"])
+        self.assertEqual(preview["retired"], ["workflow-authorization"])
+        self.assertTrue((dest / "user-flow/old.md").exists())
+        self.assertFalse((dest / "user-flow/new.md").exists())
+        self.assertEqual(self.install(dest, *args, "--apply")["user-flow"], "written")
+        self.assertEqual(self.install_report(dest, "--upgrade")["harness"], "codex")
+        self.assertEqual((retired / "SKILL.md").read_text(), "preserve")
+        self.assertFalse((dest / "user-flow/old.md").exists())
+        self.assertTrue((dest / "user-flow/agents/openai.yaml").exists())
+        self.assertNotIn("disable-model-invocation", (dest / "user-flow/SKILL.md").read_text())
+        self.assertEqual((dest / "user-flow/new.md").read_text(), "new")
+        self.assertEqual(set(self.install(dest, *args, "--apply").values()), {"unchanged"})
 
-    @unittest.skipIf(installer is None, "repository installer is not bundled with a standalone skill")
-    def test_router_install_carries_the_registry_without_installing_recommendations(self):
-        self.add_routing_registry()
-        skills = installer.load_skills(self.root)
-        self.assertEqual(installer.closure(["skill-routing"], skills), ["leaf-skill", "needed-skill", "skill-routing"])
-        destination = self.root / "installed"
-        installer.copy_skill("skill-routing", skills, destination, "pi", False)
-        self.assertTrue((destination / "skill-routing" / "assets" / "routes.json").is_file())
-        self.assertNotIn("disable-model-invocation", (destination / "skill-routing" / "SKILL.md").read_text(encoding="utf-8"))
-        self.assertFalse((destination / "mentioned-skill").exists())
-        self.assertFalse((destination / "user-flow").exists())
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_identical_untracked_copy_gets_file_hashes_on_apply_only(self):
+        dest = self.root / "installed"
+        args = ("--skill", "user-flow", "--harness", "pi")
+        self.install(dest, *args, "--apply")
+        flow = dest / "user-flow"
+        receipt = flow / installer.RECEIPT
+        receipt.unlink()
+        self.assertEqual(self.install(dest, *args), {"user-flow": "would-track"})
+        self.assertFalse(receipt.exists())
+        self.assertEqual(self.install(dest, *args, "--apply"), {"user-flow": "tracked"})
+        self.assertEqual(installer.read_receipt(flow)["files"], installer.hashes(installer.installed_files(flow)))
+        self.assertEqual(self.install(dest, "--upgrade", "--skill", "user-flow"), {"user-flow": "unchanged"})
+
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_legacy_upgrade_checks_the_whole_release_before_adoption(self):
+        skill = self.root / "installed" / "user-flow"
+        skill.mkdir(parents=True)
+        old = {Path("SKILL.md"): b"---\nname: user-flow\n---\nold\n", Path("rules.md"): b"previous\n"}
+        release = {"fixture": {skill.name: [installer.legacy_digest(old)]}}
+        (self.root / "legacy-installs.json").write_text(json.dumps(release), encoding="utf-8")
+        for path, data in old.items():
+            (skill / path).write_bytes(data.replace(b"\n", b"\r\n"))
+        with patch.object(installer, "SCRIPT_DIR", self.root):
+            current = installer.installed_files(skill)
+            self.assertEqual(installer.upgrade_conflicts(skill.name, skill, current), [])
+            for path in old:
+                edited = {**current, path: b"my edits"}
+                self.assertTrue(installer.upgrade_conflicts(skill.name, skill, edited))
+            self.assertTrue(installer.upgrade_conflicts(skill.name, skill, {Path("SKILL.md"): old[Path("SKILL.md")]}))
+
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_upgrade_detects_edits_deletions_additions_and_unknown_copies(self):
+        for case in ("edit", "delete", "extra", "untracked", "bad-receipt"):
+            with self.subTest(case=case):
+                dest = self.root / case
+                args = ("--skill", "consumer-skill")
+                self.install(dest, *args, "--apply")
+                source = self.root / "skills/consumer-skill/SKILL.md"
+                source.write_text(source.read_text() + "\nrevision")
+                leaf = dest / "leaf-skill"
+                doc = leaf / "SKILL.md"
+                if case == "delete":
+                    doc.unlink()
+                elif case == "extra":
+                    (leaf / "mine.txt").write_text("local")
+                else:
+                    doc.write_text("local")
+                if case == "untracked":
+                    (leaf / installer.RECEIPT).unlink()
+                if case == "bad-receipt":
+                    (leaf / installer.RECEIPT).write_text("{")
+                def snapshot():
+                    return {p: p.read_bytes() for p in dest.rglob("*") if p.is_file()}
+                before = snapshot()
+                result = self.install(dest, *args, "--upgrade", "--apply", expected=1)
+                self.assertIn(result["leaf-skill"], {"error", "conflict"})
+                self.assertEqual(result["consumer-skill"], "blocked")
+                self.assertEqual(before, snapshot())
+
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_second_install_and_force_preserve_shared_dependency(self):
+        dest = self.root / "installed"
+        self.catalog["user-flow"]["requires"] = ["needed-skill"]
+        self.save_manifests()
+        self.install(dest, "--skill", "user-flow", "--apply")
+        result = self.install(dest, "--skill", "consumer-skill", "--apply")
+        self.assertEqual(result, {"needed-skill": "unchanged", "leaf-skill": "unchanged",
+                                  "consumer-skill": "written"})
+        local = dest / "leaf-skill" / "SKILL.md"
+        local.write_text("local edits", encoding="utf-8")
+        target = dest / "consumer-skill" / "SKILL.md"
+        target.write_text("old", encoding="utf-8")
+        result = self.install(dest, "--skill", "consumer-skill", "--apply", "--force", expected=1)
+        self.assertEqual(result["leaf-skill"], "conflict")
+        self.assertEqual(result["consumer-skill"], "blocked")
+        self.assertEqual(local.read_text(encoding="utf-8"), "local edits")
+        self.assertEqual(target.read_text(encoding="utf-8"), "old")
+        self.assertNotIn("written", result.values())
+
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_harness_overlays_are_user_only(self):
+        for harness in installer.HARNESSES:
+            with self.subTest(harness=harness):
+                dest = self.root / harness
+                args = ["--harness", harness, "--skill", "user-flow", "--skill", "consumer-skill"]
+                self.install(dest, *args)
+                self.assertFalse(dest.exists())
+                self.install(dest, *args, "--apply")
+                self.assertEqual(set(self.install(dest, *args, "--apply").values()), {"unchanged"})
+                for name in ("user-flow", "consumer-skill", "leaf-skill"):
+                    text = (dest / name / "SKILL.md").read_text(encoding="utf-8")
+                    self.assertEqual("disable-model-invocation: true" in text,
+                                     name == "user-flow" and harness in ("pi", "claude-code"))
+                    policy = dest / name / "agents/openai.yaml"
+                    self.assertEqual(policy.exists(), name == "user-flow" and harness == "codex")
+                    if policy.exists():
+                        self.assertEqual(policy.read_text(encoding="utf-8"), "policy:\n  allow_implicit_invocation: false\n")
 
     @unittest.skipIf(installer is None, "repository installer is not bundled with a standalone skill")
     def test_reinstall_replaces_stale_pi_user_invocation_overlay(self):
@@ -290,6 +389,6 @@ class ExplicitDependencyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     if "--help" in sys.argv:
-        print("Usage: python tests/run-validation.py [--include-packaging]\nTests require authorization; packaging additionally requires its own authorization.")
+        print("Usage: python tests/run-validation.py [--include-packaging]\nPackaging is optional.")
     else:
         unittest.main(argv=[sys.argv[0]], verbosity=2)

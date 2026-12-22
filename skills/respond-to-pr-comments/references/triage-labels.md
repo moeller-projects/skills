@@ -7,7 +7,7 @@
 | `fix-recommended` | An in-scope fix is still needed. | `fix-recommended` | Record the plan. In a full run, include authorized fixes without asking the user to accept each finding. Update the label and verdict as work is completed. |
 | `accept` | This run applied a fix or published a verified pre-existing local fix. | `accepted` | Describe the fix and cite its commit in the reply. |
 | `push-back` | The finding is disputed on technical grounds. | `declined` | Explain the rationale and distinguish an agreed decision from an open disagreement. |
-| `unclear` | The request is ambiguous or decisive evidence is unavailable. | `clarification-needed` | Investigate and record the gap. Use `clarify-change` for a user decision or draft a separately authorized question when the reviewer can resolve it. |
+| `unclear` | The request is ambiguous or decisive evidence is unavailable. | `clarification-needed` | Investigate and record the gap. If the comment remains ambiguous, draft a specific question for the reviewer and include it in the reply preview. |
 | `answer` | Reviewer asked a question and no code change is needed. | `answered` | Answer with code or documentation evidence. |
 | `already-fixed` | The PR already contained the verified fix at triage. | `accepted` | Cite the verified commit without claiming a new change. |
 | `out-of-scope` | Valid feedback falls outside this PR. | `declined` | Explain the boundary and any agreed disposition. Creating a follow-up needs its own grant. |
@@ -31,7 +31,7 @@ Read the current tip of `pull_request.source_branch` from the PR's verified sour
 
 - Sort comments by `comment_id` and inspect the full conversation.
 - Identify the PR author by matching `author_id` to `pull_request.created_by.id`; display names are not reliable identity keys.
-- If either stable identity is absent, inspect available metadata; otherwise leave the speaker unknown and thread unclassified. Use `clarify-change` only when unavailable user-owned context must be supplied.
+- If either stable identity is absent, inspect available metadata; otherwise leave the speaker unknown and thread unclassified.
 - Before routine skipping, reserve explicitly selected status-only recovery thread IDs. Refresh them, verify any claimed prior reply by stable comment/author ID and content against fresh ADO data, and route eligible ones to status-only preview without another reply. A previous-session record proves neither current state nor current write permission. Deleted/system-only threads stay ineligible.
 - Treat API `active|pending` as unresolved and `fixed|wontFix|closed|byDesign` as terminal; Azure DevOps owns enum normalization. Unknown state blocks dependent decisions.
 - For unresolved threads, if the PR author is the latest meaningful speaker and no reviewer followed up, label `awaiting-reviewer`, except for explicitly selected, verified recovery actions.
@@ -43,7 +43,7 @@ Read the current tip of `pull_request.source_branch` from the PR's verified sour
 
 Before the publication preview, capture a canonical expected snapshot through `azure-devops` `scripts/fetch-pr-comments.py --thread-id <id>` with the verified PR target, and compare it with the conversation used for triage. If it differs, re-triage before previewing. Keep its file in OS temp storage. After approval, immediately before each reply POST, re-fetch that exact thread and compare its meaningful conversation/status/deletion state with the preview snapshot. An unavailable or partial refresh blocks dependent actions. The targeted snapshot/CLI contract belongs to Azure DevOps `references/write-actions.md`.
 
-If meaningful comments were added, edited, or deleted, or thread status/deletion changed, invalidate only the affected reply/status grants. Re-triage from the current conversation, skip a now-ineligible thread, or redraft, dry-run, and collect only its missing renewed approval through `workflow-authorization`. Use `clarify-change` for any remaining intent decision. Do not post an old body merely because its dry-run is unchanged. Unchanged independent threads retain approval, but each still needs its own pre-post refresh.
+If meaningful comments were added, edited, or deleted, or thread status/deletion changed, invalidate only the affected reply/status grants. Re-triage from the current conversation, skip a now-ineligible thread, or redraft, dry-run, and collect only its missing renewed approval under the working agreement. Do not post an old body merely because its dry-run is unchanged. Unchanged independent threads retain approval, but each still needs its own pre-post refresh.
 
 ## Status selection and publication
 

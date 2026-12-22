@@ -1,7 +1,7 @@
 {
   "name": "plan-execution",
   "title": "Plan Execution",
-  "version": "4.0.0",
+  "version": "5.1.0",
   "summary": "Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings.",
   "invocation": "model",
   "compatibility": [
@@ -9,22 +9,15 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
-    "concise-output",
     "debugging",
     "git-worktrees",
     "pr-review",
     "review-response",
     "test-driven-development",
-    "verification-before-completion",
-    "work-item-alignment",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "high",
-  "requires_network": false,
-  "maintainer": "Lukas"
+    "work-item-alignment"
+  ]
 }

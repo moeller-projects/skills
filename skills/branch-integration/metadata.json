@@ -1,7 +1,7 @@
 {
   "name": "branch-integration",
   "title": "Branch Integration",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "summary": "Honor the selected integration path, distinguish Git outcomes from verification, and preserve safe cleanup boundaries.",
   "invocation": "model",
   "compatibility": [
@@ -9,19 +9,12 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
     "git-planning",
     "git-worktrees",
-    "pr-body",
-    "skill-routing",
-    "verification-before-completion",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "high",
-  "requires_network": false,
-  "maintainer": "Lukas"
+    "pr-body"
+  ]
 }

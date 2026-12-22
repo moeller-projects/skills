@@ -4,7 +4,7 @@
 
 ## Description
 
-Preserve a minimal deterministic failure or the supplied failure evidence before diagnosis. `workflow-authorization` governs any new reproduction; absence of execution authority permits a labeled hypothesis, not fabricated observations.
+Preserve a minimal deterministic failure or the supplied failure evidence before diagnosis.
 
 ## Apply When
 
@@ -13,7 +13,7 @@ Preserve a minimal deterministic failure or the supplied failure evidence before
 ## Checks
 
 - Record exact command, inputs, expected and observed output, exit status, environment, and state.
-- Reuse attributable user-supplied failures without demanding a rerun; inspect source/trace context before requesting missing human decisions through `clarify-change`.
+- Reuse attributable user-supplied failures without demanding a rerun; inspect source/trace context before asking about unresolved behavior.
 - Reduce unrelated setup in authorized reproductions while preserving the failure. For intermittent failures, record available observations and varying state; leave unrun experiments explicit.
 
 ## Anti-Pattern

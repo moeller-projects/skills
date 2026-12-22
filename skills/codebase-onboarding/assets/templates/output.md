@@ -43,5 +43,5 @@ agent_artifacts:
 - State inaccessible paths explicitly; do not silently skip them.
 - Base conventions only on observed patterns, not assumptions.
 - Hotspots must have a concrete reason (high churn, cross-cutting, critical path).
-- Point to immediately usable observed artifacts; do not silently create persistent docs or execute discovered commands (`workflow-authorization`).
-- Resolve material target/audience/term decisions through `clarify-change`; label remaining evidence gaps rather than fabricating a complete map.
+- Point to immediately usable observed artifacts; do not silently create persistent docs or execute discovered commands (the working agreement).
+- Resolve material target/audience/term decisions with the user; label remaining evidence gaps rather than fabricating a complete map.

@@ -1,7 +1,7 @@
 {
   "name": "prototype",
   "title": "Prototype",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "summary": "Answer one design question with throwaway code; distinguish observed results from unrun experiments and separately scoped design capture.",
   "invocation": "model",
   "compatibility": [
@@ -9,15 +9,10 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
-    "discovery",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "low",
-  "requires_network": false,
-  "maintainer": "Lukas"
+    "discovery"
+  ]
 }

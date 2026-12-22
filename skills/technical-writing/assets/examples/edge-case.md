@@ -34,7 +34,7 @@ changes:
 gaps:
 - migration tool not identified after inspecting repository config/CI — unavailable source, not a user lookup task
 - rollback command not established from source — do not invent or execute it
-- test-environment migration policy remains material and user-owned — use clarify-change, then return to this authorized targeted update
+- test-environment migration policy remains material and user-owned — settle the policy, then return to this authorized targeted update
 
 DRAFT SKELETON (do not publish until gaps are filled):
 

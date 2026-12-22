@@ -1,7 +1,7 @@
 {
   "name": "domain-modeling",
   "title": "Domain Modeling",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "summary": "Keep the project's shared language sharp; propose glossary terms and ADRs, and mutate artifacts only when explicitly requested.",
   "invocation": "model",
   "compatibility": [
@@ -9,14 +9,8 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
-  "requires": [
-    "clarify-change",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "low",
-  "requires_network": false,
-  "maintainer": "Lukas"
+  "requires": []
 }

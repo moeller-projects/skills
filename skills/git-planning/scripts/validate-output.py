@@ -4,9 +4,63 @@
 import json
 import re
 import sys
+import shlex
 
 SECTIONS = ("context:", "branch_strategy:", "commit_plan:", "operations:", "safety_notes:", "rollback:")
-DESTRUCTIVE = ("reset --hard", "rebase", "push --force", "push -f")
+
+
+def destructive(command: str) -> bool:
+    """Recognize common Git hazards, including later commands in a shell chain."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()")
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        words = list(lexer)
+    except ValueError:
+        return True
+    for i, word in enumerate(words):
+        if word.lower() not in ("git", "git.exe"):
+            continue
+        args = []
+        for arg in words[i + 1:]:
+            if re.fullmatch(r"[;&|()]+", arg):
+                break
+            args.append(arg)
+        # Skip common global options, including ones with separate values.
+        while args and args[0].startswith("-"):
+            del args[:2 if args[0] in ("-C", "-c", "--git-dir", "--work-tree") else 1]
+        if not args:
+            continue
+        op, *args = args
+        flags = args[:args.index("--")] if "--" in args else args
+        force = any(re.fullmatch(r"-[a-zA-Z]*f[a-zA-Z]*", a) or a.split("=")[0] in
+                    ("--force", "--force-with-lease") for a in flags)
+        if op in ("rebase", "filter-branch", "filter-repo") or (op == "reset" and "--hard" in flags):
+            return True
+        if op == "worktree" and args[:1] == ["remove"] and force:
+            return True
+        if op == "reflog" and args and args[0] in ("expire", "delete", "drop") and "--dry-run" not in flags:
+            return True
+        if op == "gc" and any(a in ("--prune=now", "--prune=all") for a in flags):
+            return True
+        if op == "clean" and not any(a in ("--dry-run", "-n") for a in flags):
+            return True
+        if op == "restore":
+            short = "".join(a[1:] for a in flags if re.fullmatch(r"-[a-zA-Z]+", a))
+            staged = "--staged" in flags or "S" in short
+            if not staged or "--worktree" in flags or "W" in short or force:
+                return True
+        if op in ("checkout", "switch") and (
+                force or "--discard-changes" in flags or "--" in args or "." in args):
+            return True
+        if op == "stash" and any(a in ("clear", "drop") for a in args):
+            return True
+        if op == "push" and (force or "--mirror" in flags or "--delete" in flags or "-d" in flags
+                             or any(a.startswith(("+", ":")) for a in args)):
+            return True
+        if op == "update-ref" or (op == "branch" and (force or "-D" in flags)):
+            return True
+    return False
 
 
 def _value(block: str, field: str) -> str:
@@ -37,6 +91,8 @@ def validate(text: str) -> list[str]:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     errors: list[str] = []
     for section in SECTIONS:
+        if len(re.findall(rf"^{re.escape(section)}[ \t]*$", text, re.MULTILINE)) > 1:
+            errors.append(f"duplicate section: {section}")
         if re.search(rf"^{re.escape(section)}\s*$", text, re.MULTILINE) is None:
             errors.append(f"missing section: {section}")
         elif not _section(text, section).strip():
@@ -53,7 +109,7 @@ def validate(text: str) -> list[str]:
         label = f"commit {index}"
         _require_fields(errors, block, label, ("commit", "message", "breaking_footer"))
         message = _value(block, "message")
-        if message and not re.match(r"^[a-z]+(?:\([^)]+\))?!?: [a-z][^\n.]*$", message):
+        if message and not re.match(r"^[a-z]+(?:\([^)]+\))?!?: [a-zA-Z][^\n]*(?<!\.)$", message):
             errors.append(f"{label} message must use type(scope): imperative description without a trailing period")
         footer = _value(block, "breaking_footer")
         if not footer or (footer.lower() != "none" and not footer.startswith("BREAKING CHANGE:")):
@@ -80,7 +136,11 @@ def validate(text: str) -> list[str]:
         confirmation = _value(block, "confirmation")
         blast = _value(block, "blast_radius")
         rollback = _value(block, "rollback")
-        if any(token in command.lower() for token in DESTRUCTIVE):
+        if risk not in ("safe", "cautious", "destructive"):
+            errors.append(f"{label} invalid risk tier")
+        if len(re.findall(r"(?m)^[ \t]*command:", block)) != 1:
+            errors.append(f"{label} must contain one command")
+        if risk == "destructive" or destructive(command):
             if risk != "destructive":
                 errors.append(f"{label} unsafe history command must use risk: destructive")
             if not re.match(r"(?:REQUIRED|GRANTED):\s*\S", confirmation):

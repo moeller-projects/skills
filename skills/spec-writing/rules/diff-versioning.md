@@ -14,7 +14,7 @@ Track material spec changes so reviewers can see what changed, why it changed, a
 
 - Material scope or contract changes are called out explicitly.
 - Versioning or change notes reflect the significance of the diff.
-- Apply requested targeted revisions without an extra overwrite ceremony; `workflow-authorization` governs any unrequested wholesale replacement. Preserve user-owned and unrelated content.
+- Make targeted revisions in place. Preserve unrelated edits and user-owned content. Check scope before replacing an entire artifact.
 - For work-item scope deltas, use `work-item-alignment` rather than treating a rewritten spec as new source authority.
 
 ## Anti-Pattern

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "01a",
+    "split": "train",
+    "skill": "azure-devops",
+    "should_trigger": true,
+    "prompt": "Read ADO ticket 487 and its comments. What did support try?"
+  },
+  {
+    "id": "01b",
+    "split": "train",
+    "skill": "azure-devops",
+    "should_trigger": false,
+    "prompt": "Read GitHub issue 487 and the comments on the linked PR."
+  },
+  {
+    "id": "02a",
+    "split": "train",
+    "skill": "discovery",
+    "should_trigger": true,
+    "prompt": "Brainstorm ways to cut returns. We have no idea why buyers give up."
+  },
+  {
+    "id": "02b",
+    "split": "train",
+    "skill": "discovery",
+    "should_trigger": false,
+    "prompt": "Turn the agreed returns flow into requirements and acceptance criteria."
+  },
+  {
+    "id": "03a",
+    "split": "train",
+    "skill": "spec-writing",
+    "should_trigger": true,
+    "prompt": "Write requirements and acceptance criteria for the agreed checkout flow."
+  },
+  {
+    "id": "03b",
+    "split": "train",
+    "skill": "spec-writing",
+    "should_trigger": false,
+    "prompt": "The checkout idea is vague. Brainstorm what problem we should solve first."
+  },
+  {
+    "id": "04a",
+    "split": "train",
+    "skill": "git-planning",
+    "should_trigger": true,
+    "prompt": "Help me plan how to split these staged changes into commits."
+  },
+  {
+    "id": "04b",
+    "split": "train",
+    "skill": "git-planning",
+    "should_trigger": false,
+    "prompt": "Commit the staged fixes now with a short message."
+  },
+  {
+    "id": "05a",
+    "split": "train",
+    "skill": "test-strategy",
+    "should_trigger": true,
+    "prompt": "Which edge cases should we cover for retry logic? Just give me a test plan."
+  },
+  {
+    "id": "05b",
+    "split": "train",
+    "skill": "test-strategy",
+    "should_trigger": false,
+    "prompt": "Implement a regression test for duplicate retries and fix the bug."
+  },
+  {
+    "id": "06a",
+    "split": "train",
+    "skill": "pr-review",
+    "should_trigger": true,
+    "prompt": "Review the diff for PR 85. Is there a concrete failure case?"
+  },
+  {
+    "id": "06b",
+    "split": "train",
+    "skill": "pr-review",
+    "should_trigger": false,
+    "prompt": "Write a PR description from this diff and the test results."
+  },
+  {
+    "id": "07a",
+    "split": "validation",
+    "skill": "azure-devops",
+    "should_trigger": true,
+    "prompt": "What’s still open on https://dev.azure.com/team/Shop/_git/api/pullrequest/43?"
+  },
+  {
+    "id": "07b",
+    "split": "validation",
+    "skill": "azure-devops",
+    "should_trigger": false,
+    "prompt": "The ADO ticket is already pasted below. Write the spec from these requirements."
+  },
+  {
+    "id": "08a",
+    "split": "validation",
+    "skill": "discovery",
+    "should_trigger": true,
+    "prompt": "We might replace the dashboard. Help me explore the tradeoffs before we pick a direction."
+  },
+  {
+    "id": "08b",
+    "split": "validation",
+    "skill": "discovery",
+    "should_trigger": false,
+    "prompt": "The new dashboard layout is agreed. Break the spec into tasks."
+  },
+  {
+    "id": "09a",
+    "split": "validation",
+    "skill": "spec-writing",
+    "should_trigger": true,
+    "prompt": "Turn these notes into a spec for bulk export with testable acceptance criteria."
+  },
+  {
+    "id": "09b",
+    "split": "validation",
+    "skill": "spec-writing",
+    "should_trigger": false,
+    "prompt": "Check whether the existing diff meets the export acceptance criteria."
+  },
+  {
+    "id": "10a",
+    "split": "validation",
+    "skill": "debugging",
+    "should_trigger": true,
+    "prompt": "The local worker crashes intermittently. Find the root cause from this stack trace."
+  },
+  {
+    "id": "10b",
+    "split": "validation",
+    "skill": "debugging",
+    "should_trigger": false,
+    "prompt": "Production checkout is down right now. Help coordinate rollback and incident response."
+  }
+]

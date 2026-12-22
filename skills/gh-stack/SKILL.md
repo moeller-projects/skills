@@ -1,11 +1,11 @@
 ---
 name: gh-stack
-description: Manage stacked pull requests with the gh stack GitHub CLI extension — creating, viewing, editing, pushing, submitting, syncing, rebasing, and merging stacks of dependent branches and PRs. Use when asked to split multi-part work into reviewable branch layers, when a user mentions a stack, branch layers, dependent PRs, or gh stack, or when a gh-stack stack is checked out. Do not use for general Git history, branching, or recovery planning without gh stack (use git-planning), for stacked branches on Azure DevOps or other non-GitHub remotes (use git-stack), or for reviewing PR content (use pr-review).
+description: "Use when managing stacked pull requests on GitHub with gh stack enabled. Otherwise use git-stack."
 license: MIT
-compatibility: chatgpt, codex, claude-code, cursor, opencode
+compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: GH Stack
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Create, maintain, and merge stacked pull requests with the gh stack CLI extension.
 ---
 
@@ -15,7 +15,7 @@ metadata:
 based on the branch below it, so reviewers see only that layer's diff. Use `gh stack view --json` to
 inspect the chain. Compose `stack-design` before creating layers or changing their ownership.
 
-Use `workflow-authorization` before mutations or permission requests. Account for compound effects:
+Account for compound effects:
 `init` enables rerere, `sync` rebases and pushes, `submit` pushes and creates/updates PRs, and
 `--prune` deletes local branches. Command examples and non-interactive flags are not grants.
 
@@ -31,11 +31,11 @@ git remote -v                          # identify the intended push remote
 ```
 
 If `remote.pushDefault` is unset, resolve the intended remote from the request and repository policy;
-use `clarify-change` only if distinct plausible targets remain. Verify it exists with
+ask the user only if distinct plausible targets remain. Verify it exists with
 `git remote get-url <name>`, then pass `--remote <name>` wherever supported. Do not choose `origin`
 by convention alone or overwrite existing configuration.
 For `checkout` or `trunk` in a multiple-remote repository, an unset `remote.pushDefault` is a blocker
-because those commands lack `--remote`. Use `workflow-authorization` for the specific local config
+because those commands lack `--remote`. Review the specific local config
 change before `git config --local remote.pushDefault <resolved-name>`; an existing matching grant
 suffices. Otherwise leave configuration unchanged and block only the dependent command.
 
@@ -198,8 +198,7 @@ Open the reference whose trigger matches the task; no need to preload both.
 ## Handoffs
 
 - Use `stack-design` for tool-neutral layers and change ownership.
-- Use `workflow-authorization` for operation scope, including config, pushes, PR writes, merging, and cleanup.
-- Use `clarify-change` for a remaining material remote, scope, or recovery choice; resume this workflow afterward without repeating settled choices.
+
 - Hand off general Git history, branching, commit, rebase, and recovery planning that does not
   involve the `gh stack` CLI to `git-planning`.
 - Hand off stacked branches on Azure DevOps or plain git remotes to `git-stack`.

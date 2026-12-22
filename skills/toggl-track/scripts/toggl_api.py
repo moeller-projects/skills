@@ -22,6 +22,16 @@ SERVICES = {
 MUTATING = {"POST", "PUT", "PATCH", "DELETE"}
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never replay the authenticated request at a Location URL."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect())
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("service", choices=sorted(SERVICES), help="API service")
@@ -74,7 +84,7 @@ def main():
     headers["Authorization"] = "Basic " + credentials
     request = urllib.request.Request(url, data=body, headers=headers, method=args.method)
     try:
-        with urllib.request.urlopen(request, timeout=args.timeout) as response:
+        with OPENER.open(request, timeout=args.timeout) as response:
             payload = response.read()
             if payload:
                 sys.stdout.buffer.write(payload)

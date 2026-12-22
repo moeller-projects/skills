@@ -37,11 +37,13 @@ fields.
 
 ### 3. Context budget
 
+Trace the files needed for a routine request and for a difficult variant. Measure the catalog, selected entrypoints and actually opened resources separately. Account for other skills the workflow invokes. Preserve working examples, failure handling and manual checks when removing duplicate prose. Confirm the trigger for each moved rule still reaches it from the entrypoint.
+
 - Body >500 lines or ~5k tokens → split detail into `references/`.
 - Flag any sentence explaining things the agent already knows (what a CSV is,
   how HTTP works). Cut or compress.
 - Duplicated information across SKILL.md and references → keep one home.
-- Exhaustive edge-case coverage → trust agent judgment for rare cases.
+- Preserve rare but consequential cases in a focused resource. Give the agent a way to recognize when to open it.
 
 ### 4. Structure
 
@@ -53,10 +55,7 @@ fields.
 
 ### 5. Scripts
 
-Inspect each relevant script before choosing how to exercise it. Use
-`workflow-authorization` to classify actual effects and reuse operation grants;
-static lint is not test execution. Do not run unauthorized tests, installs,
-packaging, experiments, or writes merely because refactoring was requested.
+Inspect each relevant script before choosing how to exercise it.
 Check non-interactive input, `--help`, actionable errors, structured stdout,
 redacted diagnostics, dependencies, idempotency, and bounded output. Repeated
 helper logic may earn a tested script; record unrun verification honestly.
@@ -72,8 +71,7 @@ helper logic may earn a tested script; record unrun verification honestly.
   replace with the specific practice, or delete.
 - A rule stated twice in different files or sections → keep the canonical
   statement and replace every copy with a pointer.
-- Competing interviews or repeated continuation approvals → use `clarify-change`
-  and `workflow-authorization`; keep automatic quality/evidence gates automatic.
+- Competing interviews or repeated continuation approvals → remove redundant prompts.
 - Installation dependencies guessed from prose → declare composed model
   primitives in `catalog.json` and regenerate manifests; exclude recommendations.
 

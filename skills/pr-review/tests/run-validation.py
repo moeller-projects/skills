@@ -78,6 +78,14 @@ risk:
     passed("severity labels are scoped to findings")
 
     passed("valid review passes validation")
+    for broken in (valid.replace("why: NaN totals", "why:"), valid.replace(":14", ":0"),
+                   valid.replace("findings:", "findings:\n- none"), valid + "\nfindings:\n- none\n",
+                   valid.replace("request-changes", "request-changes approve"),
+                   valid.replace("suggestion: guard itemCount", "suggestion:"),
+                   valid.replace("risk:\n- one-time price change on re-render", "risk:\n- <risk>")):
+        if run_validator(validator, broken).returncode == 0:
+            fail("malformed or ambiguous review accepted")
+    passed("empty fields, contradictory findings and duplicate sections are rejected")
 
     unsorted = """verdict: request-changes
 summary: findings out of order

@@ -61,7 +61,7 @@ When the trunk allows only rebase or semi-linear merges, keep merge commits out 
 
 ## Ship one layer early
 
-When layer 1 must reach the trunk before the rest is ready, use `clarify-change` if that delivery
+When layer 1 must reach the trunk before the rest is ready, ask the user if that delivery
 choice is unsettled, then `SKILL.md`'s authorization boundary for the changed landing scope. PR 2
 becomes the landing PR: retarget it to the trunk, merge `origin/main` into layer 2, ripple, and update
 the overview in every description (`recovery.md`).

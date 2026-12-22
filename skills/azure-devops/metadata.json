@@ -1,7 +1,7 @@
 {
   "name": "azure-devops",
   "title": "Azure DevOps",
-  "version": "3.0.0",
+  "version": "4.2.1",
   "summary": "Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes.",
   "invocation": "model",
   "compatibility": [
@@ -9,14 +9,8 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
-  "requires": [
-    "clarify-change",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "high",
-  "requires_network": true,
-  "maintainer": "Lukas"
+  "requires": []
 }

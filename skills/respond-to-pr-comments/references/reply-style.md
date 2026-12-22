@@ -9,7 +9,7 @@
 ## Content rules
 
 - State what was verified and what changed. Do not use gratitude or performative agreement (for example, “good catch” or “thanks for flagging”).
-- Describe changes, not verification. Claim a test result only when it was observed after explicit test authorization; otherwise omit test claims from the reply.
+- Describe changes, not verification. Claim a test result only when it was observed; otherwise omit test claims from the reply.
 - Cite fixes with a short commit SHA of at least 7 characters. Grouped threads cite the same SHA.
 - Keep replies short, inside the thread, and without headings.
 

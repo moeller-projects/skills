@@ -32,46 +32,20 @@ Every skill is either **model-invoked** (default) or **user-invoked**, recorded 
 
 Pick model-invocation only when the agent must reach the skill on its own or
 another skill must compose it. An orchestrator nobody but the human should start
-is user-invoked: it costs no discovery context.
+is user-invoked. Its visibility in the initial list depends on harness settings.
 
 ## Compose, don't duplicate
 
-Shared discipline belongs in exactly one model-invoked primitive. When two skills
+Keep universal behavior in the working agreement. Give each reusable domain method one owner. When two skills
 need the same guidance, extract the primitive and link it by name from both
 (Handoffs or an inline "call X" line). A skill that mostly forwards to one or two
 primitives is a thin wrapper: say so in one line instead of copying content.
-For variable implementations, use `skill-routing` with a task capability and
-verified context, not another human-facing router or a copied provider matrix.
-Keep known canonical primitives explicit; routing everything adds no value.
 
-In this repository, list composed model primitives explicitly in `catalog.json`
-`requires` and regenerate manifests. Do not infer dependencies from English verbs
-or list upstream inputs, downstream recommendations, and user-only workflows as
-required composition. Capability mappings belong in top-level `catalog.json`
-`capabilities`, compiled into the resolver's bundled registry. Register only real
-selection seams; not every skill needs a capability. Rules have a `skill` and
-optional flat string-valued `when` context; overlapping rules are invalid, not
-ordered fallbacks. Target invocation comes from its entrypoint.
-
-Routing candidates are optional, not dependencies of the resolver. A caller that
-actually composes conditional providers must retain their concrete model-invoked
-`requires`; a lookup or recommendation does not install them. Do not remove named
-dependencies in favor of unresolved capabilities. Regenerate manifests and the
-registry together; keep one final caller report, with primitive results as values.
-
-Use `clarify-change` for genuine remaining user decisions and
-`workflow-authorization` for permission handling. Do not create another interview
-cadence, blanket script gate, per-task continuation prompt, or approval ledger in
-each workflow. Internal reviews and evidence checks are automatic gates; approval
-is needed only at an uncovered decision or action boundary.
+Declare required model skills in `catalog.json` under `requires`. Name optional external integrations as `skill://<name>` and list them under `optional`. Keep recommendations and user workflows out of installation dependencies. Regenerate manifests after edits.
 
 ## Separate payload from delivery
 
-Define the result's consumer, complete domain payload, and delivery separately.
-An `Output Contract` is not automatically a human-chat template. Reuse
-`concise-output` for presentation; declare that composition in `requires` when
-used, rather than copying its delivery policy. Keep it a presentation-only leaf,
-not another decision, permission, or recovery orchestrator.
+Keep the complete domain output with its caller, including exact formats and evidence.
 
 A composed primitive returns values/references to the caller's existing record.
 Report owners preserve required evidence/traceability and exact consumer formats;
@@ -125,7 +99,7 @@ when it applies in two sentences, consider splitting.
 
 ## Descriptions that trigger
 
-The description is the only thing loaded at discovery time.
+Choose an informative skill name. Some harnesses list only names and paths by default. Others include descriptions within a shared budget. Put activation terms and a boundary in the description.
 
 - Use imperative framing: "Use this skill when..." rather than "This skill does..."
 - Describe user intent, not internal mechanics.
@@ -155,7 +129,7 @@ description: Extracts text and tables from PDF files, fills forms, merges PDFs.
   describing the format. Short templates inline; long ones in `assets/`.
 - **Checklists**: `- [ ]` step lists for multi-step workflows with dependencies.
 - **Validation loops**: do work → run a validator script → fix → repeat until
-  clean. Include this pattern whenever a checkable output exists.
+  clean. Use this for reliable mechanical checks. Keep judgment and examples in manual checklists.
 - **Plan-validate-execute**: for batch/destructive operations, produce an
   intermediate plan file, validate it against a source of truth with a script,
   then execute. Error messages should name what was expected vs received.
@@ -168,12 +142,9 @@ description: Extracts text and tables from PDF files, fills forms, merges PDFs.
 
 ## Progressive disclosure structure
 
-When SKILL.md approaches 500 lines: keep the core workflow + selection guidance
-in SKILL.md, move variant/domain-specific detail into `references/` files
-(one per domain, framework, or provider), and link each from SKILL.md with its
-trigger condition ("Read `references/api-errors.md` if the API returns non-200").
-A bare "see references/ for details" is a defect. All reference files link
-directly from SKILL.md — one level deep, no chains.
+Optimize what an agent needs for a particular task. Keep mandatory safety boundaries, the core procedure and output requirements in `SKILL.md`. Move specialized constraints to `rules/`, longer procedures to `references/` and worked examples to `assets/`. Name every resource directly in `SKILL.md` with the condition that makes it useful.
+
+Trace a routine case, a difficult case and a recovery. Count the entrypoints and files each path needs. If every case opens several files to learn the same rule, consolidate it. If only a Kubernetes deployment needs probe details, give the rule that exact condition. Avoid blanket instructions to read a whole directory. A large optional reference by itself adds no text to the skill listing.
 
 ## Bundled scripts
 
@@ -190,11 +161,7 @@ when deterministic reliability matters. Requirements for agent-facing scripts:
   operations, bounded output size (`--output` file or pagination for large data).
 
 State runtime prerequisites in SKILL.md; use the `compatibility` frontmatter
-field for hard environment requirements. Assess a helper's actual effects with
-`workflow-authorization`: static lint is inspection, requested scaffolding and
-manifest generation are local artifact work, and tests/evaluations, installs,
-packaging, and external writes retain their applicable operation permissions.
-Reuse matching grants; a script filename alone is not a new approval boundary.
+field for hard environment requirements. Explain any external or destructive effects and how to preview them.
 
 ## What never belongs in a skill
 

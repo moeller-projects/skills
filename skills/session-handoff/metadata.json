@@ -1,7 +1,7 @@
 {
   "name": "session-handoff",
   "title": "Session Handoff",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "summary": "Create a portable handoff document that lets a fresh agent or colleague continue work with its state, decisions, next action, and references.",
   "invocation": "user",
   "compatibility": [
@@ -9,15 +9,8 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
-  "requires": [
-    "clarify-change",
-    "concise-output",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "low",
-  "requires_network": false,
-  "maintainer": "Lukas"
+  "requires": []
 }

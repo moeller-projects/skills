@@ -144,7 +144,7 @@ def main(argv: list[str]) -> int:
             lib.emit_error("PARSE_FAILED", "parse", str(exc), "Provide a complete target and fetch the exact thread again.")
         print(json.dumps(result))
         return 0
-    pull_request_url = ""
+    pull_request_url = None
     organization = ""
     project = ""
     repository_id = ""
@@ -161,7 +161,10 @@ def main(argv: list[str]) -> int:
                 print(f"Unknown argument: {arg}", file=sys.stderr)
                 return 1
             value = argv[index + 1]
-            if arg == "--pull-request-url": pull_request_url = value
+            if arg == "--pull-request-url":
+                if pull_request_url is not None:
+                    lib.emit_error("PARSE_FAILED", "parse", "Duplicate PR URL.", "Supply only one --pull-request-url.")
+                pull_request_url = value
             elif arg == "--organization": organization = value
             elif arg == "--project": project = value
             elif arg == "--repository-id": repository_id = value
@@ -170,7 +173,7 @@ def main(argv: list[str]) -> int:
         else:
             print(f"Unknown argument: {arg}", file=sys.stderr)
             return 1
-    if pull_request_url:
+    if pull_request_url is not None:
         parsed = lib.parse_pull_request_url(pull_request_url)
         if parsed is None:
             lib.emit_blocker(
@@ -178,10 +181,10 @@ def main(argv: list[str]) -> int:
                 [lib.PR_URL_HINT],
                 "Provide a valid Azure DevOps pull request URL or explicit identifiers.",
             )
-        organization = organization or parsed["organization"]
-        project = project or parsed["project"]
-        repository_id = repository_id or parsed["repository_id"]
-        pull_request_id = pull_request_id or parsed["pull_request_id"]
+        organization = parsed["organization"]
+        project = parsed["project"]
+        repository_id = parsed["repository_id"]
+        pull_request_id = parsed["pull_request_id"]
     missing = [name for name, value in (("organization", organization), ("project", project), ("repository_id", repository_id), ("pull_request_id", pull_request_id)) if not value]
     if missing:
         lib.emit_blocker("MISSING_INPUT", missing, "Provide a valid Azure DevOps pull request URL or explicit identifiers.")
@@ -189,10 +192,11 @@ def main(argv: list[str]) -> int:
         pr_id = int(pull_request_id)
     except (TypeError, ValueError):
         lib.emit_blocker("MISSING_INPUT", ["pull_request_id"], "Provide a valid Azure DevOps pull request URL or explicit identifiers.")
-    # Remote parsing returns decoded names; PR URL parsing preserves escapes.
-    org_path = quote(unquote(organization), safe="")
-    project_path = quote(unquote(project), safe="")
-    repo_path = quote(unquote(repository_id), safe="")
+    if pull_request_url is None:
+        organization, project, repository_id = map(unquote, (organization, project, repository_id))
+    org_path = lib.quote_segment(organization, name="organization")
+    project_path = lib.quote_segment(project, name="project")
+    repo_path = lib.quote_segment(repository_id, name="repository_id")
     base = f"https://dev.azure.com/{org_path}/{project_path}/_apis/git/repositories/{repo_path}/pullRequests/{pr_id}"
     threads_response = _fetch(base + f"/threads?api-version={lib.API_VERSION}", "PR threads", f"Failed to fetch PR threads for pull request {pr_id} in {organization}/{project}/{repository_id} after bounded retries.")
     pr_response = _fetch(base + f"?api-version={lib.API_VERSION}", "pull request details", f"Failed to fetch pull request details for {pr_id} in {organization}/{project}/{repository_id} after bounded retries.")

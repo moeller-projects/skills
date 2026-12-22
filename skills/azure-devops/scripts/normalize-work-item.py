@@ -8,7 +8,6 @@ Requires Python 3.9+, standard library only. Run with: python scripts/normalize-
 """
 from __future__ import annotations
 
-import html
 import json
 import re
 import sys
@@ -23,15 +22,29 @@ class TextExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.parts: list[str] = []
+        self.links: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag == "br":
+        attributes = dict(attrs)
+        if tag == "a":
+            self.links.append(attributes.get("href") or "")
+        elif tag == "img":
+            alt = attributes.get("alt") or "image"
+            src = attributes.get("src") or ""
+            self.parts.append(f"![{alt}]({src})")
+        elif tag == "br":
             self.parts.append("\n")
         elif tag == "li":
             self.parts.append("\n- ")
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in {"p", "div", "ul", "ol", "li"}:
+        if tag == "a" and self.links:
+            target = self.links.pop()
+            if target:
+                self.parts.append(f" ({target})")
+        elif tag in {"th", "td"}:
+            self.parts.append("\t")
+        elif tag in {"p", "div", "ul", "ol", "li", "tr"}:
             self.parts.append("\n")
 
     def handle_data(self, data: str) -> None:
@@ -43,7 +56,8 @@ def normalize_html(value: str) -> str:
         return ""
     parser = TextExtractor()
     parser.feed(value)
-    text = html.unescape("".join(parser.parts))
+    parser.close()
+    text = "".join(parser.parts)
     text = re.sub(r"\r\n?", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return lib.redact_text(text.strip()) or ""
@@ -60,16 +74,42 @@ _HTML_FIELD_NAMES = {
 }
 
 
-def normalize_history_value(value: object, field_name: str) -> object:
+# HTMLParser accepts arbitrary element names, including the type arguments in
+# Task<Result<Order>>. Even <A> and <Span> may be type arguments. For unmarked
+# text look for a closing rich-text tag or an element that needs no closing tag.
+_HTML_MARKUP = re.compile(
+    r"</(?:p|div|a|span|b|i|u|s|strong|em|del|ins|sub|sup|font|strike|"
+    r"h[1-6]|pre|code|blockquote|ul|ol|li|table|thead|tbody|tfoot|tr|th|td)\s*>"
+    r"|<(?:br|hr|img)(?:\s+[^<>]*)?/?>", re.IGNORECASE,
+)
+
+
+def normalize_text(value: str, field_format: object) -> str:
+    fmt = str(field_format or "").strip().casefold()
+    if fmt == "html":
+        return normalize_html(value)
+    if not fmt and _HTML_MARKUP.search(value or ""):
+        # A link or line break can coexist with unescaped generic types.
+        tags = {tag.casefold() for tag in re.findall(r"</(\w+)\s*>", value)}
+        tags.update(("br", "hr", "img"))
+
+        def preserve_type(match):
+            return "<" if match.group(1).casefold() in tags else "&lt;"
+
+        return normalize_html(re.sub(r"(?<=\w)<(?=(\w+)[<,>])", preserve_type, value))
+    return lib.redact_text(value) or ""
+
+
+def normalize_history_value(value: object, field_name: str, field_format=None) -> object:
     if isinstance(value, str):
         if field_name in _HTML_FIELD_NAMES:
-            return normalize_html(value)
+            return normalize_text(value, field_format)
         return lib.redact_text(value) or ""
     if isinstance(value, list):
-        return [normalize_history_value(item, field_name) for item in value]
+        return [normalize_history_value(item, field_name, field_format) for item in value]
     if isinstance(value, dict):
         return {
-            key: normalize_history_value(item, field_name)
+            key: normalize_history_value(item, field_name, field_format)
             for key, item in value.items()
         }
     return value
@@ -83,7 +123,7 @@ def normalize_identifier(value: object) -> int | None:
     return None
 
 
-def normalize_history(updates: object) -> list[dict]:
+def normalize_history(updates: object, formats: dict) -> list[dict]:
     if not isinstance(updates, list):
         return []
     history = []
@@ -99,7 +139,10 @@ def normalize_history(updates: object) -> list[dict]:
                 change = {"reference_name": reference_name}
                 for source_name, output_name in (("oldValue", "old_value"), ("newValue", "new_value")):
                     if source_name in values:
-                        change[output_name] = normalize_history_value(values[source_name], reference_name)
+                        fmt = (update.get("multilineFieldsFormat") or {}).get(reference_name, formats.get(reference_name))
+                        if isinstance(fmt, dict):
+                            fmt = fmt.get(source_name)
+                        change[output_name] = normalize_history_value(values[source_name], reference_name, fmt)
                 changed_fields.append(change)
         revised_by = update.get("revisedBy")
         if isinstance(revised_by, dict):
@@ -146,11 +189,20 @@ def main() -> None:
                 return str(value)
         return ""
 
+    formats = payload.get("multilineFieldsFormat") or {}
+
+    def rich_field(*names: str) -> str:
+        for name in names:
+            value = normalize_text(get_field(name), formats.get(name))
+            if value.strip():
+                return value
+        return ""
+
     repro = ""
     system_info = ""
     if work_item_type == "Bug":
-        repro = normalize_html(get_field("Microsoft.VSTS.TCM.ReproSteps", "Custom.ReproSteps"))
-        system_info = normalize_html(get_field("Microsoft.VSTS.TCM.SystemInfo", "Custom.SystemInfo"))
+        repro = rich_field("Microsoft.VSTS.TCM.ReproSteps", "Custom.ReproSteps")
+        system_info = rich_field("Microsoft.VSTS.TCM.SystemInfo", "Custom.SystemInfo")
 
     work_item_id = payload.get("id")
     if isinstance(work_item_id, str) and work_item_id.isdigit():
@@ -162,8 +214,8 @@ def main() -> None:
         "id": work_item_id,
         "type": work_item_type,
         "title": lib.redact_text(get_field("System.Title")) or "",
-        "description": normalize_html(get_field("System.Description")),
-        "acceptance_criteria": normalize_html(get_field("Microsoft.VSTS.Common.AcceptanceCriteria", "Custom.AcceptanceCriteria")),
+        "description": rich_field("System.Description") or repro,
+        "acceptance_criteria": rich_field("Microsoft.VSTS.Common.AcceptanceCriteria", "Custom.AcceptanceCriteria"),
         "repro_steps": repro,
         "system_info": system_info,
         "tags": lib.redact_text(get_field("System.Tags")) or "",
@@ -176,14 +228,14 @@ def main() -> None:
                     if isinstance(comment.get("createdBy") or {}, dict)
                     else ""
                 ) or "",
-                "content": normalize_html(comment.get("text", "")),
+                "content": normalize_text(comment.get("text", ""), comment.get("format")),
                 "created_date": comment.get("createdDate"),
                 "modified_date": comment.get("modifiedDate"),
             }
             for comment in payload.get("comments", [])
             if isinstance(comment, dict)
         ],
-        "history": normalize_history(payload.get("updates")),
+        "history": normalize_history(payload.get("updates"), formats),
         "related_work": normalize_related_work(payload.get("relations")),
     }
     json.dump(normalized, sys.stdout, indent=2)

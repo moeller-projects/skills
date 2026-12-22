@@ -13,7 +13,7 @@ Identify any governance, compliance, safety, or approval gates that must be sati
 ## Checks
 
 - Name actual policy-required approvals; ordinary source/evidence review is automatic, not a new human checkpoint.
-- Separate blocking gates from optional follow-ups. `workflow-authorization` handles permission reuse; `clarify-change` handles material human decisions.
+- Separate blocking gates from follow-ups. For each security-sensitive requirement, specify an observable security check and the result that permits progress.
 
 ## Anti-Pattern
 

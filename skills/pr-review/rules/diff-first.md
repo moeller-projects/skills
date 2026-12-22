@@ -12,8 +12,9 @@ Review the changeset, not the codebase. The diff defines the review surface; sur
 
 ## Checks
 
-- Review begins from the diff, not from a repository walk.
-- Files outside the diff are opened to understand changed lines and to check callers of changed contracts (`rules/blast-radius.md`).
+- For a branch review verify the target ref, merge base and reviewed HEAD. For a local patch identify staged, unstaged and untracked scope. Do not silently include unrelated files.
+- Begin with the full diff. Split oversized changes by commit or directory, track coverage and inspect cross-boundary changes together.
+- Files outside the diff are opened to understand changed lines and to check callers of changed contracts.
 - Every reported finding is anchored on a line inside the changeset; breakage in untouched code names that code in the issue.
 
 ## Anti-Pattern

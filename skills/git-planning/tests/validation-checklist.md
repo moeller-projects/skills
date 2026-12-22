@@ -8,8 +8,7 @@
 ## Plan Check
 
 - [ ] PLAN-ONLY: no planned mutations, publication, verification, or cleanup commands were executed.
-- [ ] Context states publication and collaborators from evidence; unresolved material human choices use `clarify-change`.
-- [ ] `workflow-authorization` records matching grants or missing permission without redundant confirmation.
+
 - [ ] Branch naming and parent/base are explicit.
 - [ ] Commit plan is atomic and uses imperative Conventional Commit subjects.
 - [ ] Rebase/merge/revert choice has a rationale.

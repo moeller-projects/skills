@@ -37,7 +37,7 @@ Per task, take the median over runs and its ratio to the baseline; summarize wit
 
 For clarification/approval changes, also count unnecessary user turns, repeated
 requests for an existing grant, and genuine decisions correctly routed through
-`clarify-change`. Guard exact test/build/restore exclusions, user-owned data,
+the user. Guard exact test/build/restore exclusions, user-owned data,
 source-owner authority, production/destructive actions, and external-write
 boundaries. Fewer prompts alone is not an improvement if an action escaped its
 authority or an unrun check became a success claim.

@@ -1,27 +1,18 @@
 {
   "name": "pr-body",
   "title": "PR Body",
-  "version": "3.0.0",
-  "summary": "Write PR bodies with the smallest clarifying visual, before/after evidence, and an honest call on what merging risks, including explicit verification gaps when proof is not authorized.",
+  "version": "4.0.0",
+  "summary": "Write PR bodies with the smallest clarifying visual, before/after evidence, and an honest call on what merging risks, including gaps in verification.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
-  ],
-  "allowed_tools": [
-    "read_file"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
-    "verification-before-completion",
-    "work-item-alignment",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "low",
-  "requires_network": false,
-  "maintainer": "Lukas"
+    "work-item-alignment"
+  ]
 }

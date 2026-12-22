@@ -1,11 +1,11 @@
 ---
 name: stack-design
-description: "Design tool-neutral layers for dependent, separately reviewable pull requests. Use before creating a GitHub, Azure DevOps, or plain-git stack, or when deciding which layer owns a change. Do not use for independent delivery-task decomposition, executing stack commands, or reviewing PR correctness."
+description: "Use when splitting changes into dependent PR layers and deciding ownership. For managing existing branches use the stack tools."
 license: MIT
-compatibility: chatgpt, codex, claude-code, cursor, opencode
+compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Stack Design
-  version: "1.0.0"
+  version: "2.0.0"
   summary: Plan dependency-ordered PR layers and change ownership independently of the hosting tool.
   invocation: model
 ---
@@ -48,14 +48,8 @@ it is not necessarily an independently deployable delivery slice.
 ## Decisions and output
 
 Choose technical boundaries from the evidence; do not require approval of an
-obvious split. Use `clarify-change` only when a remaining user decision changes
-scope, delivery constraints, or a genuinely ambiguous ownership boundary.
+obvious split.
 
 Return the feature, ordered layers, each layer's purpose/dependencies/owned scope,
 branch names, and any unresolved user decision to the caller. The caller handles
 permissions, commands, publication, landing, and the final status report.
-
-## Handoffs
-
-- Use `clarify-change` when evidence cannot settle a material user-owned layering
-  decision; return its answer to the active stack workflow.

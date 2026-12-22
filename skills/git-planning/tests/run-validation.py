@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """Static validation fixtures for the Git Planning skill.
-
-Run only when test execution is explicitly authorized.
 """
 
 import importlib.util
@@ -73,6 +71,29 @@ def main() -> None:
     if validate(VALID):
         fail("valid output unexpectedly rejected")
     print("PASS: valid contract")
+    for subject in ("upgrade to .NET 10", "bump Serilog to 4.2.0", "JWT expiry check"):
+        if validate(VALID.replace("add quoted token support", subject)):
+            fail(f"valid commit subject rejected: {subject}")
+    for command in ("git restore --staged -- .", "git restore -S file", "git restore --staged",
+                    "git reflog expire --dry-run --all", "git worktree list", "git gc --auto"):
+        if validate(VALID.replace("git status --short", command)):
+            fail(f"ordinary operation rejected: {command}")
+    if not validate(VALID.replace("add quoted token support", "add support.")):
+        fail("trailing period accepted")
+    if validate(VALID.replace("feat(parser): add quoted token support", "fix: JWT expiry check")):
+        fail("unscoped uppercase subject rejected")
+    for command in ("git clean -fdx", "git checkout -- .", "git stash clear", "git push origin +main",
+                    "git status && git -C repo push origin --force", "git status; git reset --hard HEAD",
+                    "git filter-branch -- --all", "git filter-repo --path old", "git worktree remove --force tmp",
+                    "git -C repo worktree remove -ff test", "git reflog expire --expire=now --all",
+                    "git gc --prune=now", "git reflog expire --expire=now --all && git gc --prune=now",
+                    "git restore --staged --worktree -- .", "git restore -SW file", "git restore -- file",
+                    "git restore --staged file && git filter-repo", "git restore -- --staged",
+                    'git update-ref -d refs/heads/rescue/parser-before-rewrite "$original_tip"',
+                    "git clean -fdx && git checkout -- . && git stash clear"):
+        if not validate(VALID.replace("git status --short", command)):
+            fail(f"dangerous operation marked safe: {command}")
+    print("PASS: risk and dotted subject regressions")
     granted = VALID.replace(
         "confirmation: REQUIRED: permission for the private-branch rewrite",
         "confirmation: GRANTED: user authorized this private-branch rewrite in the current request",

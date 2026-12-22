@@ -1,20 +1,8 @@
-# Rule: Behavior Over Implementation
+# Behavior Over Implementation
 
-> Impact: critical
-
-## Description
-
-Prefer tests that verify externally visible behavior and contracts instead of internal implementation details that make tests brittle.
-
-## Apply When
-
-- Designing or reviewing automated tests.
+Try replacing the private algorithm while preserving every observable result. A test that would fail solely because a helper was renamed checks the wrong boundary. For a required outbound message, assert the public payload and destination.
 
 ## Checks
 
 - Assertions MUST focus on outputs, state changes, or user-visible results.
 - MUST NOT mock or assert internals unless they are the contract.
-
-## Anti-Pattern
-
-Locking tests to private method calls, DOM structure trivia, or incidental sequencing.

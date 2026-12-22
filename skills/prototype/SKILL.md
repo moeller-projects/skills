@@ -1,11 +1,11 @@
 ---
 name: prototype
-description: Build throwaway code that answers one design question. Use when a design question is hard to settle on paper — sanity-checking whether a state model or logic feels right, or exploring what a UI should look like — and a runnable artifact would resolve it faster than discussion. Do not use for production implementation (use plan-execution or test-driven-development), reproducing a bug (use debugging), or questions that a quick discussion can settle.
+description: "Use when testing a design question with a throwaway implementation. Excludes production feature work."
 license: MIT
-compatibility: chatgpt, codex, claude-code, cursor, opencode
+compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Prototype
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Answer one design question with throwaway code; distinguish observed results from unrun experiments and separately scoped design capture.
   invocation: model
 ---
@@ -16,15 +16,14 @@ metadata:
 
 A prototype is **throwaway code that answers a question**. The question decides the shape; getting the branch wrong wastes the whole prototype.
 
-
 ## Workflow
 
-1. **Name the question** the prototype must answer, in one sentence. Inspect available context and use `discovery` for option exploration; use `clarify-change` only if a material user-owned question or constraint remains.
+1. **Name the question** the prototype must answer, in one sentence. Inspect available context and use `discovery` for option exploration; ask the user only if a material user-owned question or constraint remains.
 2. **Pick the branch:**
    - *Logic / state model* → a single shareable HTML file (or minimal script) that pushes the state machine through the cases hard to reason about on paper, drivable by a non-developer.
    - *UI* → several radically different variations on one route or page, switchable without editing code (URL param or a small switcher).
    If genuinely ambiguous, default to whichever branch matches the surrounding code (backend module → logic; page or component → UI) and state the assumption at the top of the artifact.
-3. **Create only the requested artifact** under the prototype rules below. Use `workflow-authorization` for local edits and any experiment, build, install, branch, or external write; authoring a prototype does not itself permit running it or changing production code.
+3. **Create only the requested artifact** under the prototype rules below.
 4. **Report the evidence and verdict**: answer the question from observed use, or label it unresolved and name the unrun experiment. Static plausibility is not a validated result.
 5. **Capture within scope**: preserve the prototype at a clearly marked scratch path or authorized throwaway branch. Propose the decision and source link for the spec or ticket; apply that capture only within a matching edit/write grant. Do not silently edit design artifacts or production code.
 
@@ -52,8 +51,6 @@ capture: <prototype source path and any authorized design capture, or proposed c
 
 ## Handoffs
 
-- Use `workflow-authorization` for creation, experiments, and capture boundaries.
-- Use `clarify-change` for a remaining material user decision, then return to this workflow.
 - Hand off a settled design to `spec-writing` or `task-planning`.
 - Propose a rejected idea's load-bearing reason to `domain-modeling` as an ADR candidate; record it only when requested.
 
@@ -67,5 +64,5 @@ capture: <prototype source path and any authorized design capture, or proposed c
 - [ ] The question is one sentence; the verdict answers it from observations or states the exact evidence gap.
 - [ ] The artifact is marked throwaway and trivial to run.
 - [ ] No tests, persistence, or polish were added.
-- [ ] Experiments were run only within matching grants; unrun checks are explicit.
+
 - [ ] Design capture was applied only when authorized, otherwise proposed; the prototype stays clearly throwaway.

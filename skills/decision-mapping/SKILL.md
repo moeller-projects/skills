@@ -1,11 +1,11 @@
 ---
 name: decision-mapping
-description: "User-invoked only: Chart a large, uncertain effort as a decision map, resolve its open questions, and hand off a clear route to specification."
+description: "Map an uncertain project into decision tickets and a route to specification."
 license: MIT
-compatibility: chatgpt, codex, claude-code, cursor, opencode
+compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Decision Mapping
-  version: "2.0.0"
+  version: "3.0.0"
   summary: Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification.
   invocation: user
 ---
@@ -26,15 +26,13 @@ Chart the way through an effort too big and foggy for one session. The output is
 
 ## Workflow
 
-Use `workflow-authorization` for the map's artifact and execution scope. A request
-to chart locally permits the requested local map/ticket artifacts; tracker writes,
-experiments, and implementation need their matching grants. Discussion alone
-returns a proposed map. Honor the supplied destination and settled decisions;
-use `clarify-change` only for material choices left after fact-finding.
+Preserve the supplied destination and settled decisions. For discussion, propose
+a map inline. For a requested local map, write the map and tickets in the
+chosen workspace. Keep tracker publication and implementation separate.
 
 **Charting (first session):**
 
-1. Establish the destination from the request and existing evidence. Use `discovery` to explore options when needed and `clarify-change` for the remaining user decision — do not repeat an already settled interview.
+1. Establish the destination from the request and existing evidence. Use `discovery` to explore options when needed and ask about unresolved business decisions.
 2. Fan out breadth-first: surface the open decisions and the first steps takeable now. If no fog surfaces, you don't need a map — stop and proceed with `discovery` directly.
 3. Create the requested map with destination and notes; sketch the fog into "Not yet specified". Prefer local artifacts unless tracker writes were explicitly requested.
 4. Create the in-scope tickets you can already state sharply, then wire their blocking edges in a second pass; propose any changes outside the authorized artifact scope.
@@ -44,7 +42,7 @@ use `clarify-change` only for material choices left after fact-finding.
 
 1. Load the map's low-resolution view, not every ticket body.
 2. Pick the named frontier ticket, otherwise the first suitable one. Reconcile claimed, resolved, and closed states against the canonical index before acting; preserve each ticket's resolution source. Claim it only within the map's edit/write scope.
-3. Resolve it by type: fact-finding via `research`, a throwaway artifact via `prototype`, option exploration via `discovery`, terminology via `domain-modeling`, or material user choice via `clarify-change`. A task that needs execution keeps its separate permission boundary; do not silently implement it.
+3. Resolve it by type: fact-finding via `research`, a throwaway artifact via `prototype`, option exploration via `discovery`, terminology via `domain-modeling`, or material user choice with the user. A task that needs execution keeps its separate permission boundary; do not silently implement it.
 4. Record the resolution on the ticket, close it, and append a one-line pointer to the map's decision index. Re-running this reconciliation MUST be idempotent: existing canonical entries and resolution sources are preserved rather than duplicated or overwritten.
 5. Graduate any fog the answer made specifiable into new tickets; close tickets the answer ruled out of scope. Resolve one ticket per session by default so each decision gets enough investigation and a clear record; finish multiple tickets in one session only when the same evidence or conversation directly resolves them. Pure research tickets remain the exception.
 **When the way is clear:** return the map's linked decisions to an active `spec-writing` caller or recommend it as the next step. Draft the spec only within requested authoring scope; never jump straight to implementation and lose the linked detail.
@@ -64,8 +62,6 @@ resolved_this_session:
 
 ## Handoffs
 
-- Use `workflow-authorization` for local map edits, tracker writes, and experiments.
-- Use `clarify-change` for unresolved user choices, then resume this map without final re-confirmation.
 - Hand off fact-finding tickets to `research`, look-and-feel questions to `prototype`.
 - Hand off terminology and decision records to `domain-modeling`.
 - Return a cleared map to `spec-writing` within requested authoring scope; otherwise recommend that next step.

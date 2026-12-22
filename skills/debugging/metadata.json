@@ -1,7 +1,7 @@
 {
   "name": "debugging",
   "title": "Debugging",
-  "version": "2.0.2",
+  "version": "3.1.0",
   "summary": "Find and verify root causes of local development failures through deterministic reproduction and evidence.",
   "invocation": "model",
   "compatibility": [
@@ -9,15 +9,8 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
-  "requires": [
-    "clarify-change",
-    "verification-before-completion",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "medium",
-  "requires_network": false,
-  "maintainer": "Lukas"
+  "requires": []
 }

@@ -31,7 +31,7 @@ Use HTML for:
 - circulated decision records
 - printable documents
 
-Use the requested artifact and existing conventions to choose the format; use `clarify-change` only if a material consumption/format decision remains unresolved. Do not ask a generic format question when the request already settles it.
+Use the requested artifact and existing conventions to choose the format; ask the user only if a material consumption/format decision remains unresolved. Do not ask a generic format question when the request already settles it.
 
 ## HTML Requirements
 

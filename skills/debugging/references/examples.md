@@ -6,7 +6,7 @@
 status: reproduced
 root_cause:
 - finding: failure occurs while loading configuration
-- evidence: deterministic repro and bottom stack frame; competing causes remain
+- evidence: deterministic repro and throwing frame; competing causes remain
 repro_steps:
 - run the command with the captured local environment file
 fix:
@@ -27,7 +27,7 @@ When no causal experiment is evidenced, static source/trace analysis may produce
 status: hypothesized
 root_cause:
 - finding: parser reads a field that the source fixture no longer emits
-- evidence: bottom trace frame and source inspection support the mismatch; execution is unavailable
+- evidence: throwing frame and source inspection support the mismatch; execution is unavailable
 repro_steps:
 - not run: required local fixture is unavailable
 fix:

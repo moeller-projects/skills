@@ -1,7 +1,7 @@
 # Git Stack — Status Report Template
 
 Complete current record, not a table to repeat in chat after every operation.
-Human progress and final delivery follow `concise-output`.
+Human progress and final delivery follow the working agreement.
 
 ```text
 stack: <topic>   trunk: <trunk>   remote: <remote>   step: build | review | landing | landed

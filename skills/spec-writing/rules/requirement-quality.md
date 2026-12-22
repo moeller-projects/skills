@@ -13,7 +13,7 @@ Require each requirement to be clear, scoped, testable, and free of avoidable am
 ## Checks
 
 - Requirements describe outcomes, not vague aspirations.
-- Investigate unclear verbs, actors, terms, and dependencies; use `clarify-change` for material meaning or behavior choices that evidence cannot settle.
+- Investigate unclear verbs, actors, terms, and dependencies; ask the user for material meaning or behavior choices that evidence cannot settle.
 - The following words and phrases are banned because they make requirements untestable: should, might, maybe, as needed, where appropriate, etc., and so on, user-friendly, better, faster, seamless, intuitive.
 
 ## Anti-Pattern

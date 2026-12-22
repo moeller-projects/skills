@@ -1,0 +1,24 @@
+Revised catalog after the working agreement and workflow split. Offline matching only.
+lexical top result 31 model skills 3986 description characters
+01a pass azure-devops 1.00 [['azure-devops']]
+01b miss azure-devops 1.00 [['azure-devops']]
+02a pass discovery 1.00 [['discovery']]
+02b pass discovery 0.00 [['spec-writing']]
+03a pass spec-writing 1.00 [['spec-writing']]
+03b pass spec-writing 0.00 [['discovery']]
+04a pass git-planning 1.00 [['git-planning']]
+04b miss git-planning 1.00 [['git-planning']]
+05a pass test-strategy 1.00 [['test-strategy']]
+05b pass test-strategy 0.00 [['test-driven-development']]
+06a pass pr-review 1.00 [['pr-review']]
+06b pass pr-review 0.00 [['pr-body']]
+train 10 / 12
+07a pass azure-devops 1.00 [['azure-devops']]
+07b pass azure-devops 0.00 [['discovery']]
+08a pass discovery 1.00 [['discovery']]
+08b pass discovery 0.00 [['spec-writing']]
+09a pass spec-writing 1.00 [['spec-writing']]
+09b miss spec-writing 1.00 [['spec-writing']]
+10a pass debugging 1.00 [['debugging']]
+10b pass debugging 0.00 [['incident-response']]
+validation 7 / 8

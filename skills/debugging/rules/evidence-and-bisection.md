@@ -12,9 +12,9 @@ Rank hypotheses from observed evidence and narrow one variable at a time. Use bi
 
 ## Checks
 
-- Read stack traces bottom-up and distinguish wrappers from causal frames.
+- For nested exceptions start with the innermost. Locate the throwing frame at the top in .NET and Node or the bottom in Python. Follow callers past wrappers.
 - Record each experiment and change only one variable.
-- Plan `git bisect` or binary search when applicable; preserve original state/repro and use `workflow-authorization` before executing state changes or experiments.
+- Use `git bisect` on a reliable good/bad range or halve the input or configuration space. Keep the reproduction fixed. Record the original branch, revision and local changes first. Isolate dirty work, skip untestable candidates and verify the original state after the search.
 
 ## Anti-Pattern
 

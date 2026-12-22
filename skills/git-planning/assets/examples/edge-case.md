@@ -13,14 +13,15 @@ Because other teams use this branch, preserve shared history: create a new commi
 Plan a rescue reference before a local rewrite; the caller executes only with matching authority:
 
 ```bash
-git branch rescue/<topic>-before-rewrite HEAD
-git reflog show <topic>
+original_tip=$(git rev-parse --verify HEAD) && git branch rescue/parser-before-rewrite "$original_tip"
+git reflog show parser
 ```
 
-Keep that reference until the rewritten result is verified and cleanup has matching authority under `workflow-authorization`. Do not re-ask an already-granted exact cleanup. Only then may the caller delete that exact reference:
+After checking the rewritten result, compare the original tip with the rescue branch and inspect `git range-diff` for dropped changes. Retain the branch if anything is uncertain. A rewrite can leave the old tip unmerged. For approved cleanup, first confirm the branch is workflow-owned and absent from every worktree, then delete only if the ref still names the recorded original tip.
 
 ```bash
-git branch -d rescue/<topic>-before-rewrite
+git worktree list --porcelain
+git update-ref -d refs/heads/rescue/parser-before-rewrite "${original_tip:?missing recorded SHA}"
 ```
 
-Never use `-D` as a shortcut, delete the only rescue reference, or remove it before verification. If cleanup is blocked or the result is wrong, preserve the reference and recover with `git reset --hard rescue/<topic>-before-rewrite` only on the private branch with the applicable destructive-operation grant; published/shared branches still require `git revert`.
+Capture and verify the full `original_tip` SHA before the rewrite. Never run cleanup with an empty value. Recover a private branch from the rescue ref before cleanup if necessary. Use `git revert` for published history.

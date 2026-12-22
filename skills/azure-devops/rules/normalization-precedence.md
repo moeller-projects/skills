@@ -12,8 +12,9 @@ Normalization must preserve source fidelity by preferring explicit identifiers, 
 
 ## Checks
 
-- Explicit identifiers win over values parsed from a URL or derived later in the flow.
-- Work item acceptance criteria prefer the Microsoft field before any custom fallback field.
+- Treat a validated PR URL as a single identity. Its organization, project, repository and PR number override environment defaults. Supply either that URL or an explicit set of identifiers. Resolve conflicting user inputs before any write.
+- With a single explicit target, include another source only when requested. Preserve missing-source warnings on partial reads.
+- Prefer the standard acceptance-criteria field before the custom fallback. A bug with an empty description can use its repro steps. Preserve Markdown as written, including angle brackets in code.
 - Unknown line anchors stay `null` instead of being coerced to `0`.
 - Missing data is surfaced with structured warning lists instead of inline prose.
 

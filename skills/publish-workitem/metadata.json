@@ -1,0 +1,24 @@
+{
+  "name": "publish-workitem",
+  "title": "Publish Work Item",
+  "version": "1.1.1",
+  "summary": "Verify a reviewed branch, preview the exact push and PR actions, then publish and check the remote result.",
+  "invocation": "user",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": [
+    "azure-devops",
+    "pr-body",
+    "work-item-alignment"
+  ],
+  "optional": [
+    "azure-devops-cli",
+    "humanizer"
+  ]
+}

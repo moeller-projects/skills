@@ -1,7 +1,7 @@
 {
   "name": "git-stack",
   "title": "Git Stack",
-  "version": "4.0.0",
+  "version": "5.0.1",
   "summary": "Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR.",
   "invocation": "model",
   "compatibility": [
@@ -9,17 +9,11 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
-    "concise-output",
     "git-planning",
-    "stack-design",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "high",
-  "requires_network": true,
-  "maintainer": "Lukas"
+    "stack-design"
+  ]
 }

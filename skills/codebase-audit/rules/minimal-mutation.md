@@ -1,20 +1,8 @@
-# Rule: Minimal Mutation
+# Minimal Mutation
 
-> Impact: high
-
-## Description
-
-Prefer narrow, surgical edits that improve the target concern without rewriting unrelated areas.
-
-## Apply When
-
-- The code is fragile, legacy, or lightly tested.
+List the producer, consumers, configuration and tests that have to change together. Remove unrelated edits from the proposal. If the narrow patch breaks a caller or leaves a second write path unsafe, document the failing case that justifies widening the change.
 
 ## Checks
 
 - Each suggested change MUST have a direct link to the stated problem.
 - Broad rewrites MUST NOT be done unless the small path is clearly unsafe.
-
-## Anti-Pattern
-
-Using a quality pass as justification for a sweeping rewrite with avoidable risk.

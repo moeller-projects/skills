@@ -58,7 +58,7 @@ When non-interactive, `sync` prints both chains, changes nothing, and exits **0*
 Re-running `gh stack view --json` and comparing state is supplemental diagnostic evidence only.
 
 Inspect both chains and honor an already selected resolution. If a material choice remains,
-use `clarify-change`; apply the chosen path only within `SKILL.md`'s authorization boundary.
+ask the user; apply the chosen path only within `SKILL.md`'s authorization boundary.
 
 Two resolution paths:
 

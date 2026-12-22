@@ -1,21 +1,9 @@
-# Rule: Timeline Capture
+# Timeline Capture
 
-> Impact: high
-
-## Description
-
-Record events as they happen with UTC timestamps, actor, action, and observation. The timeline is the incident's memory — lose it and the postmortem becomes fiction.
-
-## Apply When
-
-- From incident declaration until resolution.
+`14:16Z on-call disabled checkout flag. 14:18Z error rate fell from 8% to 2% over two minutes.` Distinguish the action timestamp from the measurement window. Where timestamps disagree, preserve the sources and mark the estimated ordering.
 
 ## Checks
 
 - Every entry carries a UTC timestamp, an actor, and an action or observation.
 - Reconstructed entries are marked as estimates.
 - Mitigations and their observed effects are both recorded.
-
-## Anti-Pattern
-
-Rebuilding the timeline from chat scrollback two days later and presenting guesses as facts.

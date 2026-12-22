@@ -1,7 +1,7 @@
 {
   "name": "task-planning",
   "title": "Task Planning",
-  "version": "3.0.0",
+  "version": "4.1.1",
   "summary": "Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done.",
   "invocation": "model",
   "compatibility": [
@@ -9,16 +9,10 @@
     "codex",
     "claude-code",
     "cursor",
-    "opencode"
+    "opencode",
+    "pi"
   ],
   "requires": [
-    "clarify-change",
-    "concise-output",
-    "work-item-alignment",
-    "workflow-authorization"
-  ],
-  "type": "hybrid",
-  "risk_level": "low",
-  "requires_network": false,
-  "maintainer": "Lukas"
+    "work-item-alignment"
+  ]
 }

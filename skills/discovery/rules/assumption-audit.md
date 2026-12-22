@@ -1,20 +1,8 @@
-# Rule: Assumption Audit
+# Assumption Audit
 
-> Impact: critical
-
-## Description
-
-Expose hidden assumptions, missing inputs, dependency risks, and unvalidated beliefs before locking in a recommendation.
-
-## Apply When
-
-- The task is ambiguous, strategic, or likely to hide unknowns.
+For each unsupported assumption, state its source, the consequence if false and the cheapest evidence that would settle it. Assign risk by impact. Mark which recommendation changes if the assumption fails.
 
 ## Checks
 
 - MUST separate facts from assumptions and open questions.
 - MUST call out constraints that could change the preferred option.
-
-## Anti-Pattern
-
-Treating guesses as settled facts or skipping uncertainty because the first idea feels plausible.

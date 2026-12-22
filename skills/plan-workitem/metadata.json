@@ -1,0 +1,28 @@
+{
+  "name": "plan-workitem",
+  "title": "Plan Work Item",
+  "version": "1.1.1",
+  "summary": "Fetch and reconcile a work item, select a workspace, then write the spec, task graph and ledger.",
+  "invocation": "user",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": [
+    "azure-devops",
+    "discovery",
+    "git-planning",
+    "git-worktrees",
+    "review-response",
+    "spec-writing",
+    "task-planning",
+    "work-item-alignment"
+  ],
+  "optional": [
+    "openspec-new-change"
+  ]
+}

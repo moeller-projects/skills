@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 sys.dont_write_bytecode = True
@@ -81,8 +82,9 @@ def expect_fail_with(result: subprocess.CompletedProcess, needle: str, message: 
 
 
 def check_dry_run_goldens() -> None:
-    """Compare write-script dry runs against the pre-refactor baseline."""
+    """Compare write-script dry runs against the expected encoded URLs and payloads."""
     data = json.loads(GOLDENS_PATH.read_text(encoding="utf-8"))
+    import _ado_lib
     for fixture in data["fixtures"]:
         result = run_script(fixture["script"], *fixture["argv"], env=NO_PAT_ENV)
         expect_ok(result, f"golden dry-run {fixture['name']} failed")
@@ -93,7 +95,20 @@ def check_dry_run_goldens() -> None:
                 f"  expected: {json.dumps(fixture['expected'], sort_keys=True)}\n"
                 f"  actual:   {json.dumps(actual, sort_keys=True)}"
             )
-        passed(f"golden dry-run {fixture['name']} unchanged")
+        spec = importlib.util.spec_from_file_location("writer", SCRIPTS_DIR / fixture["script"])
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        response = io.StringIO()
+        with patch.dict(os.environ, {**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}, clear=True), \
+             patch.object(sys, "argv", [fixture["script"], *fixture["argv"], "--confirm"]), \
+             patch.object(_ado_lib, "http_write_json", return_value="{}") as post, contextlib.redirect_stdout(response):
+            if module.main() != 0:
+                fail("mocked confirmation failed")
+        if post.call_count != 1 or post.call_args.args[2] != actual["url"] or " " in actual["url"]:
+            fail("confirmed endpoint must exactly match the encoded preview")
+        if json.loads(post.call_args.args[3]) != actual["body"]:
+            fail("confirmed payload differs from the preview")
+        passed(f"golden and mocked confirmation {fixture['name']} agree")
 
 
 def main() -> None:
@@ -123,6 +138,48 @@ def main() -> None:
     passed("required local scripts exist")
 
     check_dry_run_goldens()
+    expect_fail_with(run_script("ensure-env.py"), "MISSING_AUTH", "missing PAT accepted")
+    expect_ok(run_script("ensure-env.py", env={**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}), "PAT rejected")
+    explicit_url = "https://dev.azure.com/org/My%20Project/_git/repo%20one/pullrequest/123"
+    stale = dict(NO_PAT_ENV, ADO_PROJECT="Other", ADO_REPOSITORY_ID="wrong", ADO_PULL_REQUEST_ID="999",
+                 ADO_ORGANIZATION="old")
+    comment = run_script("create-pr-comment.py", "--pull-request-url", explicit_url, "--content", "ok", env=stale)
+    expect_ok(comment, "escaped PR URL")
+    expected = "https://dev.azure.com/org/My%20Project/_apis/git/repositories/repo%20one/pullRequests/123/threads"
+    if json.loads(comment.stdout)["url"].split("?")[0] != expected:
+        fail("environment changed the URL target")
+    short = "https://dev.azure.com/acme/_git/shop%20api/pullrequest/12?view=files"
+    parsed = run_script("parse-pr-url.py", short)
+    expect_ok(parsed, "short PR URL")
+    if json.loads(parsed.stdout) != dict(organization="acme", project="shop api", repository_id="shop api",
+                                         pull_request_id=12):
+        fail("short URL must infer the decoded repository as project")
+    preview = run_script("create-pr-comment.py", "--pull-request-url", short, "--content", "ok", env=stale)
+    expect_ok(preview, "short PR URL preview")
+    if json.loads(preview.stdout)["url"].split("?")[0] != (
+            "https://dev.azure.com/acme/shop%20api/_apis/git/repositories/shop%20api/pullRequests/12/threads"):
+        fail("short PR URL changed identity or encoding")
+    for bad in ("..", "x%2Fy", "%252F", "x%3Fy", ""):
+        if run_script("parse-pr-url.py", short.replace("shop%20api", bad)).returncode == 0:
+            fail("unsafe short URL accepted")
+    passed("short PR links preserve identity, encoding and path validation")
+    expect_fail_with(run_script("create-pr-comment.py", "--repository-id", "repo/../other", "--content", "ok",
+                                env=stale), "MISSING_INPUT", "path traversal accepted")
+    expect_fail_with(run_script("create-pr-comment.py", "--content", "ok", "--pull-request-url", "", env=stale),
+                     "PARSE_FAILED", "empty URL fell back to environment")
+    expect_fail_with(run_script("create-pr-comment.py", "--pull-request-url", explicit_url,
+                                "--pull-request-url", explicit_url, "--content", "ok", env=stale),
+                     "PARSE_FAILED", "ambiguous URL accepted")
+    pr = ["--source-branch", "feature", "--title", "Test"]
+    expect_fail_with(run_script("create-pull-request.py", *pr, env=stale), "--target-branch", "implicit target")
+    pr += ["--target-branch", "dev", "--draft", "--work-item-id"]
+    expect_fail_with(run_script("create-pull-request.py", *pr, "0", env=stale), "PARSE_FAILED", "invalid link")
+    result = run_script("create-pull-request.py", *pr, "42", env=stale)
+    expect_ok(result, "draft creation preview")
+    body = json.loads(result.stdout)["body"]
+    if body.get("isDraft") is not True or body.get("workItemRefs") != [{"id": "42"}] or body["targetRefName"] != "refs/heads/dev":
+        fail("incorrect linked draft")
+    passed("auth, URL precedence, segment validation and linked drafts")
     thread_tests = subprocess.run(
         [sys.executable, "-B", str(SKILL_DIR / "tests" / "test-pr-thread-status.py")],
         capture_output=True, text=True, env=NO_PAT_ENV, timeout=SCRIPT_TIMEOUT_SECONDS,
@@ -271,6 +328,53 @@ def main() -> None:
             fail("work-item related work must exclude other relation types")
         passed("work item normalization keeps numeric id and strips HTML")
 
+        repro = "Microsoft.VSTS.TCM.ReproSteps"
+        name = "CustomerNotificationService.SendOrderConfirmation"
+        text = f"Task<Result<Order>> and IReadOnlyList<OrderItem> in {name}"
+        bug = {"id": 42, "fields": {"System.WorkItemType": "Bug", "System.Title": name, repro: text,
+               "Custom.AcceptanceCriteria": '<tr><td>A</td><td>B</td></tr><a href="/abc">Link</a><img src="/pic">'},
+               "multilineFieldsFormat": {repro: "markdown"}, "comments": [{"format": "Markdown", "text": text}],
+               "updates": [{"fields": {repro: {"newValue": text}}}]}
+        result = run_script("normalize-work-item.py", stdin_text=json.dumps(bug))
+        expect_ok(result, "Markdown bug")
+        item = json.loads(result.stdout)
+        if any(value != text for value in (item["description"], item["repro_steps"], item["comments"][0]["content"],
+                                           item["history"][0]["changed_fields"][0]["new_value"])):
+            fail("Markdown or identifiers lost in normalization")
+        if not all(part in item["acceptance_criteria"] for part in ("A\tB", "/abc", "![image](/pic)")):
+            fail("HTML cell boundaries or link and image targets lost")
+        bug_file = tmp_dir / "bug.json"
+        bug_file.write_text(result.stdout, encoding="utf-8")
+        result = run_script("emit-handoff.py", "--organization", "org", "--project", "project",
+                            "--work-item-id", "42", "--work-item-file", str(bug_file))
+        expect_ok(result, "bug handoff")
+        if json.loads(result.stdout)["normalization"]["status"] != "pass":
+            fail("bug with repro steps misreported as partial")
+        passed("Markdown fields, comments, history, HTML targets and bug handoff")
+        for raw in (text, "  `IReadOnlyList<OrderItem>`\n\n\n  &amp;\n",
+                    "AZURE_DEVOPS_PAT and pat_helper", "Use List<T> with <Order> and a < b",
+                    "Map<A> and Iterator<I> alongside Generic<Span> and List<Code>"):
+            unmarked = {"fields": {"System.WorkItemType": "Bug", repro: raw, "Custom.AcceptanceCriteria": raw},
+                        "comments": [{"text": raw}], "updates": [{"fields": {repro: {"oldValue": raw}}}]}
+            result = run_script("normalize-work-item.py", stdin_text=json.dumps(unmarked))
+            expect_ok(result, "unmarked rich text")
+            item = json.loads(result.stdout)
+            if any(value != raw for value in (item["description"], item["acceptance_criteria"], item["repro_steps"],
+                                               item["comments"][0]["content"],
+                                               item["history"][0]["changed_fields"][0]["old_value"])):
+                fail("unmarked text changed during normalization")
+        marked = {"fields": {"System.Description": "<b>literal</b>", "Custom.AcceptanceCriteria": "A &amp; B"},
+                  "multilineFieldsFormat": {"System.Description": "Markdown", "Custom.AcceptanceCriteria": "HTML"},
+                  "comments": [{"text": "<DIV>Click <i>here</i></DIV>"}, {"text": "Bearer abc.def"},
+                               {"text": "Task<Result<Order>><br>use Map<A>"}]}
+        result = run_script("normalize-work-item.py", stdin_text=json.dumps(marked))
+        expect_ok(result, "explicit and inferred formats")
+        item = json.loads(result.stdout)
+        if (item["description"], item["acceptance_criteria"], *(c["content"] for c in item["comments"])) != (
+                "<b>literal</b>", "A & B", "Click here", "Bearer [REDACTED]", "Task<Result<Order>>\nuse Map<A>"):
+            fail("format precedence or credential filtering lost")
+        passed("unmarked Markdown, explicit formats and inferred HTML")
+
         bad_example = json.loads(
             (EXAMPLES_DIR / "work-item-only.json").read_text(encoding="utf-8")
         )
@@ -326,7 +430,7 @@ def main() -> None:
             "--project", "example-project",
             "--type", "Bug",
             "--title", "Bug title",
-            "--description", "Bug description",
+            "--description", "Bug description", "--markdown",
         )
         expect_ok(wi_plan, "create-work-item dry-run failed")
         wi_plan_json = json.loads(wi_plan.stdout)
@@ -339,6 +443,8 @@ def main() -> None:
         bug_fields = {operation["path"]: operation["value"] for operation in wi_plan_json["body"]}
         if bug_fields.get("/fields/Microsoft.VSTS.TCM.ReproSteps") != "Bug description":
             fail("Bug description must populate repro steps")
+        if bug_fields.get("/multilineFieldsFormat/Microsoft.VSTS.TCM.ReproSteps") != "Markdown":
+            fail("Markdown format missing for bug repro steps")
         if "/fields/System.Description" in bug_fields:
             fail("Bug description must not populate System.Description")
         task_plan = run_script(
@@ -664,6 +770,12 @@ def main() -> None:
         passed("recursive current PAT and bearer redaction")
         old_pat = os.environ.get("AZURE_DEVOPS_PAT")
         os.environ["AZURE_DEVOPS_PAT"] = "ordinary-current-pat"
+        if ado_lib.redact_text("AZURE_DEVOPS_PAT=ordinary-current-pat or pat_helper") != (
+                "AZURE_DEVOPS_PAT=[REDACTED] or pat_helper"):
+            fail("redaction must hide the configured secret while preserving identifiers")
+        for token in ("ghp_abc123", "github_pat_example_123", "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJhIn0.signature"):
+            if ado_lib.redact_text(token) != "[REDACTED]":
+                fail("token not redacted")
         old_format = "A" * 52
         new_format = "B" * 75 + "AZDO" + "C" * 5
         ordinary_84 = "D" * 84
@@ -809,6 +921,16 @@ def main() -> None:
             fail("partial PR handoff did not preserve source data and status")
         if "work_item" not in emitted[-1]["normalization"]["missing_fields"] or not emitted[-1]["normalization"]["warnings"]:
             fail("partial PR handoff omitted missing-source metadata")
+        with patch.dict(os.environ, dict(stale, ADO_WORK_ITEM_ID="77")), patch.object(gen_module.subprocess, "run", side_effect=fake_run):
+            if gen_module.main(["--pull-request-url", explicit_url]) != 0:
+                fail("generator failed on PR URL with stale environment")
+        source = emitted[-1]["source"]
+        if emitted[-1]["mode"] != "pr-comments" or source["work_item_id"] is not None:
+            fail("environment added an unrelated work item to an explicit PR")
+        if [source[k] for k in ("organization", "project", "repository_id", "pull_request_id")] != [
+                "org", "My Project", "repo one", 123]:
+            fail("generator mixed environment defaults with explicit PR identity")
+        passed("explicit URL wins in combined generator")
         direction = "both"
         gen_module.subprocess.run = fake_run
         try:
