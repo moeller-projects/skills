@@ -22,6 +22,9 @@ spec.loader.exec_module(validator)
 manifest_spec = importlib.util.spec_from_file_location("forge_manifests", SCRIPTS / "sync_manifests.py")
 manifests = importlib.util.module_from_spec(manifest_spec)
 manifest_spec.loader.exec_module(manifests)
+readme_spec = importlib.util.spec_from_file_location("forge_readme", SCRIPTS / "sync_readme.py")
+readme = importlib.util.module_from_spec(readme_spec)
+readme_spec.loader.exec_module(readme)
 lint_spec = importlib.util.spec_from_file_location("forge_repo_lint", SCRIPTS / "repo_lint.py")
 repo_lint = importlib.util.module_from_spec(lint_spec)
 lint_spec.loader.exec_module(repo_lint)
@@ -201,8 +204,15 @@ class ExplicitDependencyTests(unittest.TestCase):
         for name, invocation in self.invocations.items():
             directory = self.root / "skills" / name
             directory.mkdir(parents=True)
+            settings = ""
+            if invocation == "user":
+                settings = "disable-model-invocation: true\n"
+                (directory / "agents").mkdir()
+                (directory / "agents/openai.yaml").write_text(
+                    "policy:\n  allow_implicit_invocation: false\n", encoding="utf-8")
             (directory / "SKILL.md").write_text(
                 f'---\nname: {name}\ndescription: "Use when checking explicit dependency declarations in this fixture."\n'
+                f'{settings}license: MIT\ncompatibility: pi\n'
                 f'metadata:\n  title: "Fixture"\n  version: "1.0.0"\n  summary: "Dependency fixture."\n  invocation: {invocation}\n'
                 '---\n# Fixture\n\n## Handoffs\n\n- Use `mentioned-skill` as an example, not a dependency declaration.\n',
                 encoding="utf-8",
@@ -218,6 +228,45 @@ class ExplicitDependencyTests(unittest.TestCase):
             directory = self.root / "skills" / name
             manifest = manifests.build_manifest(directory, block, self.invocations)
             (directory / "metadata.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    def group_skills(self):
+        base = self.root / "skills"
+        for name in self.invocations:
+            group = "specialist" if name == "mentioned-skill" else "core"
+            (base / group).mkdir(exist_ok=True)
+            (base / name).rename(base / group / name)
+
+    def test_grouped_catalog_and_lint(self):
+        self.group_skills()
+        start = self.root / "skills/specialist/mentioned-skill/scripts"
+        self.assertEqual(validator.repo_root(start), self.root)
+        self.assertEqual([p.name for p in validator.skill_dirs(self.root)], sorted(self.invocations))
+        self.assertEqual(manifests.load_invocations(self.root), self.invocations)
+        self.assertEqual(repo_lint.lint(self.root, None).findings, [])
+        catalog = readme.build_skill_catalog("", readme.load_skills(self.root))
+        self.assertIn("### Core", catalog)
+        self.assertIn("### Specialist", catalog)
+        self.assertIn("[user-flow](skills/core/user-flow/) | You |", catalog)
+        self.assertIn("[mentioned-skill](skills/specialist/mentioned-skill/) | Model |", catalog)
+
+    def test_duplicate_names_across_groups_are_rejected(self):
+        self.group_skills()
+        duplicate = self.root / "skills/specialist/leaf-skill"
+        duplicate.mkdir()
+        (duplicate / "SKILL.md").touch()
+        with self.assertRaisesRegex(ValueError, "duplicate skill names.*leaf-skill"):
+            validator.skill_dirs(self.root)
+        findings = repo_lint.lint(self.root, None).findings
+        self.assertEqual([f["check"] for f in findings], ["skill-layout"])
+
+    def test_core_cannot_require_a_specialist_even_when_manifests_match(self):
+        self.catalog["needed-skill"]["requires"] = ["mentioned-skill"]
+        self.save_manifests()
+        self.group_skills()
+        findings = repo_lint.lint(self.root, {"dependency-manifest"}).findings
+        self.assertEqual([f["skill"] for f in findings], ["needed-skill"])
+        self.assertIn("core skills may only require core skills", findings[0]["message"])
+        self.assertIn("mentioned-skill", findings[0]["message"])
 
     def test_explicit_dependencies_do_not_depend_on_handoff_wording(self):
         directory = self.root / "skills" / "consumer-skill"

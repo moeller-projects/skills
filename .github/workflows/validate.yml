@@ -22,10 +22,10 @@ jobs:
           npm install --no-save --no-package-lock @earendil-works/pi-coding-agent@1.10.0
       - name: Check manifests and lint with both parsers
         run: |
-          python skills/skill-forge/scripts/sync_manifests.py --check
-          python skills/skill-forge/scripts/sync_readme.py --check
-          python skills/skill-forge/scripts/repo_lint.py
-          python -S skills/skill-forge/scripts/repo_lint.py
+          python skills/specialist/skill-forge/scripts/sync_manifests.py --check
+          python skills/specialist/skill-forge/scripts/sync_readme.py --check
+          python skills/specialist/skill-forge/scripts/repo_lint.py
+          python -S skills/specialist/skill-forge/scripts/repo_lint.py
       - name: Load the full catalog in Pi
         run: |
           node scripts/check-loader.mjs
@@ -37,7 +37,7 @@ jobs:
       - name: Run bundled checks
         run: |
           failed=0
-          for runner in skills/*/tests/run-validation.py; do
+          for runner in skills/*/*/tests/run-validation.py; do
             echo "::group::$runner"
             python "$runner" || failed=1
             echo "::endgroup::"

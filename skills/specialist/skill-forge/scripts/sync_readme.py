@@ -2,17 +2,17 @@
 """Regenerate the generated catalog sections of README.md and AGENTS.md.
 
 Generated regions are delimited by ``<!-- generated:NAME -->`` and
-``<!-- /generated:NAME -->``. The skill table keeps its authored row order
-(read from the current block) and regenerates each description from the
-skill's ``summary``; new skills are appended alphabetically.
+``<!-- /generated:NAME -->``. Each group keeps its authored row order.
+The skill manifest supplies the summary and invocation class. New skills
+are appended alphabetically within their group.
 
 Blocks:
-    skill-catalog               README skill table
+    skill-catalog               README skill tables
     readme-validation-runners   README list of skills with a validation runner
     agents-validation-runners   AGENTS.md sentence naming those skills
 
 Usage:
-    python skills/skill-forge/scripts/sync_readme.py [--root PATH] [--check] [--json]
+    python skills/specialist/skill-forge/scripts/sync_readme.py [--root PATH] [--check] [--json]
 
 Exit codes:
     0  sections written, or already in sync under --check
@@ -29,7 +29,10 @@ import sys
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_ROOT = SCRIPT_DIR.parents[2]
+sys.path.insert(0, str(SCRIPT_DIR))
+import validate_skill  # noqa: E402  (same directory)
+
+DEFAULT_ROOT = validate_skill.repo_root()
 
 BLOCKS = {
     "README.md": ("skill-catalog", "readme-validation-runners"),
@@ -46,12 +49,15 @@ def marker_pattern(name: str) -> re.Pattern:
 
 def load_skills(root: Path) -> dict:
     skills = {}
-    for skill_dir in sorted(p for p in (root / "skills").iterdir() if p.is_dir()):
+    for skill_dir in validate_skill.skill_dirs(root):
         manifest_path = skill_dir / "metadata.json"
         if not manifest_path.is_file():
             raise SystemExit(f"error: missing {manifest_path}")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         skills[skill_dir.name] = {
+            "group": skill_dir.relative_to(root / "skills").parent.name,
+            "path": skill_dir.relative_to(root).as_posix(),
+            "invocation": manifest.get("invocation", "model"),
             "summary": manifest.get("summary", ""),
             "runner": (skill_dir / "tests" / "run-validation.py").is_file(),
         }
@@ -70,10 +76,17 @@ def ordered_names(current_block: str, skills: dict) -> list[str]:
 
 
 def build_skill_catalog(current_block: str, skills: dict) -> str:
-    lines = ["", "| Skill | Use it for |", "| --- | --- |"]
+    groups = {}
     for name in ordered_names(current_block, skills):
-        lines.append(f"| [{name}](skills/{name}/) | {skills[name]['summary']} |")
-    lines.append("")
+        skill = skills[name]
+        starter = "You" if skill["invocation"] == "user" else "Model"
+        groups.setdefault(skill["group"], []).append(
+            f"| [{name}]({skill['path']}/) | {starter} | {skill['summary']} |")
+    lines = [""]
+    for group, rows in sorted(groups.items()):
+        if group:
+            lines.extend([f"### {group.capitalize()}", ""])
+        lines.extend(["| Skill | Started by | Use it for |", "| --- | --- | --- |", *rows, ""])
     return "\n".join(lines)
 
 
@@ -126,7 +139,11 @@ def main() -> int:
     if not (root / "skills").is_dir():
         print(f"error: no skills/ directory under {root}", file=sys.stderr)
         return 2
-    skills = load_skills(root)
+    try:
+        skills = load_skills(root)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     results = []
     for filename, blocks in BLOCKS.items():

@@ -13,9 +13,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/skill-forge/scripts"))
-from validate_skill import parse_frontmatter
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills/specialist/skill-forge/scripts"))
+from validate_skill import parse_frontmatter, repo_root, skill_dirs
+
+ROOT = repo_root()
 
 
 def descriptions(ref):
@@ -26,7 +27,7 @@ def descriptions(ref):
         files = git("ls-tree", "-r", "--name-only", ref, "skills").splitlines()
         texts = (git("show", f"{ref}:{path}") for path in files if path.endswith("/SKILL.md"))
     else:
-        texts = (p.read_text(encoding="utf-8") for p in (ROOT / "skills").glob("*/SKILL.md"))
+        texts = ((p / "SKILL.md").read_text(encoding="utf-8") for p in skill_dirs(ROOT))
     for text in texts:
         # The reviewed revision has one plain scalar that needs quoting to be discoverable.
         if ref and "\nname: test-strategy\n" in text:

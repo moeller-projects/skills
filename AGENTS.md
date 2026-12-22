@@ -1,6 +1,6 @@
 # Working on this repository
 
-This repository contains reusable agent skills under `skills/<kebab-case-name>/`. The root [README](README.md) is the user-facing catalog; each skill's `SKILL.md` is its agent-facing entry point.
+This repository contains reusable agent skills under `skills/core/<kebab-case-name>/` and `skills/specialist/<kebab-case-name>/`. The root [README](README.md) is the user-facing catalog. Each skill's `SKILL.md` is its agent-facing entry point.
 
 ## Working agreement
 
@@ -12,6 +12,7 @@ This repository contains reusable agent skills under `skills/<kebab-case-name>/`
 
 ## Skill layout
 
+- Keep names unique across both groups. Put user-invoked workflows and their required model skills in `core`. A core skill may only require other core skills so the folder works as a standalone installation. Put other skills in `specialist`.
 - A skill directory MUST contain `SKILL.md`. Add supporting directories only when used. Do not add `README.md`, `CHANGELOG.md`, or installation/process documents to a skill directory.
 - Use the Agent Skills fields `name`, `description`, `license`, `compatibility`, `metadata`, and `allowed-tools` in `SKILL.md` frontmatter. The only extension is `disable-model-invocation` for user-invoked skills. Store `title`, `version`, `summary`, and `invocation` inside `metadata`. Regenerate `metadata.json` from frontmatter and `catalog.json` with `sync_manifests.py`.
 - `allowed-tools`, when present, MUST be a space-separated string of pre-approved tools, not a YAML list.
@@ -43,12 +44,12 @@ Fix at the source. When an eval or review fails, repair the one canonical rule a
 
 ## Generated files
 
-`metadata.json`, the README skill table, and the validation-runner lists are generated. Edit the source — `SKILL.md` frontmatter, `catalog.json`, or the README row order — then regenerate with `sync_manifests.py` and `sync_readme.py`. Do not hand-edit generated output; `--check` fails on drift.
+`metadata.json`, the README skill tables, and the validation-runner lists are generated. Edit the source — `SKILL.md` frontmatter, `catalog.json`, or the README row order — then regenerate with `sync_manifests.py` and `sync_readme.py`. Do not hand-edit generated output. `--check` fails on drift.
 
 ## Repository scripts
 
 - Use `npx skills` as described in the [README](README.md#get-started). Include required skills when selecting a subset. Refresh installed copies after invocation changes and ask before removing retired skills.
-- `skills/skill-forge/scripts/` — `validate_skill.py` (spec + layout), `repo_lint.py` (repo hygiene and handoff graph), `sync_manifests.py`, `sync_readme.py`.
+- `skills/specialist/skill-forge/scripts/` — `validate_skill.py` (spec + layout), `repo_lint.py` (repo hygiene and handoff graph), `sync_manifests.py`, `sync_readme.py`.
 
 ## Change workflow
 

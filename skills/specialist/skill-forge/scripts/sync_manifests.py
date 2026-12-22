@@ -10,7 +10,7 @@ plain comma-separated list of tokens, and the default harness list otherwise
 (for example, when the frontmatter states a runtime requirement instead).
 
 Usage:
-    python skills/skill-forge/scripts/sync_manifests.py [--root PATH]
+    python skills/specialist/skill-forge/scripts/sync_manifests.py [--root PATH]
         [--catalog PATH] [--check] [--json]
 
 Exit codes:
@@ -28,12 +28,10 @@ import sys
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_ROOT = SCRIPT_DIR.parents[2]
-DEFAULT_CATALOG = DEFAULT_ROOT / "catalog.json"
-
 sys.path.insert(0, str(SCRIPT_DIR))
 import validate_skill  # noqa: E402  (same directory)
 
+DEFAULT_ROOT = validate_skill.repo_root()
 DEFAULT_COMPATIBILITY = ["chatgpt", "codex", "claude-code", "cursor", "opencode", "pi"]
 TOKEN_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 
@@ -41,7 +39,7 @@ TOKEN_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 def load_invocations(root: Path) -> dict[str, str]:
     """Map each skill name to its invocation class (default model)."""
     invocations = {}
-    for skill_dir in sorted(p for p in (root / "skills").iterdir() if p.is_dir()):
+    for skill_dir in validate_skill.skill_dirs(root):
         frontmatter, _ = validate_skill.parse_frontmatter(
             (skill_dir / "SKILL.md").read_text(encoding="utf-8"))
         extra = frontmatter.get("metadata")
@@ -134,7 +132,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
-    parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
+    parser.add_argument("--catalog", type=Path)
     parser.add_argument("--check", action="store_true",
                         help="fail on drift instead of writing manifests")
     parser.add_argument("--json", action="store_true")
@@ -144,11 +142,12 @@ def main() -> int:
     if not (root / "skills").is_dir():
         print(f"error: no skills/ directory under {root}", file=sys.stderr)
         return 2
-    if not args.catalog.is_file():
-        print(f"error: catalog not found: {args.catalog}", file=sys.stderr)
+    catalog_path = args.catalog or root / "catalog.json"
+    if not catalog_path.is_file():
+        print(f"error: catalog not found: {catalog_path}", file=sys.stderr)
         return 2
     try:
-        source = json.loads(args.catalog.read_text(encoding="utf-8"))
+        source = json.loads(catalog_path.read_text(encoding="utf-8"))
         catalog = source.get("skills", {})
         if not isinstance(catalog, dict):
             raise ValueError("catalog skills must be an object")
@@ -157,7 +156,7 @@ def main() -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    skill_dirs = sorted(p for p in (root / "skills").iterdir() if p.is_dir())
+    skill_dirs = validate_skill.skill_dirs(root)
     names = {p.name for p in skill_dirs}
     missing = names - set(catalog)
     extra = set(catalog) - names

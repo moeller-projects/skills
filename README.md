@@ -10,6 +10,12 @@ Install all 38 skills for Pi with [skills](https://github.com/vercel-labs/skills
 npx skills add moeller-projects/skills --skill '*' --agent pi --global
 ```
 
+For servers and containers, install just [core](#core). Its 25 skills include the seven workflows you start by name and all 18 model skills they require. The full installation also includes 13 [specialist skills](#specialist).
+
+```sh
+npx skills add https://github.com/moeller-projects/skills/tree/main/skills/core --skill '*' --agent pi --global --yes
+```
+
 To preview the catalog, run `npx skills add moeller-projects/skills --list`. If you select individual skills, include their required skills from [catalog.json](catalog.json). The `optional` entries identify separate integrations.
 
 The seven user-invoked workflows ship with `disable-model-invocation: true` for Pi and [Claude Code](https://code.claude.com/docs/en/skills), and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for [Codex](https://developers.openai.com/codex/skills/).
@@ -29,51 +35,58 @@ For a project installation, run `npx skills update` in the project. Review insta
 ## Skill catalog
 
 <!-- generated:skill-catalog -->
-| Skill | Use it for |
-| --- | --- |
-| [azure-devops](skills/azure-devops/) | Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes. |
-| [task-planning](skills/task-planning/) | Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done. |
-| [plan-execution](skills/plan-execution/) | Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings. |
-| [technical-writing](skills/technical-writing/) | Create accurate technical docs, READMEs, AGENTS.md files, and developer guides with clear structure. |
-| [ste-clarity](skills/ste-clarity/) | Rewrite and lint technical English with ASD-STE100-inspired clarity rules. |
-| [operations](skills/operations/) | Plan safer delivery across CI/CD, containers, Kubernetes, reliability, threat modeling, and rollback decisions. |
-| [codebase-onboarding](skills/codebase-onboarding/) | Map repository architecture, entry points, conventions, hotspots, and onboarding artifacts for fast execution. |
-| [spec-writing](skills/spec-writing/) | Turn requests or azure-devops handoffs into structured, version-aware specs with risk tiers, acceptance criteria, policy gates, and optional OpenSpec proposal output. |
-| [test-strategy](skills/test-strategy/) | Plan resilient test coverage by selecting levels, cases, and flake-risk remedies; route test writing and behavior implementation to test-driven-development. |
-| [discovery](skills/discovery/) | Investigate unclear problems, pressure-test assumptions, and compare tradeoffs. |
-| [incident-response](skills/incident-response/) | Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups. |
-| [pr-review](skills/pr-review/) | Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict. |
-| [review-response](skills/review-response/) | Assess review findings for correctness, likelihood, impact, and PR versus follow-up scope before acting. |
-| [respond-to-pr-comments](skills/respond-to-pr-comments/) | Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies. |
-| [skill-forge](skills/skill-forge/) | Create, refactor and validate skills with explicit dependencies and behavioral evaluations. |
-| [debugging](skills/debugging/) | Find and verify root causes of local development failures through deterministic reproduction and evidence. |
-| [gh-stack](skills/gh-stack/) | Create, maintain, and merge stacked pull requests with the gh stack CLI extension. |
-| [git-worktrees](skills/git-worktrees/) | Establish an isolated, verified-clean workspace before starting implementation work. |
-| [branch-integration](skills/branch-integration/) | Honor the selected integration path, distinguish Git outcomes from verification, and preserve safe cleanup boundaries. |
-| [test-driven-development](skills/test-driven-development/) | Drive behavior implementation with a failing test first, then minimal passing code and refactoring; use for feature, bugfix, and behavior-change tests. |
-| [pr-body](skills/pr-body/) | Write PR bodies with the smallest clarifying visual, before/after evidence, and an honest call on what merging risks, including gaps in verification. |
-| [domain-modeling](skills/domain-modeling/) | Keep the project's shared language sharp; propose glossary terms and ADRs, and mutate artifacts only when explicitly requested. |
-| [codebase-design](skills/codebase-design/) | Design deep modules — small interfaces over real behavior, at clean seams, testable through the interface. |
-| [prototype](skills/prototype/) | Answer one design question with throwaway code; distinguish observed results from unrun experiments and separately scoped design capture. |
-| [research](skills/research/) | Investigate primary sources, return cited findings, and create a report only within the requested artifact scope. |
-| [setup-wizard](skills/setup-wizard/) | Turn human-only procedures into interactive bash wizards with captured values and confirmation gates. |
-| [daily-work-review](skills/daily-work-review/) | Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions. |
-| [toggl-track](skills/toggl-track/) | Manage Toggl Track data, reports, and webhook subscriptions through its APIs. |
-| [git-stack](skills/git-stack/) | Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR. |
-| [codebase-audit](skills/codebase-audit/) | Audit subsystem correctness, security, maintainability, and measured performance; return evidence-backed findings without applying fixes. |
-| [git-planning](skills/git-planning/) | Plan safe, disciplined Git history, branching, commit, rebase, recovery, and stacked PR operations. |
-| [review-workitem-change](skills/review-workitem-change/) | Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts. |
-| [stack-design](skills/stack-design/) | Plan dependency-ordered PR layers and change ownership independently of the hosting tool. |
-| [work-item-alignment](skills/work-item-alignment/) | Preserve authoritative work-item scope, bidirectional traceability, current source evidence, and honest per-criterion fulfillment. |
-| [build-workitem](skills/build-workitem/) | Implement the recorded task graph, check each slice, commit and record final review and OpenSpec state. |
-| [plan-workitem](skills/plan-workitem/) | Fetch and reconcile a work item, select a workspace, then write the spec, task graph and ledger. |
-| [publish-workitem](skills/publish-workitem/) | Verify a reviewed branch, preview the exact push and PR actions, then publish and check the remote result. |
-| [interview-me](skills/interview-me/) | Resolve open decisions in a read-only interview with concrete examples and a recommendation for each question. |
+### Core
+
+| Skill | Started by | Use it for |
+| --- | --- | --- |
+| [plan-workitem](skills/core/plan-workitem/) | You | Fetch and reconcile a work item, select a workspace, then write the spec, task graph and ledger. |
+| [build-workitem](skills/core/build-workitem/) | You | Implement the recorded task graph, check each slice, commit and record final review and OpenSpec state. |
+| [publish-workitem](skills/core/publish-workitem/) | You | Verify a reviewed branch, preview the exact push and PR actions, then publish and check the remote result. |
+| [review-workitem-change](skills/core/review-workitem-change/) | You | Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts. |
+| [respond-to-pr-comments](skills/core/respond-to-pr-comments/) | You | Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies. |
+| [daily-work-review](skills/core/daily-work-review/) | You | Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions. |
+| [interview-me](skills/core/interview-me/) | You | Resolve open decisions in a read-only interview with concrete examples and a recommendation for each question. |
+| [azure-devops](skills/core/azure-devops/) | Model | Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes. |
+| [codebase-design](skills/core/codebase-design/) | Model | Design deep modules — small interfaces over real behavior, at clean seams, testable through the interface. |
+| [debugging](skills/core/debugging/) | Model | Find and verify root causes of local development failures through deterministic reproduction and evidence. |
+| [discovery](skills/core/discovery/) | Model | Investigate unclear problems, pressure-test assumptions, and compare tradeoffs. |
+| [domain-modeling](skills/core/domain-modeling/) | Model | Keep the project's shared language sharp; propose glossary terms and ADRs, and mutate artifacts only when explicitly requested. |
+| [git-planning](skills/core/git-planning/) | Model | Plan safe, disciplined Git history, branching, commit, rebase, recovery, and stacked PR operations. |
+| [git-worktrees](skills/core/git-worktrees/) | Model | Establish an isolated, verified-clean workspace before starting implementation work. |
+| [plan-execution](skills/core/plan-execution/) | Model | Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings. |
+| [pr-body](skills/core/pr-body/) | Model | Write PR bodies with the smallest clarifying visual, before/after evidence, and an honest call on what merging risks, including gaps in verification. |
+| [pr-review](skills/core/pr-review/) | Model | Review pull requests and changesets against the diff, deliver actionable author-facing findings, and issue a clear verdict. |
+| [review-response](skills/core/review-response/) | Model | Assess review findings for correctness, likelihood, impact, and PR versus follow-up scope before acting. |
+| [spec-writing](skills/core/spec-writing/) | Model | Turn requests or azure-devops handoffs into structured, version-aware specs with risk tiers, acceptance criteria, policy gates, and optional OpenSpec proposal output. |
+| [task-planning](skills/core/task-planning/) | Model | Break work into atomic, shippable tasks with explicit dependencies, critical path, estimates, and definitions of done. |
+| [technical-writing](skills/core/technical-writing/) | Model | Create accurate technical docs, READMEs, AGENTS.md files, and developer guides with clear structure. |
+| [test-driven-development](skills/core/test-driven-development/) | Model | Drive behavior implementation with a failing test first, then minimal passing code and refactoring; use for feature, bugfix, and behavior-change tests. |
+| [test-strategy](skills/core/test-strategy/) | Model | Plan resilient test coverage by selecting levels, cases, and flake-risk remedies; route test writing and behavior implementation to test-driven-development. |
+| [toggl-track](skills/core/toggl-track/) | Model | Manage Toggl Track data, reports, and webhook subscriptions through its APIs. |
+| [work-item-alignment](skills/core/work-item-alignment/) | Model | Preserve authoritative work-item scope, bidirectional traceability, current source evidence, and honest per-criterion fulfillment. |
+
+### Specialist
+
+| Skill | Started by | Use it for |
+| --- | --- | --- |
+| [branch-integration](skills/specialist/branch-integration/) | Model | Honor the selected integration path, distinguish Git outcomes from verification, and preserve safe cleanup boundaries. |
+| [codebase-audit](skills/specialist/codebase-audit/) | Model | Audit subsystem correctness, security, maintainability, and measured performance; return evidence-backed findings without applying fixes. |
+| [codebase-onboarding](skills/specialist/codebase-onboarding/) | Model | Map repository architecture, entry points, conventions, hotspots, and onboarding artifacts for fast execution. |
+| [gh-stack](skills/specialist/gh-stack/) | Model | Create, maintain, and merge stacked pull requests with the gh stack CLI extension. |
+| [git-stack](skills/specialist/git-stack/) | Model | Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR. |
+| [incident-response](skills/specialist/incident-response/) | Model | Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups. |
+| [operations](skills/specialist/operations/) | Model | Plan safer delivery across CI/CD, containers, Kubernetes, reliability, threat modeling, and rollback decisions. |
+| [prototype](skills/specialist/prototype/) | Model | Answer one design question with throwaway code; distinguish observed results from unrun experiments and separately scoped design capture. |
+| [research](skills/specialist/research/) | Model | Investigate primary sources, return cited findings, and create a report only within the requested artifact scope. |
+| [setup-wizard](skills/specialist/setup-wizard/) | Model | Turn human-only procedures into interactive bash wizards with captured values and confirmation gates. |
+| [skill-forge](skills/specialist/skill-forge/) | Model | Create, refactor and validate skills with explicit dependencies and behavioral evaluations. |
+| [stack-design](skills/specialist/stack-design/) | Model | Plan dependency-ordered PR layers and change ownership independently of the hosting tool. |
+| [ste-clarity](skills/specialist/ste-clarity/) | Model | Rewrite and lint technical English with ASD-STE100-inspired clarity rules. |
 <!-- /generated:skill-catalog -->
 
 ## Reading a skill
 
-Start at the skill's `SKILL.md`. Follow the links that match the task. For example, [test strategy](skills/test-strategy/SKILL.md) covers the common planning steps. Open [E2E stability](skills/test-strategy/rules/e2e-stability.md) for a browser test or [flaky test reduction](skills/test-strategy/rules/flaky-test-reduction.md) for a failure that comes and goes. The [manual checklist](skills/test-strategy/tests/validation-checklist.md) is for reviewing a plan for release gaps.
+Start at the skill's `SKILL.md`. Follow the links that match the task. For example, [test strategy](skills/core/test-strategy/SKILL.md) covers the common planning steps. Open [E2E stability](skills/core/test-strategy/rules/e2e-stability.md) for a browser test or [flaky test reduction](skills/core/test-strategy/rules/flaky-test-reduction.md) for a failure that comes and goes. The [manual checklist](skills/core/test-strategy/tests/validation-checklist.md) is for reviewing a plan for release gaps.
 
 ## Invocation classes
 
@@ -83,15 +96,15 @@ Model-invoked skills apply when their descriptions match the task. User-invoked 
 
 For a focused interview, try `$interview-me Help me decide who can export customer data.` The agent asks one question at a time, illustrates the options, recommends one and waits. It ends with a summary in chat. Routine questions during other work still follow the working agreement.
 
-[interview-me](skills/interview-me/SKILL.md) installs on its own. A single decision needs only the entrypoint. [Linked decisions](skills/interview-me/references/linked-decisions.md) and [conflicting sources](skills/interview-me/rules/source-conflicts.md) each have a separate guide.
+[interview-me](skills/core/interview-me/SKILL.md) installs on its own. A single decision needs only the entrypoint. [Linked decisions](skills/core/interview-me/references/linked-decisions.md) and [conflicting sources](skills/core/interview-me/rules/source-conflicts.md) each have a separate guide.
 
 ### Azure work items
 
 Run each command separately, in the same workspace or with an explicit ledger path. The default record is `.lukas/ledger-<id>.md`.
 
-1. [plan-workitem](skills/plan-workitem/) fetches the ticket, resolves scope and writes the spec and tasks. A new branch starts from `origin/dev` unless specified.
-2. [build-workitem](skills/build-workitem/) resumes the plan, runs the checks and reviews, and commits the work locally.
-3. [publish-workitem](skills/publish-workitem/) verifies the reviewed revision, previews the push and linked draft PR, and checks the published result after approval.
+1. [plan-workitem](skills/core/plan-workitem/) fetches the ticket, resolves scope and writes the spec and tasks. A new branch starts from `origin/dev` unless specified.
+2. [build-workitem](skills/core/build-workitem/) resumes the plan, runs the checks and reviews, and commits the work locally.
+3. [publish-workitem](skills/core/publish-workitem/) verifies the reviewed revision, previews the push and linked draft PR, and checks the published result after approval.
 
 For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `git-stack` otherwise.
 
@@ -125,11 +138,11 @@ Skills with `tests/run-validation.py` (6 of 38):
 Skills without a runner (32): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `incident-response`, `interview-me`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
 <!-- /generated:readme-validation-runners -->
 
-[CI](.github/workflows/validate.yml) checks generated files, lints with PyYAML and the fallback parser, loads both the source and an `npx skills` installation with Pi 1.10.0 and runs the bundled offline checks on pushes and pull requests. Run a specific suite with `python skills/<name>/tests/run-validation.py`. Packaging checks in `skill-forge` use the optional `--include-packaging` flag.
+[CI](.github/workflows/validate.yml) checks generated files, lints with PyYAML and the fallback parser, loads both the source and an `npx skills` installation with Pi 1.10.0 and runs the bundled offline checks on pushes and pull requests. Run a specific suite with `python skills/<group>/<name>/tests/run-validation.py`. Packaging checks in `skill-forge` use the optional `--include-packaging` flag.
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md) for the skill layout, version rules and change workflow. Use `python skills/skill-forge/scripts/validate_skill.py skills/<name> --strict` for one skill and `python skills/skill-forge/scripts/repo_lint.py` for the repository.
+See [AGENTS.md](AGENTS.md) for the skill layout, version rules and change workflow. Use `python skills/specialist/skill-forge/scripts/validate_skill.py skills/<group>/<name> --strict` for one skill and `python skills/specialist/skill-forge/scripts/repo_lint.py` for the repository.
 
 The [trigger evaluation](evals/trigger-results.md) measures first-turn skill opens in 360 isolated Pi sessions. It covers [ten requests and ten near-misses](evals/triggers.json). See the report for the captures, scoring commands and limits. `python scripts/check-triggers.py` without captures reproduces the [revised word-overlap check](evals/revised.txt). Add `--ref 8da1219` for the [original](evals/baseline.txt). CI runs the real loader and leaves both this diagnostic and live model calls out.
 

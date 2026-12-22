@@ -6,6 +6,7 @@ Checks run per skill and across the tree:
 - frontmatter fields, manifest sync, and resource discovery (delegated to
   ``validate_skill.py`` so the rules live in one place)
 - explicit catalog dependencies are valid model primitives and match manifests
+- core skills only require other core skills
 - required frontmatter and manifest identity, optional integration declarations
 - every bundled file is linked from ``SKILL.md`` with a use condition
 - resource list items live under a resource section heading
@@ -23,7 +24,7 @@ This is static validation. A clean report does not prove behavioral
 correctness or activation accuracy.
 
 Usage:
-    python skills/skill-forge/scripts/repo_lint.py [--root PATH] [--json]
+    python skills/specialist/skill-forge/scripts/repo_lint.py [--root PATH] [--json]
         [--baseline PATH] [--no-baseline] [--update-baseline] [--only CHECK]
 
 Exit codes:
@@ -42,12 +43,12 @@ import sys
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_ROOT = SCRIPT_DIR.parents[2]
-DEFAULT_BASELINE = DEFAULT_ROOT / "repo_lint_baseline.json"
-
 sys.path.insert(0, str(SCRIPT_DIR))
 import validate_skill  # noqa: E402  (same directory)
 import sync_manifests  # noqa: E402  (canonical catalog dependency validation)
+
+DEFAULT_ROOT = validate_skill.repo_root()
+DEFAULT_BASELINE = DEFAULT_ROOT / "repo_lint_baseline.json"
 
 RESOURCE_DIRS = ("references", "reference", "scripts", "assets", "rules", "tests", "evals")
 SKIP_DIRS = {"__pycache__", ".git", "node_modules", ".baseline"}
@@ -247,8 +248,8 @@ def check_resource_sections(report: Report, root: Path, skill_dir: Path,
                    line=i, ident=target)
 
 
-def check_dangling_skills(report: Report, root: Path, skills: set[str]) -> None:
-    for path in sorted(root.glob("skills/*/*.md")) + sorted(root.glob("skills/*/*/*.md")):
+def check_dangling_skills(report: Report, root: Path, skill_dir: Path, skills: dict[str, Path]) -> None:
+    for path in sorted(skill_dir.glob("*.md")) + sorted(skill_dir.glob("*/*.md")):
         rel = posix(path.relative_to(root))
         lines = path.read_text(encoding="utf-8").splitlines()
         in_handoffs = False
@@ -260,7 +261,7 @@ def check_dangling_skills(report: Report, root: Path, skills: set[str]) -> None:
             for match in KEBAB_RE.finditer(line):
                 token = match.group(1)
                 if token not in skills:
-                    report.add("dangling-skill", path.parent.name, rel,
+                    report.add("dangling-skill", skill_dir.name, rel,
                                f"skill reference '{token}' does not match a skill directory",
                                line=i, ident=token)
 
@@ -323,7 +324,7 @@ def check_duplicates(report: Report, root: Path, skill_dir: Path) -> None:
                                line=ib, ident=ident)
 
 
-def check_declared_dependencies(report: Report, root: Path, meta: dict) -> None:
+def check_declared_dependencies(report: Report, root: Path, skills: dict[str, Path], meta: dict) -> None:
     """Use the generator's explicit contract; prose must not control installation."""
     try:
         catalog = json.loads((root / "catalog.json").read_text(encoding="utf-8"))["skills"]
@@ -333,16 +334,20 @@ def check_declared_dependencies(report: Report, root: Path, meta: dict) -> None:
     except (OSError, ValueError, KeyError, TypeError) as exc:
         report.add("dependency-manifest", "-", "catalog.json", str(exc), ident="catalog")
         return
-    for name in sorted(meta):
+    core = root / "skills" / "core"
+    for name, directory in skills.items():
         block = catalog.get(name)
         try:
             if not isinstance(block, dict):
                 raise ValueError(f"{name}: missing or invalid catalog block")
             expected = sync_manifests.declared_requires(name, block, invocations)
+            if directory.parent == core:
+                outside = [dep for dep in expected if skills[dep].parent != core]
+                if outside:
+                    raise ValueError(f"{name}: core skills may only require core skills, found {outside}")
             optional = sync_manifests.optional_skills(name, block, invocations)
             if meta[name].get("optional", []) != optional:
                 raise ValueError(f"{name}: optional dependencies differ from the manifest")
-            directory = root / "skills" / name
             references = {token for path in directory.rglob("*.md")
                           for token in re.findall(r"skill://([a-z0-9-]+)", path.read_text(encoding="utf-8"))}
             if references - set(invocations) != set(optional):
@@ -351,14 +356,14 @@ def check_declared_dependencies(report: Report, root: Path, meta: dict) -> None:
             report.add("dependency-manifest", name, "catalog.json", str(exc), ident=name)
             continue
         if meta[name]["requires"] != expected:
-            report.add("dependency-manifest", name, f"skills/{name}/metadata.json",
+            report.add("dependency-manifest", name, posix(directory.relative_to(root) / "metadata.json"),
                        "requires does not match catalog.json; regenerate manifests",
                        ident=name)
 
 
-def check_graph(report: Report, root: Path, skills: set[str], meta: dict) -> None:
+def check_graph(report: Report, root: Path, skills: dict[str, Path], meta: dict) -> None:
     """Check declared dependency cycles and automatic user-workflow handoffs."""
-    for skill_dir in sorted(p for p in (root / "skills").iterdir() if p.is_dir()):
+    for skill_dir in skills.values():
         rel = posix((skill_dir / "SKILL.md").relative_to(root))
         in_handoffs = False
         for i, line in enumerate((skill_dir / "SKILL.md").read_text(encoding="utf-8").splitlines(), 1):
@@ -386,7 +391,7 @@ def check_graph(report: Report, root: Path, skills: set[str], meta: dict) -> Non
             seen_pairs.add(pair)
             if a in handoffs.get(b, []):
                 report.add("graph-cycle", a,
-                           posix((root / "skills" / a / "SKILL.md").relative_to(root)),
+                           posix(skills[a].relative_to(root) / "SKILL.md"),
                            f"mutual handoff between '{a}' and '{b}'",
                            ident="~".join(sorted(pair)), severity="warning")
 
@@ -420,7 +425,7 @@ def check_spacing(report: Report, root: Path, skill_dir: Path) -> None:
                            line=i + 1, ident=norm(line))
 
 
-def check_invariants(report: Report, root: Path) -> None:
+def check_invariants(report: Report, root: Path, skills: dict[str, Path]) -> None:
     """Pinned phrases (``repo_invariants.json``) must survive verbatim in every listed file.
 
     A canary, not equality: rewording a load-bearing rule trips it, which is the
@@ -435,9 +440,10 @@ def check_invariants(report: Report, root: Path) -> None:
     except (OSError, ValueError, KeyError, TypeError) as exc:
         report.add("invariant", "-", "repo_invariants.json", f"cannot read invariants: {exc}", ident="read")
         return
+    owners = set(skills.values())
     for phrase, files in sorted(spec.items()):
         for rel in files:
-            skill = rel.split("/")[1] if rel.startswith("skills/") and rel.count("/") > 1 else "-"
+            skill = next((p.name for p in (root / rel).parents if p in owners), "-")
             try:
                 text = (root / rel).read_text(encoding="utf-8")
             except OSError:
@@ -451,13 +457,19 @@ def check_invariants(report: Report, root: Path) -> None:
 
 def lint(root: Path, only: set[str] | None) -> Report:
     report = Report()
-    skills = {p.name for p in (root / "skills").iterdir() if p.is_dir()}
+    try:
+        skills = {p.name: p for p in validate_skill.skill_dirs(root)}
+    except ValueError as exc:
+        report.add("skill-layout", "-", "skills", str(exc), ident="duplicate")
+        return report
     meta: dict = {}
 
     def wanted(check: str) -> bool:
         return only is None or check in only
 
-    for skill_dir in sorted(p for p in (root / "skills").iterdir() if p.is_dir()):
+    for skill_dir in skills.values():
+        if wanted("dangling-skill"):
+            check_dangling_skills(report, root, skill_dir, skills)
         if wanted("validate-skill-error") or wanted("validate-skill-warning"):
             check_validate_skill(report, root, skill_dir)
         frontmatter, body = load_frontmatter(skill_dir / "SKILL.md")
@@ -488,11 +500,9 @@ def lint(root: Path, only: set[str] | None) -> Report:
             check_spacing(report, root, skill_dir)
 
     if wanted("dependency-manifest"):
-        check_declared_dependencies(report, root, meta)
+        check_declared_dependencies(report, root, skills, meta)
     if wanted("invariant"):
-        check_invariants(report, root)
-    if wanted("dangling-skill"):
-        check_dangling_skills(report, root, skills)
+        check_invariants(report, root, skills)
     if wanted("graph-user-invoked-handoff") or wanted("graph-cycle"):
         check_graph(report, root, skills, meta)
     return report

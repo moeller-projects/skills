@@ -5,7 +5,7 @@ compatibility: Requires Python 3.8+ to run the bundled scripts (stdlib only; PyY
 license: MIT
 metadata:
   title: "Skill Forge"
-  version: "4.0.2"
+  version: "4.1.0"
   summary: "Create, refactor and validate skills with explicit dependencies and behavioral evaluations."
   invocation: "model"
   spec: agentskills.io
@@ -45,11 +45,12 @@ their context.
 - `scripts/validate_skill.py <dir> [--json] [--strict]` — use for static frontmatter,
   manifest identity/tool, and resource-discovery validation, not behavioral proof.
 - `scripts/repo_lint.py [--json] [--only CHECK]` — use for repository-wide hygiene,
+  unique names across groups, core-only dependencies for core skills,
   explicit dependency/manifest and optional integration checks, direct resource
   links, handoff graph, canonical phrase invariants, duplicate prose, and spacing. Known findings live
   in the root baseline; fix a defect before shrinking its entry.
 - `scripts/sync_manifests.py [--check]` — use to generate or check manifests from the catalog and skill frontmatter.
-- `scripts/sync_readme.py [--check]` — use to generate README catalog/runner lists
+- `scripts/sync_readme.py [--check]` — use to generate README tables by group and runner lists
   and the AGENTS runner list, or check drift without writing.
 - `scripts/package_skill.py <dir> [out-dir] [--strict]` — use for authorized
   packaging; validation precedes archive creation and excludes generated archives.

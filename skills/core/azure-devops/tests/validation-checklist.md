@@ -69,5 +69,5 @@
 Run:
 
 ```text
-python skills/azure-devops/tests/run-validation.py
+python skills/core/azure-devops/tests/run-validation.py
 ```

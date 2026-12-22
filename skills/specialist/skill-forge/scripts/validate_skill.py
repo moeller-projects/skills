@@ -52,6 +52,25 @@ WHEN_PATTERN = re.compile(
 )
 
 
+def repo_root(start=Path(__file__).resolve().parent):
+    """Nearest parent with catalog.json, whatever the folder depth."""
+    for parent in start.parents:
+        if (parent / "catalog.json").is_file():
+            return parent
+    return start.parents[2]
+
+
+def skill_dirs(root):
+    """Skill folders at skills/<name> or skills/<group>/<name>, sorted by name."""
+    base = Path(root) / "skills"
+    found = sorted((p.parent for pattern in ("*/SKILL.md", "*/*/SKILL.md") for p in base.glob(pattern)),
+                   key=lambda p: p.name)
+    names = [p.name for p in found]
+    if len(set(names)) != len(names):
+        raise ValueError(f"duplicate skill names: {sorted({n for n in names if names.count(n) > 1})}")
+    return found
+
+
 # ---------------------------------------------------------------- frontmatter
 
 def parse_frontmatter(content):
