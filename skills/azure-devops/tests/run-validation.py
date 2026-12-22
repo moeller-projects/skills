@@ -148,6 +148,21 @@ def main() -> None:
     expected = "https://dev.azure.com/org/My%20Project/_apis/git/repositories/repo%20one/pullRequests/123/threads"
     if json.loads(comment.stdout)["url"].split("?")[0] != expected:
         fail("environment changed the URL target")
+    short = "https://dev.azure.com/acme/_git/shop%20api/pullrequest/12?view=files"
+    parsed = run_script("parse-pr-url.py", short)
+    expect_ok(parsed, "short PR URL")
+    if json.loads(parsed.stdout) != dict(organization="acme", project="shop api", repository_id="shop api",
+                                         pull_request_id=12):
+        fail("short URL must infer the decoded repository as project")
+    preview = run_script("create-pr-comment.py", "--pull-request-url", short, "--content", "ok", env=stale)
+    expect_ok(preview, "short PR URL preview")
+    if json.loads(preview.stdout)["url"].split("?")[0] != (
+            "https://dev.azure.com/acme/shop%20api/_apis/git/repositories/shop%20api/pullRequests/12/threads"):
+        fail("short PR URL changed identity or encoding")
+    for bad in ("..", "x%2Fy", "%252F", "x%3Fy", ""):
+        if run_script("parse-pr-url.py", short.replace("shop%20api", bad)).returncode == 0:
+            fail("unsafe short URL accepted")
+    passed("short PR links preserve identity, encoding and path validation")
     expect_fail_with(run_script("create-pr-comment.py", "--repository-id", "repo/../other", "--content", "ok",
                                 env=stale), "MISSING_INPUT", "path traversal accepted")
     expect_fail_with(run_script("create-pr-comment.py", "--content", "ok", "--pull-request-url", "", env=stale),
@@ -336,6 +351,29 @@ def main() -> None:
         if json.loads(result.stdout)["normalization"]["status"] != "pass":
             fail("bug with repro steps misreported as partial")
         passed("Markdown fields, comments, history, HTML targets and bug handoff")
+        for raw in (text, "  `IReadOnlyList<OrderItem>`\n\n\n  &amp;\n",
+                    "AZURE_DEVOPS_PAT and pat_helper", "Use List<T> with <Order> and a < b",
+                    "Map<A> and Iterator<I> alongside Generic<Span> and List<Code>"):
+            unmarked = {"fields": {"System.WorkItemType": "Bug", repro: raw, "Custom.AcceptanceCriteria": raw},
+                        "comments": [{"text": raw}], "updates": [{"fields": {repro: {"oldValue": raw}}}]}
+            result = run_script("normalize-work-item.py", stdin_text=json.dumps(unmarked))
+            expect_ok(result, "unmarked rich text")
+            item = json.loads(result.stdout)
+            if any(value != raw for value in (item["description"], item["acceptance_criteria"], item["repro_steps"],
+                                               item["comments"][0]["content"],
+                                               item["history"][0]["changed_fields"][0]["old_value"])):
+                fail("unmarked text changed during normalization")
+        marked = {"fields": {"System.Description": "<b>literal</b>", "Custom.AcceptanceCriteria": "A &amp; B"},
+                  "multilineFieldsFormat": {"System.Description": "Markdown", "Custom.AcceptanceCriteria": "HTML"},
+                  "comments": [{"text": "<DIV>Click <i>here</i></DIV>"}, {"text": "Bearer abc.def"},
+                               {"text": "Task<Result<Order>><br>use Map<A>"}]}
+        result = run_script("normalize-work-item.py", stdin_text=json.dumps(marked))
+        expect_ok(result, "explicit and inferred formats")
+        item = json.loads(result.stdout)
+        if (item["description"], item["acceptance_criteria"], *(c["content"] for c in item["comments"])) != (
+                "<b>literal</b>", "A & B", "Click here", "Bearer [REDACTED]", "Task<Result<Order>>\nuse Map<A>"):
+            fail("format precedence or credential filtering lost")
+        passed("unmarked Markdown, explicit formats and inferred HTML")
 
         bad_example = json.loads(
             (EXAMPLES_DIR / "work-item-only.json").read_text(encoding="utf-8")
@@ -732,6 +770,9 @@ def main() -> None:
         passed("recursive current PAT and bearer redaction")
         old_pat = os.environ.get("AZURE_DEVOPS_PAT")
         os.environ["AZURE_DEVOPS_PAT"] = "ordinary-current-pat"
+        if ado_lib.redact_text("AZURE_DEVOPS_PAT=ordinary-current-pat or pat_helper") != (
+                "AZURE_DEVOPS_PAT=[REDACTED] or pat_helper"):
+            fail("redaction must hide the configured secret while preserving identifiers")
         for token in ("ghp_abc123", "github_pat_example_123", "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJhIn0.signature"):
             if ado_lib.redact_text(token) != "[REDACTED]":
                 fail("token not redacted")

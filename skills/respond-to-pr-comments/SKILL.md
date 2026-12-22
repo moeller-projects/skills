@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Respond to PR Comments
-  version: "6.0.0"
+  version: "6.0.1"
   summary: Triage PR feedback or apply fixes, preview pushes/replies/status changes together, and recover partial publication without duplicate replies.
   invocation: user
 ---

@@ -74,10 +74,30 @@ _HTML_FIELD_NAMES = {
 }
 
 
+# HTMLParser accepts arbitrary element names, including the type arguments in
+# Task<Result<Order>>. Even <A> and <Span> may be type arguments. For unmarked
+# text look for a closing rich-text tag or an element that needs no closing tag.
+_HTML_MARKUP = re.compile(
+    r"</(?:p|div|a|span|b|i|u|s|strong|em|del|ins|sub|sup|font|strike|"
+    r"h[1-6]|pre|code|blockquote|ul|ol|li|table|thead|tbody|tfoot|tr|th|td)\s*>"
+    r"|<(?:br|hr|img)(?:\s+[^<>]*)?/?>", re.IGNORECASE,
+)
+
+
 def normalize_text(value: str, field_format: object) -> str:
-    if str(field_format).casefold() == "markdown":
-        return lib.redact_text(value) or ""
-    return normalize_html(value)
+    fmt = str(field_format or "").strip().casefold()
+    if fmt == "html":
+        return normalize_html(value)
+    if not fmt and _HTML_MARKUP.search(value or ""):
+        # A link or line break can coexist with unescaped generic types.
+        tags = {tag.casefold() for tag in re.findall(r"</(\w+)\s*>", value)}
+        tags.update(("br", "hr", "img"))
+
+        def preserve_type(match):
+            return "<" if match.group(1).casefold() in tags else "&lt;"
+
+        return normalize_html(re.sub(r"(?<=\w)<(?=(\w+)[<,>])", preserve_type, value))
+    return lib.redact_text(value) or ""
 
 
 def normalize_history_value(value: object, field_name: str, field_format=None) -> object:

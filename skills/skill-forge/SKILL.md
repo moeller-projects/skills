@@ -5,7 +5,7 @@ compatibility: Requires Python 3.8+ to run the bundled scripts (stdlib only; PyY
 license: MIT
 metadata:
   title: "Skill Forge"
-  version: "3.0.1"
+  version: "3.0.2"
   summary: "Create, refactor and validate skills with explicit dependencies and behavioral evaluations."
   invocation: "model"
   spec: agentskills.io

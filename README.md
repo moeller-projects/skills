@@ -7,9 +7,22 @@ Reusable instructions for coding agents. Each skill's `SKILL.md` describes when 
 1. Review the [working agreement](AGENTS.md#working-agreement). To reuse it elsewhere, copy that block into the instructions your harness loads for every task. Keep the four linked guides accessible by copying [rules](rules/) and [references](references/) beside those instructions or by pointing the links at this checkout. Load each guide only for the situation named in the block. Configure tool permissions for hard limits on external or destructive effects. The installer leaves personal instructions and permissions alone.
 2. Preview an installation. For example, run `python scripts/install.py --dest <skills-directory> --skill plan-workitem --harness codex`. Repeat `--skill` to select more skills or omit it to install all. Add `--apply` to write the files.
 3. Choose the harness explicitly for user-only workflows. Pi and [Claude Code](https://code.claude.com/docs/en/skills) receive `disable-model-invocation: true`. [Codex](https://developers.openai.com/codex/skills/) receives `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. The default `generic` preserves portable source files and cannot enforce explicit invocation.
-4. The installer skips identical copies. If a destination differs, it reports a conflict before writing. Review and back up local changes before using `--force` with each skill you want to replace. This applies only to named skills, including dependencies you choose to name explicitly.
+4. The installer skips identical copies. Use `--upgrade` for existing installations. Review and back up local changes before using `--force` to replace an explicitly named skill. Dependencies stay protected unless named too.
 
 `catalog.json` declares required model skills and optional external integrations. Generated manifests drive the installation of required dependencies. Optional tools and neighboring handoffs stay outside the install. Keep each skill directory intact.
+
+### Upgrade an installation
+
+Preview the full upgrade, check the destination, conflicts and retired skills, then repeat with `--apply`. Substitute your own skills directory and harness. Use `--skill NAME` to upgrade just one skill and its dependencies. Without `--harness`, an upgrade tries to reuse the selected skills' installed harness. Older Pi and Claude Code overlays are identical. Specify the harness explicitly for copies that lack settings.
+
+```sh
+python scripts/install.py --dest ~/.pi/agent/skills --harness pi --upgrade
+python scripts/install.py --dest ~/.pi/agent/skills --harness pi --upgrade --apply
+```
+
+Each installed skill stores SHA-256 hashes of its installed files in `.moeller-skills-install.json`, including harness settings. The first upgrade recognizes unedited copies of `8da1219` and `5be7cd1` using [release fingerprints](scripts/legacy-installs.json). It also recognizes copies of `8da1219` without generated manifests. Identical copies without a record get one on apply. Unknown versions or local edits, additions and deletions block the whole batch before writing. Preserve your changes and compare them with the updated skill before replacing any conflicting copy.
+
+Retired skills stay on disk and may still activate. Check the reported list, preserve customizations and move those directories outside the tool's skill search path. In particular, the retired `workflow-authorization` can still require approval for local tests. The installer reminds you to install the working agreement separately. JSON output includes `retired`, `reminder` and per-skill `conflicts`.
 
 ## Skill catalog
 
@@ -120,7 +133,7 @@ Skills without a runner (36): `branch-integration`, `build-workitem`, `codebase-
 
 See [AGENTS.md](AGENTS.md) for the skill layout, version rules and change workflow. Use `python skills/skill-forge/scripts/validate_skill.py skills/<name> --strict` for one skill and `python skills/skill-forge/scripts/repo_lint.py` for the repository.
 
-[Trigger prompts](evals/triggers.json) pair ten realistic requests with ten near-misses. Run `python scripts/check-triggers.py` for the offline lexical check, or supply `--ref 8da1219` to reproduce the [baseline](evals/baseline.txt) with the single malformed header quoted. The [revised results](evals/revised.txt) record word overlap for the same prompts. The three false positives involve a GitHub issue, a direct commit and a request to check a diff against acceptance criteria. To measure activation, give each prompt alone to fresh sessions with the installed catalog, record the skills actually opened in each run, and use `--captures <file>`. The input maps case IDs to arrays of runs, for example `{"01a": [["azure-devops"], [], ["azure-devops"]]}`. Include every case.
+The [trigger evaluation](evals/trigger-results.md) measures first-turn skill opens in 360 isolated Pi sessions. It covers [ten requests and ten near-misses](evals/triggers.json). See the report for the captures, scoring commands and limits. `python scripts/check-triggers.py` without captures reproduces the [revised word-overlap check](evals/revised.txt). Add `--ref 8da1219` for the [original](evals/baseline.txt). CI runs the real loader and leaves both this diagnostic and live model calls out.
 
 For [workflow cases](evals/evals.json), supply the prompt, relevant skills and response vocabulary without expected answers. Grade captured decisions with `python scripts/validate-evaluations.py <responses.json>` using an array of `{"id": "...", "response": {...}}`. Inspect actual effects separately. [Decision](evals/decisions.json) and [delivery](evals/delivery.json) scenarios have manual rubrics.
 

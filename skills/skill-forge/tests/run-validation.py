@@ -13,6 +13,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
 SCRIPTS = SKILL_DIR / "scripts"
@@ -236,11 +237,102 @@ class ExplicitDependencyTests(unittest.TestCase):
         self.assertFalse(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
 
     def install(self, destination, *args, expected=0):
+        report = self.install_report(destination, *args, expected=expected)
+        return {r["skill"]: r["status"] for r in report["results"]}
+
+    def install_report(self, destination, *args, expected=0):
         proc = subprocess.run([sys.executable, "-B", str(INSTALLER_PATH), "--root", str(self.root),
                                "--dest", str(destination), "--json", *args],
                               capture_output=True, text=True, timeout=30)
         self.assertEqual(proc.returncode, expected, proc.stderr)
-        return {r["skill"]: r["status"] for r in json.loads(proc.stdout)["results"]}
+        return json.loads(proc.stdout)
+
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_upgrade_all_is_previewable_and_reports_retired_skills(self):
+        dest = self.root / "installed"
+        source = self.root / "skills/user-flow"
+        (source / "old.md").write_text("obsolete")
+        self.install(dest, "--harness", "pi", "--apply")
+        retired = dest / "workflow-authorization"
+        retired.mkdir()
+        (retired / "SKILL.md").write_text("preserve")
+        (dest / "unrelated").mkdir()
+        (source / "old.md").unlink()
+        (source / "new.md").write_text("new")
+        args = ("--upgrade", "--harness", "codex")
+        preview = self.install_report(dest, *args)
+        self.assertIn("AGENTS.md", preview["reminder"])
+        self.assertEqual(preview["retired"], ["workflow-authorization"])
+        self.assertTrue((dest / "user-flow/old.md").exists())
+        self.assertFalse((dest / "user-flow/new.md").exists())
+        self.assertEqual(self.install(dest, *args, "--apply")["user-flow"], "written")
+        self.assertEqual(self.install_report(dest, "--upgrade")["harness"], "codex")
+        self.assertEqual((retired / "SKILL.md").read_text(), "preserve")
+        self.assertFalse((dest / "user-flow/old.md").exists())
+        self.assertTrue((dest / "user-flow/agents/openai.yaml").exists())
+        self.assertNotIn("disable-model-invocation", (dest / "user-flow/SKILL.md").read_text())
+        self.assertEqual((dest / "user-flow/new.md").read_text(), "new")
+        self.assertEqual(set(self.install(dest, *args, "--apply").values()), {"unchanged"})
+
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_identical_untracked_copy_gets_file_hashes_on_apply_only(self):
+        dest = self.root / "installed"
+        args = ("--skill", "user-flow", "--harness", "pi")
+        self.install(dest, *args, "--apply")
+        flow = dest / "user-flow"
+        receipt = flow / installer.RECEIPT
+        receipt.unlink()
+        self.assertEqual(self.install(dest, *args), {"user-flow": "would-track"})
+        self.assertFalse(receipt.exists())
+        self.assertEqual(self.install(dest, *args, "--apply"), {"user-flow": "tracked"})
+        self.assertEqual(installer.read_receipt(flow)["files"], installer.hashes(installer.installed_files(flow)))
+        self.assertEqual(self.install(dest, "--upgrade", "--skill", "user-flow"), {"user-flow": "unchanged"})
+
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_legacy_upgrade_checks_the_whole_release_before_adoption(self):
+        skill = self.root / "installed" / "user-flow"
+        skill.mkdir(parents=True)
+        old = {Path("SKILL.md"): b"---\nname: user-flow\n---\nold\n", Path("rules.md"): b"previous\n"}
+        release = {"fixture": {skill.name: [installer.legacy_digest(old)]}}
+        (self.root / "legacy-installs.json").write_text(json.dumps(release), encoding="utf-8")
+        for path, data in old.items():
+            (skill / path).write_bytes(data.replace(b"\n", b"\r\n"))
+        with patch.object(installer, "SCRIPT_DIR", self.root):
+            current = installer.installed_files(skill)
+            self.assertEqual(installer.upgrade_conflicts(skill.name, skill, current), [])
+            for path in old:
+                edited = {**current, path: b"my edits"}
+                self.assertTrue(installer.upgrade_conflicts(skill.name, skill, edited))
+            self.assertTrue(installer.upgrade_conflicts(skill.name, skill, {Path("SKILL.md"): old[Path("SKILL.md")]}))
+
+    @unittest.skipIf(installer is None, "installer not bundled")
+    def test_upgrade_detects_edits_deletions_additions_and_unknown_copies(self):
+        for case in ("edit", "delete", "extra", "untracked", "bad-receipt"):
+            with self.subTest(case=case):
+                dest = self.root / case
+                args = ("--skill", "consumer-skill")
+                self.install(dest, *args, "--apply")
+                source = self.root / "skills/consumer-skill/SKILL.md"
+                source.write_text(source.read_text() + "\nrevision")
+                leaf = dest / "leaf-skill"
+                doc = leaf / "SKILL.md"
+                if case == "delete":
+                    doc.unlink()
+                elif case == "extra":
+                    (leaf / "mine.txt").write_text("local")
+                else:
+                    doc.write_text("local")
+                if case == "untracked":
+                    (leaf / installer.RECEIPT).unlink()
+                if case == "bad-receipt":
+                    (leaf / installer.RECEIPT).write_text("{")
+                def snapshot():
+                    return {p: p.read_bytes() for p in dest.rglob("*") if p.is_file()}
+                before = snapshot()
+                result = self.install(dest, *args, "--upgrade", "--apply", expected=1)
+                self.assertIn(result["leaf-skill"], {"error", "conflict"})
+                self.assertEqual(result["consumer-skill"], "blocked")
+                self.assertEqual(before, snapshot())
 
     @unittest.skipIf(installer is None, "installer not bundled")
     def test_second_install_and_force_preserve_shared_dependency(self):

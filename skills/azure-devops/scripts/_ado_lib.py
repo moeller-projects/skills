@@ -32,7 +32,9 @@ REQUEST_TIMEOUT_SECONDS = 30
 
 _BEARER_PATTERN = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+")
 _TOKEN_PATTERN = re.compile(
-    r"\b(?:ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|pat_[A-Za-z0-9]+|AZURE_DEVOPS_PAT|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|[A-Za-z0-9]{52}|[A-Za-z0-9]{75}AZDO[A-Za-z0-9]{5})\b"
+    r"\b(?:ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|"
+    r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|"
+    r"[A-Za-z0-9]{52}|[A-Za-z0-9]{75}AZDO[A-Za-z0-9]{5})\b"
 )
 
 def _current_secret_patterns() -> list[str]:
@@ -51,9 +53,9 @@ _HTTP_OPENER = urllib.request.build_opener(_NoRedirectHandler())
 
 
 _PR_URL_PATTERN = re.compile(
-    r"^https://dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/]+)/pullrequest/([0-9]+)(\?.*)?$"
+    r"https://dev\.azure\.com/([^/]+)/(?:([^/]+)/)?_git/([^/]+)/pullrequest/([0-9]+)(?:\?.*)?"
 )
-PR_URL_HINT = "https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<id>"
+PR_URL_HINT = "https://dev.azure.com/<org>/[<project>/]_git/<repo>/pullrequest/<id>"
 
 
 def emit_blocker(code: str, required_input: list[str], next_question: str) -> None:
@@ -146,12 +148,14 @@ def normalize_repo_root_path(path: str | None) -> str | None:
 
 def parse_pull_request_url(url: str) -> dict[str, Any] | None:
     """Parse an ADO PR URL into identifiers; None when the URL does not match."""
-    match = _PR_URL_PATTERN.match(url)
+    match = _PR_URL_PATTERN.fullmatch(url)
     if not match:
         return None
     try:
+        organization, project, repository_id = match.group(1, 2, 3)
         organization, project, repository_id = (
-            urllib.parse.unquote(part, errors="strict") for part in match.group(1, 2, 3)
+            urllib.parse.unquote(part, errors="strict")
+            for part in (organization, project or repository_id, repository_id)
         )
         pull_request_id = int(match.group(4))
     except ValueError:

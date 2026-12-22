@@ -35,12 +35,23 @@ def destructive(command: str) -> bool:
         flags = args[:args.index("--")] if "--" in args else args
         force = any(re.fullmatch(r"-[a-zA-Z]*f[a-zA-Z]*", a) or a.split("=")[0] in
                     ("--force", "--force-with-lease") for a in flags)
-        if op == "rebase" or (op == "reset" and "--hard" in flags):
+        if op in ("rebase", "filter-branch", "filter-repo") or (op == "reset" and "--hard" in flags):
+            return True
+        if op == "worktree" and args[:1] == ["remove"] and force:
+            return True
+        if op == "reflog" and args and args[0] in ("expire", "delete", "drop") and "--dry-run" not in flags:
+            return True
+        if op == "gc" and any(a in ("--prune=now", "--prune=all") for a in flags):
             return True
         if op == "clean" and not any(a in ("--dry-run", "-n") for a in flags):
             return True
-        if op in ("checkout", "switch", "restore") and (
-                force or "--discard-changes" in flags or "--" in args or "." in args or op == "restore"):
+        if op == "restore":
+            short = "".join(a[1:] for a in flags if re.fullmatch(r"-[a-zA-Z]+", a))
+            staged = "--staged" in flags or "S" in short
+            if not staged or "--worktree" in flags or "W" in short or force:
+                return True
+        if op in ("checkout", "switch") and (
+                force or "--discard-changes" in flags or "--" in args or "." in args):
             return True
         if op == "stash" and any(a in ("clear", "drop") for a in args):
             return True
@@ -98,7 +109,7 @@ def validate(text: str) -> list[str]:
         label = f"commit {index}"
         _require_fields(errors, block, label, ("commit", "message", "breaking_footer"))
         message = _value(block, "message")
-        if message and not re.match(r"^[a-z]+(?:\([^)]+\))?!?: [a-z][^\n]*(?<!\.)$", message):
+        if message and not re.match(r"^[a-z]+(?:\([^)]+\))?!?: [a-zA-Z][^\n]*(?<!\.)$", message):
             errors.append(f"{label} message must use type(scope): imperative description without a trailing period")
         footer = _value(block, "breaking_footer")
         if not footer or (footer.lower() != "none" and not footer.startswith("BREAKING CHANGE:")):

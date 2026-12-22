@@ -1,7 +1,7 @@
 {
   "name": "session-retro",
   "title": "Session Retro",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "summary": "Turn a completed session's observed failures into improvements to the agent environment\u2014navigation, checks, standards, tooling, and steering.",
   "invocation": "user",
   "compatibility": [

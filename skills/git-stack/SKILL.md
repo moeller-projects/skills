@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Git Stack
-  version: "5.0.0"
+  version: "5.0.1"
   summary: Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR.
 ---
 
@@ -39,7 +39,7 @@ Exact Azure DevOps commands for every step are in `references/azure-devops.md`.
   policy; ask the user only when distinct plausible targets remain. `origin` below stands for
   the resolved remote. On Azure DevOps, use `az` with the `azure-devops` extension inside the clone;
   on other servers, the server's own PR tooling.
-- Match each layer to its source and target before publication.
+- Building the chain does not authorize pushes or pull requests. Match each layer to its source and target and obtain approval for the exact publication actions.
 
 ## 1. Build the chain
 
@@ -51,13 +51,16 @@ git switch -c stack/billing/2-api
 git add <layer files> && git commit -m "feat(billing): add invoice endpoints"
 git switch -c stack/billing/3-ui
 git add <layer files> && git commit -m "feat(billing): add invoice screens"
-git push -u origin stack/billing/1-schema stack/billing/2-api stack/billing/3-ui
 ```
 
 `git switch -c` carries uncommitted changes along, so commit a layer's files before creating the next
 branch.
 
-## 2. Open one PR per layer
+## 2. Publish the approved branches and open one PR per layer
+
+```bash
+git push -u origin stack/billing/1-schema stack/billing/2-api stack/billing/3-ui
+```
 
 Each PR targets the layer below it; layer 1 targets the trunk. Create them bottom-up and keep the IDs.
 After every PR ID is known, use `assets/templates/pr-description.md` to write the overview into every

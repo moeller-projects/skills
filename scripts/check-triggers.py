@@ -56,31 +56,61 @@ def ranker(catalog):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ref")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--ref")
+    group.add_argument("--empty", action="store_true", help="score the no-skills control")
     parser.add_argument("--captures", type=Path)
+    parser.add_argument("--min-score", type=int, help="exit 1 below this number of passing prompts")
     args = parser.parse_args()
     cases = json.loads((ROOT / "evals/triggers.json").read_text(encoding="utf-8"))
+    if args.min_score is not None and not 0 <= args.min_score <= len(cases):
+        parser.error(f"--min-score must be between 0 and {len(cases)}")
+    if args.empty and not args.captures:
+        parser.error("--empty requires --captures")
     catalog = dict(descriptions(args.ref))
-    predict = ranker(catalog)
-    captures = json.loads(args.captures.read_text(encoding="utf-8")) if args.captures else None
+    captures = None
+    if args.captures:
+        try:
+            captures = json.loads(args.captures.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        if not isinstance(captures, dict) or set(captures) != {case["id"] for case in cases}:
+            parser.error("capture IDs must match all trigger cases exactly")
+    else:
+        predict = ranker(catalog)
+    if args.empty:
+        catalog = {}
     print("model opens" if captures is not None else "lexical top result", len(catalog), "model skills",
           sum(map(len, catalog.values())), "description characters")
+    score = correct = total = 0
     for split in ("train", "validation"):
         results = []
         for case in cases:
             if case["split"] != split:
                 continue
             key, skill = case["id"], case["skill"]
-            if skill not in catalog:
+            if not args.empty and skill not in catalog:
                 parser.error(f"missing target {skill}")
             runs = captures[key] if captures is not None else predict(case["prompt"])
-            if not isinstance(runs, list) or not runs or not all(isinstance(r, list) and all(isinstance(s, str) for s in r) for r in runs):
+            if not isinstance(runs, list) or not runs or not all(
+                isinstance(r, list) and all(isinstance(s, str) and s in catalog for s in r) for r in runs
+            ):
                 parser.error(f"invalid capture for {key}")
+            correct += sum((skill in r) == case["should_trigger"] for r in runs)
+            total += len(runs)
             rate = sum(skill in r for r in runs) / len(runs)
             results.append((rate >= 0.5) == case["should_trigger"])
             print(key, "pass" if results[-1] else "miss", skill, f"{rate:.2f}", runs)
         print(split, sum(results), "/", len(results))
+        score += sum(results)
+    if captures is not None:
+        print(f"correct individual decisions: {correct}/{total}")
+    if args.min_score is not None:
+        print(f"passing prompts: {score}/{len(cases)} (minimum {args.min_score})")
+        if score < args.min_score:
+            return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

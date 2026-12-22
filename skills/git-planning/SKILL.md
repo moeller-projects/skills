@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Git Planning
-  version: "3.1.0"
+  version: "3.1.1"
   summary: Plan safe, disciplined Git history, branching, commit, rebase, recovery, and stacked PR operations.
 ---
 

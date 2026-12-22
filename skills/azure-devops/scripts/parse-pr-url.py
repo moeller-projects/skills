@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _ado_lib as lib
 
-_HINT = "Azure DevOps URL in the form https://dev.azure.com/<org>/<project>/_git/<repo>/pullrequest/<id>"
+_HINT = "Azure DevOps URL in the form " + lib.PR_URL_HINT
 
 
 def main() -> None:

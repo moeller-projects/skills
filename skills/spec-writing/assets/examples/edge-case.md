@@ -41,7 +41,7 @@ open_questions:
 
 - Conflict is surfaced as OQ-01, not silently resolved.
 - Both conflicting positions are stated.
-- The draft preserves the conflict while the actual illustrated question is composed with the user.
+- The draft keeps OQ-01 open. Ask the user which policy to propose and illustrate each option with an example of when the session would end.
 - Requirements that are agreed are still captured.
 - Implementation is blocked until OQ-01 is resolved.
 

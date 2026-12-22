@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Setup Wizard
-  version: "3.0.0"
+  version: "3.0.1"
   summary: Turn human-only procedures into interactive bash wizards with captured values and confirmation gates.
   invocation: model
 ---
@@ -23,7 +23,7 @@ Turn a manual procedure only a human can perform into an interactive bash script
 3. **Author the requested script**, with these mechanics:
    - One `stage` function per step, in dependency order; clear the screen per stage so only the current step is visible.
    - Before writing any file secret, require the target to be both untracked and git-ignored; approval cannot waive either condition. Create it with restrictive permissions (`umask 077`, then `chmod 600`) and never echo/log secret values. Refuse a tracked, unignored, or broadly readable target; select a safe secret store instead.
-   - Hidden entry for secrets (`read -s`); idempotent upserts into `.env`; CI secret writes only for values CI actually references. Re-running must detect an existing matching value and skip or ask before replacement. Agent-collected secrets use the harness's secure input mechanism, never chat or the user.
+   - Hidden entry for secrets (`read -s`); idempotent upserts into `.env`; CI secret writes only for values CI actually references. Re-running must detect an existing matching value and skip or ask before replacement. Agent-collected secrets use the harness's secure input mechanism, never chat.
    - External provisioning/migration steps MUST be explicitly confirmed, detect already-completed state, and offer safe resume/skip; do not claim an action was executed unless the user reports its result.
    - A `confirm` gate before any irreversible action; a closing summary of what was captured and where it landed.
 4. **Document platform prerequisites and fallback**: state required shell/browser/credential-manager support, provide a manual URL-copy fallback when `open` is unavailable, and never run the interactive wizard in tests.

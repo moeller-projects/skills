@@ -31,7 +31,6 @@ jobs:
           node scripts/check-loader.mjs
           python scripts/install.py --dest "$RUNNER_TEMP/pi" --harness pi --apply
           node scripts/check-loader.mjs "$RUNNER_TEMP/pi"
-          python scripts/check-triggers.py
       - name: Run bundled checks
         run: |
           failed=0

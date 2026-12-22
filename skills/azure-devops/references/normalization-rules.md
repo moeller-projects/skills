@@ -26,6 +26,7 @@
 ## Text Handling
 
 - Preserve Markdown fields identified by `multilineFieldsFormat` and comments marked `format: markdown`, including code and generics. Redact secrets in either format.
+- With no format marker, extract text only from recognizable HTML markup. Preserve other text, including whitespace, entities, generic types and names such as `AZURE_DEVOPS_PAT` and `pat_helper`. Always redact the configured secret value.
 - Extract HTML text with table cell boundaries, link targets and image markers.
 - Preserve line breaks from paragraph and list tags where possible.
 - Redact obvious bearer tokens and PAT-like values before emitting the contract.

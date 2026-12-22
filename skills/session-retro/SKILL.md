@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Session Retro
-  version: "3.0.0"
+  version: "3.0.1"
   summary: Turn a completed session's observed failures into improvements to the agent environment—navigation, checks, standards, tooling, and steering.
   invocation: user
 ---
@@ -53,7 +53,7 @@ Every finding MUST cite observed session evidence; a hypothetical improvement ("
 
 ## Error Handling
 
-1. If no session logs or usable account exist, ask the user to obtain the missing user-owned context; never invent observations.
+1. If the session logs and available account leave gaps, ask the user for the missing context. Never invent observations.
 2. If a proposed check already exists, verify whether it runs in CI/pre-commit before proposing it; an unwired check is the finding.
 
 ## Validation Checklist

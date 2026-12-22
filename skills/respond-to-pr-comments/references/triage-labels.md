@@ -7,7 +7,7 @@
 | `fix-recommended` | An in-scope fix is still needed. | `fix-recommended` | Record the plan. In a full run, include authorized fixes without asking the user to accept each finding. Update the label and verdict as work is completed. |
 | `accept` | This run applied a fix or published a verified pre-existing local fix. | `accepted` | Describe the fix and cite its commit in the reply. |
 | `push-back` | The finding is disputed on technical grounds. | `declined` | Explain the rationale and distinguish an agreed decision from an open disagreement. |
-| `unclear` | The request is ambiguous or decisive evidence is unavailable. | `clarification-needed` | Investigate and record the gap. |
+| `unclear` | The request is ambiguous or decisive evidence is unavailable. | `clarification-needed` | Investigate and record the gap. If the comment remains ambiguous, draft a specific question for the reviewer and include it in the reply preview. |
 | `answer` | Reviewer asked a question and no code change is needed. | `answered` | Answer with code or documentation evidence. |
 | `already-fixed` | The PR already contained the verified fix at triage. | `accepted` | Cite the verified commit without claiming a new change. |
 | `out-of-scope` | Valid feedback falls outside this PR. | `declined` | Explain the boundary and any agreed disposition. Creating a follow-up needs its own grant. |

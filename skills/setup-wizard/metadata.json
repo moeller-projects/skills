@@ -1,7 +1,7 @@
 {
   "name": "setup-wizard",
   "title": "Setup Wizard",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "summary": "Turn human-only procedures into interactive bash wizards with captured values and confirmation gates.",
   "invocation": "model",
   "compatibility": [

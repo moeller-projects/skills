@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Guided Learning
-  version: "3.0.0"
+  version: "3.0.1"
   summary: Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records.
   invocation: user
 ---
@@ -36,7 +36,7 @@ State lives in the directory the skill was started in:
 4. Build the lesson: short enough to complete in minutes, one tangible win, tied to the mission. For knowledge, minimize difficulty — it eats working memory needed for understanding. For skills, difficulty is the tool — design **effortful retrieval** (recall from memory), spacing across sessions, and interleaving of related topics, with the tightest possible feedback loop (immediate, ideally automatic, feedback on every attempt).
 5. After each lesson, record separate facts: `delivered` (what the lesson presented), `practice_attempted` (what the learner tried), `feedback` (what was corrected), and `demonstrated` (observable evidence the learner can perform or explain the outcome). Never mark an outcome demonstrated merely because a lesson was authored or delivered; advance difficulty only from demonstrated evidence.
 6. Every lesson links related lessons and references, recommends one primary source, and reminds the user to ask follow-up questions.
-7. For quiz questions: answer options of equal length and format, correct position varied — no formatting tells. Do not route quizzes, retrieval checks, or practice responses with the user: its recommendation would reveal the answer. Wait for the learner's attempt before revealing correctness and feedback.
+7. Keep quiz options similar in length and format and vary the position of the correct answer. Never recommend an answer to a quiz, retrieval check or practice question because that would reveal it. Wait for the learner's attempt before revealing correctness and feedback.
 
 ## Fluency vs Storage
 

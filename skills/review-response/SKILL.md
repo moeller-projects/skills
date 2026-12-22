@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Review Response
-  version: "4.0.0"
+  version: "4.0.1"
   summary: Assess review findings for correctness, likelihood, impact, and PR versus follow-up scope before acting.
 ---
 
@@ -21,7 +21,7 @@ Turn review feedback into verified, correctly-scoped changes. Technical correctn
 2. Restate each item as a technical requirement. Investigate available evidence first; ask the user for remaining user-owned intent or scope decisions. Block unclear items and their dependents, not unrelated authorized fixes. Do not invent independence when items share a contract or root cause.
 3. Assess each finding using the four dimensions below before choosing a verdict. Investigate the connected code and relevant requirements, not only the reviewer's example or severity label. Keep evidence, assumptions, and verification limits distinct.
 4. Recommend a current-PR fix, follow-up, or pushback from that assessment. Technical validity alone does not establish priority or justify the proposed solution; choose the smallest proportionate action that preserves the required contract.
-5. Respond per item: implement correct in-scope items when changes were requested, answer questions with evidence, route unresolved user decisions with the user, and push back technically on incorrect suggestions. Discussion or triage alone does not authorize fixes.
+5. Respond per item: implement correct in-scope items when changes were requested, answer questions with evidence, bring unresolved scope decisions to the user, and push back technically on incorrect suggestions. Discussion or triage alone does not authorize fixes.
 6. Implement authorized fixes with `test-driven-development`, blocking issues first, then simple fixes and complex refactoring. Run the affected checks and record any verification gap.
 7. When replying to inline review threads on a forge, reply inside the comment thread, not as a new top-level comment.
 

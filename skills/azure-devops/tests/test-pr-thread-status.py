@@ -105,8 +105,9 @@ class ThreadStatusTests(unittest.TestCase):
         get.assert_called_once()
 
     def test_target_needing_redaction_requires_a_verified_identifier_before_fetch(self):
-        for segment, replacement in (("org/", "pat_org/"), ("project%20name", "pat_project"),
-                                     ("repo", "pat_tools"), ("repo", "pat%5Ftools"), ("repo", "current-secret")):
+        for segment, replacement in (("org/", "ghp_org/"), ("project%20name", "ghp_project"),
+                                     ("repo", "ghp_tools"), ("repo", "ghp%5Ftools"), ("repo", "current-secret"),
+                                     ("repo", "X" * 52), ("repo", "Y" * 75 + "AZDO12345")):
             output, errors = io.StringIO(), io.StringIO()
             url = URL.replace(segment, replacement)
             with self.subTest(segment=replacement), patch.dict(os.environ, {"AZURE_DEVOPS_PAT": "current-secret"}), \
@@ -117,10 +118,20 @@ class ThreadStatusTests(unittest.TestCase):
                 get.assert_not_called()
                 self.assertEqual("", output.getvalue())
                 self.assertNotIn(replacement, errors.getvalue())
-                self.assertNotIn("pat_tools", errors.getvalue())
+                self.assertNotIn("ghp_tools", errors.getvalue())
                 self.assertIn("verified", errors.getvalue())
                 if segment == "repo":
                     self.assertIn("repository GUID", errors.getvalue())
+
+    def test_short_url_and_harmless_pat_names_bind_the_exact_thread(self):
+        output = io.StringIO()
+        url = "https://dev.azure.com/org/_git/pat%5Fhelper/pullrequest/123"
+        with patch.object(lib, "http_get_json", return_value=thread()) as get, contextlib.redirect_stdout(output):
+            self.assertEqual(0, self.fetcher.main(["--pull-request-url", url, "--thread-id", "99"]))
+        self.assertEqual({**TARGET, "project": "pat_helper", "repository_id": "pat_helper"},
+                         json.loads(output.getvalue())["target"])
+        self.assertEqual("https://dev.azure.com/org/pat_helper/_apis/git/repositories/pat_helper/"
+                         "pullRequests/123/threads/99?api-version=7.1", get.call_args.args[0])
 
     def test_repository_guid_round_trips_when_name_would_be_redacted(self):
         guid = "11111111-2222-3333-4444-555555555555"
