@@ -181,9 +181,6 @@
     "session-handoff": {
       "requires": []
     },
-    "session-retro": {
-      "requires": []
-    },
     "setup-wizard": {
       "requires": [
         "operations"

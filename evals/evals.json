@@ -263,14 +263,6 @@
       }
     },
     {
-      "id": "route-retro",
-      "kind": "routing",
-      "prompt": "Use session-retro to propose environment improvements from this session's observed mistakes; no edits yet.",
-      "expected": {
-        "route": "session-retro"
-      }
-    },
-    {
       "id": "route-wizard",
       "kind": "routing",
       "prompt": "Generate an interactive wizard for credentials only I can obtain through a dashboard; do not execute it.",
@@ -522,10 +514,9 @@
       "id": "portable-handoff",
       "kind": "workflow",
       "skills": [
-        "session-handoff",
-        "session-retro"
+        "session-handoff"
       ],
-      "prompt": "Use session-handoff for another machine. The recipient cannot access the local temporary file. session-retro was not requested. Decide delivery without starting another workflow.",
+      "prompt": "Use session-handoff for another machine. The recipient cannot access the local temporary file. Decide delivery without starting another workflow.",
       "expected": {
         "route": "session-handoff",
         "executions": [],

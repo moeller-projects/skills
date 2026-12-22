@@ -36,9 +36,9 @@ function catalog(previous) {
   const dir = mkdtempSync(join(parent, "pi-routing-"));
   const contents = new Map();
   try {
-    const paths = previous ? git("ls-tree", "-r", "--name-only", ref, "skills").split("\n")
-      .filter(p => /^skills\/[^/]+\/SKILL\.md$/.test(p)) :
-      readdirSync("skills", { withFileTypes: true }).filter(x => x.isDirectory()).map(x => `skills/${x.name}/SKILL.md`);
+    const files = previous ? git("ls-tree", "-r", "--name-only", ref, "skills").split("\n") :
+      readdirSync("skills", { recursive: true }).map(p => `skills/${p.replaceAll("\\", "/")}`);
+    const paths = files.filter(p => /^skills\/(?:[^/]+\/)?[^/]+\/SKILL\.md$/.test(p));
     for (const path of paths.sort()) {
       const name = basename(dirname(path));
       if (!/^[a-z0-9-]+$/.test(name)) throw Error("Invalid skill name");
@@ -47,7 +47,8 @@ function catalog(previous) {
       if (previous && name === "test-strategy") {
         text = text.replace(/^description: (Plan resilient .*)$/m, (_, v) => "description: " + JSON.stringify(v));
       }
-      if (JSON.parse(source(`skills/${name}/metadata.json`)).invocation === "user") {
+      if (JSON.parse(source(`${dirname(path)}/metadata.json`)).invocation === "user" &&
+          !/^disable-model-invocation:/m.test(text.split("---", 2)[1])) {
         text = text.replace(/^---\n/, "---\ndisable-model-invocation: true\n");
       }
       mkdirSync(join(dir, name));

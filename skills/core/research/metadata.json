@@ -1,0 +1,16 @@
+{
+  "name": "research",
+  "title": "Research",
+  "version": "4.0.2",
+  "summary": "Investigate primary sources, return cited findings, and create a report only within the requested artifact scope.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": []
+}

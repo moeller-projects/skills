@@ -1,0 +1,21 @@
+{
+  "name": "daily-work-review",
+  "title": "Daily Work Review",
+  "version": "3.1.0",
+  "summary": "Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions.",
+  "invocation": "user",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": [
+    "toggl-track"
+  ],
+  "optional": [
+    "azure-devops-cli"
+  ]
+}

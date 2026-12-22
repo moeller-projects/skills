@@ -1,0 +1,16 @@
+{
+  "name": "interview-me",
+  "title": "Interview Me",
+  "version": "3.1.0",
+  "summary": "Resolve open decisions in a read-only interview with concrete examples and a recommendation for each question.",
+  "invocation": "user",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": []
+}

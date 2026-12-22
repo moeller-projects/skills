@@ -1,0 +1,16 @@
+{
+  "name": "incident-response",
+  "title": "Incident Response",
+  "version": "4.1.1",
+  "summary": "Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": []
+}

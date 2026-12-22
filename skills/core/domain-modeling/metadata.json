@@ -1,0 +1,16 @@
+{
+  "name": "domain-modeling",
+  "title": "Domain Modeling",
+  "version": "3.0.2",
+  "summary": "Keep the project's shared language sharp; propose glossary terms and ADRs, and mutate artifacts only when explicitly requested.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": []
+}
