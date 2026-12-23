@@ -1,9 +1,9 @@
 """Find typed ticket IDs and join activity with tracked time per Berlin day."""
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 import re
 
-from check_day import berlin_zone, check_day, day_bounds, timestamp
+from check_day import berlin_zone, check_day, day_bounds, timestamp, work_time
 
 
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -35,19 +35,36 @@ def hours_on(day, hours):
     return hours.get(day.isoformat(), hours.get(WEEKDAYS[day.weekday()], []))
 
 
-def longest_working_day(hours):
-    def minutes(value):
-        return int(value[:2]) * 60 + int(value[3:5])
-    totals = [sum(minutes(stop) - minutes(start) for start, stop in intervals) for intervals in hours.values()]
-    return timedelta(minutes=max(totals, default=0))
+def undated_shift(start, stop):
+    """For weekdays outside the review, only two explicit offsets establish a clock change."""
+    left = time.fromisoformat(start)
+    right = time.min if stop == "24:00" else time.fromisoformat(stop)
+    length = timedelta(days=int(stop == "24:00"), hours=right.hour - left.hour, minutes=right.minute - left.minute)
+    if left.utcoffset() is not None and right.utcoffset() is not None:
+        length += left.utcoffset() - right.utcoffset()
+    return length
 
 
-def match_day(day, entries, events, hours):
+def longest_working_day(days, hours):
+    """Measure dated shifts in elapsed time, including Berlin's repeated hour."""
+    zone = berlin_zone()
+    dates = set(days) | {date.fromisoformat(key) for key in hours if key not in WEEKDAYS}
+    totals = [sum((work_time(day, stop, zone) - work_time(day, start, zone)
+                   for start, stop in hours_on(day, hours)), timedelta()) for day in dates]
+
+    # Keep the usual weekly threshold even for a one-day review on a day off.
+    reviewed = {WEEKDAYS[day.weekday()] for day in days}
+    for key in (hours.keys() & WEEKDAYS) - reviewed:
+        totals.append(sum((undated_shift(start, stop) for start, stop in hours[key]), timedelta()))
+    return max(totals, default=timedelta())
+
+
+def match_day(day, entries, events, hours, limit):
     """Compare one day. Entries are {ID: record}, events are the activity of that day."""
     records = [{"id": key, "start": entry["start"], "stop": entry["stop"]} for key, entry in entries.items()]
     check = check_day(day.isoformat(), hours_on(day, hours), records)
     first, last = day_bounds(day, berlin_zone())
-    limit, too_long = longest_working_day(hours), []
+    too_long = []
     tickets, no_ticket, several_tickets, mentioned = {}, [], {}, set()
 
     def ticket(label):
@@ -84,9 +101,7 @@ def match_day(day, entries, events, hours):
 
 
 def match(days, entries, events, hours):
-    for key in hours:
-        if key not in WEEKDAYS:
-            date.fromisoformat(key)
+    limit = longest_working_day(days, hours)
     by_day = {day: [] for day in days}
     outside = 0
     for event in events:
@@ -97,4 +112,5 @@ def match(days, entries, events, hours):
             by_day[day].append(event)
         else:
             outside += 1
-    return {"days": [match_day(day, entries, by_day[day], hours) for day in days], "events_outside_range": outside}
+    return {"days": [match_day(day, entries, by_day[day], hours, limit) for day in days],
+            "events_outside_range": outside}

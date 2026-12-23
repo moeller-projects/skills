@@ -328,7 +328,16 @@ def expected(entries, rows, done):
 
 
 def differences(want, have):
-    return [field for field in (*CONTENT, "start", "stop") if normal(field, want) != normal(field, have)]
+    """Map each mismatched field to its expected value for recheck and verification."""
+    changed = {field: want.get(field) for field in (*CONTENT, "start", "stop")
+               if normal(field, want) != normal(field, have)}
+    if want["stop"] is not None and ("duration" in want or "duration" in have):
+        # A saved duration can itself be stale. The approved interval is authoritative.
+        start, stop = span(want)
+        seconds = (stop - start).total_seconds()
+        if type(have.get("duration")) is not int or have["duration"] != seconds:
+            changed["duration"] = seconds
+    return changed
 
 
 def recheck(data, record):
@@ -381,8 +390,8 @@ def verify(data, record):
         elif want is None:
             problems.append({"entry": key, "problem": "unexpected", "looks_like": uncertain.get(span(have))})
         else:
-            problems += [{"entry": key, "problem": field, "expected": want.get(field), "actual": have.get(field)}
-                         for field in differences(want, have)]
+            problems += [{"entry": key, "problem": field, "expected": value, "actual": have.get(field)}
+                         for field, value in differences(want, have).items()]
     totals, seen = daily(wanted, start, end), daily(actual, start, end)
     return {"ok": not (problems or not_done or backup["skipped"]), "problems": problems, "not_done": not_done,
             "failed": failed, "uncertain": unknown, "skipped": backup["skipped"],

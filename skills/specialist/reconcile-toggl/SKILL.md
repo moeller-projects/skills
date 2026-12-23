@@ -6,7 +6,7 @@ license: MIT
 compatibility: "Python 3.9+ with IANA time-zone data, authenticated Azure DevOps and Toggl Track access, and the separately installed azure-devops-cli skill for organization-wide discovery."
 metadata:
   title: "Reconcile Toggl"
-  version: "3.1.0"
+  version: "3.1.1"
   summary: "Reconcile Toggl with Azure DevOps activity using ticket-focused entries, explicit Freshdesk IDs and reviewed splits or overlap repairs."
   invocation: "user"
 ---
@@ -68,9 +68,10 @@ reason to the source. Never decide by title or time.
 
 Run `match`. It joins entries and events by day and ticket and flags activity
 without time, time without activity, missing or multiple tickets, overlaps, gaps
-in working hours, and zero-second, running or overlong entries. Also compare
-projects, tasks and billable flags with the choices the user confirmed, and daily
-totals with any direct evidence of duration.
+in working hours, and zero-second, running or overlong entries. The warning
+threshold is the longest configured working day, measured in elapsed time for
+dated shifts. Also compare projects, tasks and billable flags with the choices
+the user confirmed, and daily totals with any direct evidence of duration.
 
 Every flag is a question, not an error. Unmatched time can be a meeting or
 research, so ask and never delete it. Leave manual entries such as meetings as

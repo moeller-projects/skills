@@ -264,6 +264,29 @@ class MatchChecks(HelperCase):
         self.review("match", fail="FD#34", **{"from": DAY, "to": DAY}, entries=[], hours={},
                     events=[{"at": at("09:00"), "ticket": "12", "source": "x"}])
 
+    def test_long_entry_threshold_uses_elapsed_berlin_work_intervals(self):
+        autumn, spring = "2026-10-25", "2026-03-29"
+        for day, hours, length in [
+            (autumn, {autumn: [["02:30+02:00", "02:30+01:00"]]}, 1),
+            (autumn, {"sun": [["01:00", "04:00"]]}, 4),
+            (spring, {"sun": [["01:00", "04:00"]]}, 2),
+            (spring, {"sun": [["08:00", "18:00"]], spring: [["01:00", "04:00"], ["23:00", "24:00"]]}, 3),
+        ]:
+            with self.subTest(day=day, hours=hours):
+                entries = [dict(item, start=f"{day}T08:00:00Z", stop=f"{day}T{8 + length:02}:00:0{i}Z")
+                           for i, item in enumerate(self.entries)]
+                result = self.match(hours=hours, entries=entries, **{"from": day, "to": day})
+                self.assertEqual(result["days"][0]["longer_than_a_working_day"], [2])
+
+    def test_long_entry_threshold_still_uses_the_longest_configured_weekday(self):
+        entries = [self.record(1, "08:00", "12:00"), self.record(2, "12:00", "16:01")]
+        for hours in ({"tue": [["08:00", "12:00"]]},
+                      {"mon": [["08:00", "09:00"]], "tue": [["20:00+02:00", "24:00"]]},
+                      {"sun": [["01:00+02:00", "04:00+01:00"]]}):
+            with self.subTest(hours=hours):
+                day = self.match(hours=hours, entries=entries)["days"][0]
+                self.assertEqual(day["longer_than_a_working_day"], [2])
+
     def test_saved_responses_are_merged_and_filtered(self):
         first, second, current = (self.home / name for name in ("one.json", "two.json", "current.json"))
         old = self.record(8, "09:00", "10:00", start=at("09:00", "2026-03-01"), stop=at("10:00", "2026-03-01"))
@@ -728,6 +751,15 @@ class ApplyChecks(HelperCase):
         self.assertEqual(result["not_done"], ["R1"])
         self.assertIn("stop", [problem["problem"] for problem in result["problems"]])
 
+    def test_recheck_blocks_shortening_when_the_created_duration_is_wrong(self):
+        review, _ = self.save(*self.split())
+        plan = self.prepare(review, {"all": True})
+        service = Toggl(self.entries)
+        created = service.send(plan["steps"][0])
+        service.entries[created]["duration"] = 1
+        self.review("recheck", fail=f"entry {created} changed", review=review, backup=plan["backup"],
+                    entries=service.read(), done={"R2": created}, protected=[])
+
     def test_verification_separates_unapproved_skipped_and_unconfirmed(self):
         review, _ = self.save(self.change("update", 1, description="#5 a"), self.change("delete", 2))
         plan = self.prepare(review, {"all": True})
@@ -823,6 +855,27 @@ class ApplyChecks(HelperCase):
         self.assertFalse(result["ok"])
         self.assertEqual([(item["entry"], item["problem"]) for item in result["problems"]],
                          [(1, "billable"), (2, "missing"), (77, "unexpected")])
+
+    def test_verify_checks_stored_seconds_even_when_timestamps_match(self):
+        service, verify = self.cycle(*self.split())
+        service.entries[1]["duration"] = 3600
+        del service.entries[9001]["duration"]
+        result = verify(service.read())
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["logged_seconds"][DAY], {"expected": 7200, "actual": 7200})
+        self.assertEqual(result["problems"], [
+            {"entry": 1, "problem": "duration", "expected": 1800, "actual": 3600},
+            {"entry": 9001, "problem": "duration", "expected": 1800, "actual": None},
+        ])
+
+    def test_verify_uses_elapsed_time_for_closed_entries_only(self):
+        self.entries[0]["duration"] = 60
+        self.entries.append(self.record(3, "12:00", None, duration=-123))
+        service, verify = self.cycle(self.change("update", 1, description="#101 Fix"))
+        result = verify(service.read())
+        self.assertEqual(result["problems"], [
+            {"entry": 1, "problem": "duration", "expected": 3600, "actual": 60},
+        ])
 
     def test_a_create_with_a_lost_answer_is_recognised(self):
         service, verify = self.cycle(self.new("14:00", "15:00"), lose_answer_of="R1")

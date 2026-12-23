@@ -71,8 +71,9 @@ overlap. If no safe order exists, `prepare` skips the affected changes.
 After success or interruption, read the range and timer again. Run `verify` with
 the same review, backup, final entries, `done` and any `failed` and `uncertain`
 row ID arrays. It compares with the approved changes, including skipped and
-unfinished ones. An unexpected entry with `looks_like` is a possible lost
-create response. Investigate it before considering further action.
+unfinished ones. Daily totals use timestamps. Report any `duration` discrepancy
+even when the totals match. An unexpected entry with `looks_like` is a possible
+lost create response. Investigate it before considering further action.
 
 Report the backup path, confirmed writes, approved skips, unapproved changes,
 failed, uncertain and remaining unattempted rows from `not_done`, expected and
