@@ -1,0 +1,22 @@
+{
+  "name": "reconcile-toggl",
+  "title": "Reconcile Toggl",
+  "version": "3.1.1",
+  "summary": "Reconcile Toggl with Azure DevOps activity using ticket-focused entries, explicit Freshdesk IDs and reviewed splits or overlap repairs.",
+  "invocation": "user",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": [
+    "azure-devops",
+    "toggl-track"
+  ],
+  "optional": [
+    "azure-devops-cli"
+  ]
+}

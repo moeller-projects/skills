@@ -149,6 +149,15 @@
         "humanizer"
       ]
     },
+    "reconcile-toggl": {
+      "requires": [
+        "azure-devops",
+        "toggl-track"
+      ],
+      "optional": [
+        "azure-devops-cli"
+      ]
+    },
     "research": {
       "requires": []
     },

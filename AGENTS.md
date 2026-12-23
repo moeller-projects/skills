@@ -12,7 +12,7 @@ This repository contains reusable agent skills under `skills/core/<kebab-case-na
 
 ## Skill layout
 
-- Keep names unique across both groups. Put user-invoked workflows and their required model skills in `core`. A core skill may only require other core skills so the folder works as a standalone installation. Put other skills in `specialist`.
+- Keep names unique across both groups. Put user-invoked workflows and their required model skills in `core`, with one exception. The `reconcile-toggl` workflow belongs in `specialist` and uses dependencies from `core`. A core skill may only require other core skills so the folder works as a standalone installation. Put other skills in `specialist`.
 - A skill directory MUST contain `SKILL.md`. Add supporting directories only when used. Do not add `README.md`, `CHANGELOG.md`, or installation/process documents to a skill directory.
 - Use the Agent Skills fields `name`, `description`, `license`, `compatibility`, `metadata`, and `allowed-tools` in `SKILL.md` frontmatter. The only extension is `disable-model-invocation` for user-invoked skills. Store `title`, `version`, `summary`, and `invocation` inside `metadata`. Regenerate `metadata.json` from frontmatter and `catalog.json` with `sync_manifests.py`.
 - `allowed-tools`, when present, MUST be a space-separated string of pre-approved tools, not a YAML list.
@@ -58,7 +58,7 @@ Fix at the source. When an eval or review fails, repair the one canonical rule a
 3. Review paths, commands, links, and versions against the tree.
 
 <!-- generated:agents-validation-runners -->
-Skills with `tests/run-validation.py` are `azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `skill-forge`, `toggl-track`.
+Skills with `tests/run-validation.py` are `azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `reconcile-toggl`, `skill-forge`, `toggl-track`.
 <!-- /generated:agents-validation-runners -->
 
 Push and pull-request CI runs manifest checks, lint, Pi loading and all bundled runners.

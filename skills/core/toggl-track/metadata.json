@@ -1,7 +1,7 @@
 {
   "name": "toggl-track",
   "title": "Toggl Track",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "summary": "Manage Toggl Track data, reports, and webhook subscriptions through its APIs.",
   "invocation": "model",
   "compatibility": [
