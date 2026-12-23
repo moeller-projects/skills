@@ -1,103 +1,54 @@
-# Ticket-focused entries
+# Ticket rules
 
-## Identify and label the ticket
+## Labels
 
-Start the description with an explicit namespace whenever a verified ticket is
-available: `#12684 Consultant order comments` for an Azure work item, or
-`FD#4377 Pickup inbox failure` for Freshdesk. Keep a useful short subject.
+- Each entry names one ticket and a short subject: `#1234 Fix login` for Azure,
+  `FD#567 Login fails` for Freshdesk. This also holds for alternative drafts. Do
+  not group time by client, project or activity.
+- Use one entry per ticket and uninterrupted block.
+- The prefix decides the system, never the number of digits.
+- A leading bare number such as `1234 Fix login` is a candidate. Verify its system
+  and existence, then propose only the prefix.
+- An entry without a ticket can take one if it names an exact identifier, such as
+  an order number, that a fetched ticket also names in the same context. The same
+  customer, a similar title or a close time is not enough.
+- A Freshdesk ID needs support from a fetched work item or authorized Freshdesk
+  data. Say which one. A mention in Azure is not a look at the Freshdesk ticket.
+- Otherwise keep the description and list the entry as unassigned. Meetings need
+  no ticket.
+- A new label says nothing about duration or about who did the work.
 
-Use `review.py ids` with `source: "toggl"` for Azure candidates. For Freshdesk
-use `{"source":"toggl","system":"freshdesk","text":"FD#4377 Pickup inbox failure"}`.
-The default system is `ado`; results from the two systems must never be merged
-as bare integers. Exclude PR mentions such as `PR #9560` from work-item IDs.
-Freshdesk IDs may currently have four digits, but Azure work items can too:
-namespace comes from explicit references and verified source links, not length.
-Do not truncate an explicit ID when its system grows beyond four digits.
+## Project, task and billing
 
-An existing leading bare number, such as `12684 Consultant order comments`, is
-a candidate reference rather than missing evidence of all work. Resolve its
-system and existence, retain the original label as provenance, and propose a
-prefix-only normalization when corroborated. Do not silently change its ticket
-or duration. A matching title alone cannot assign an unlabelled block.
+- A confirmed "no project" is a choice, not a gap. Clear the task with it and keep
+  the billable flag unless the user also decides that.
+- Past entries only suggest a mapping. The user's classification wins, for example
+  Code Review for work on their own PR. Check that project and task exist before
+  offering them. A task belongs to exactly one project.
+- Apply a one-time correction only to the entries it was made for.
 
-An exact incident identifier in a time description, such as an order reference,
-can corroborate a ticket when a fetched ticket field names the same identifier
-and issue context. Record the field, dated source and match; preserve conflicting
-matches and leave ambiguous cases pending. This can support a proposed label,
-not extra hours or a duration split. Do not equate unrelated incidents merely
-because they affect the same customer or happen near each other.
+## Several tickets in one block
 
-Freshdesk references may be corroborated by an explicit reference in a fetched
-work item or by authorized Freshdesk data. State which source was actually
-checked; an Azure reference is not a read of the Freshdesk ticket. If no verified
-identity is available, retain the specific description in Unassigned. Preserve
-manual meetings without inventing a ticket for them.
+Split a block only if the user or direct evidence confirms that it covers all of
+these tickets. A link between two tickets is no such proof. Two tickets for one
+case, such as an Azure item and its Freshdesk ticket, still get separate portions.
 
-## Project, task and billing choices
+Use one `update` for the existing entry and one `create` per further ticket, in
+time order and with the same `split`. Leave out times for equal portions, or give
+them for every portion if the user named an allocation. List project, task or
+billing only where a portion differs. A block that overlaps another entry stays
+pending until the overlap is resolved.
 
-A user-confirmed **no project** choice is intentional, not missing information
-to fill automatically. Clear the project-linked task when clearing its project;
-`review.py` rejects a proposed task without a project. Do not infer a billing
-change from removing a project. Keep the existing flag unless a separate billing
-choice is confirmed.
+## Overlaps
 
-Historical mappings are candidates, not universal policy. Check the actual
-project and available tasks before offering choices. Explicit user classification
-supersedes earlier assumptions: work on one's own PR can be Code Review even
-when the commits contain code changes. A task ID belongs to its project; a task
-with the same name elsewhere is a different target. Show each split portion's
-reviewed project, task and billing fields rather than blindly copying the source.
+Repairing an overlap lowers the logged total, so ask for the convention first. An
+agreed equal split does not answer that question. For the midpoint convention give
+the updates of all entries in the chain the same `overlap` and no times. Cases with
+nested or running entries, or three at the same time, stay pending.
 
-## Keep a single ID in each entry
+The midpoint rounds down to the whole second. A one-second overlap can leave one
+neighbour unchanged. The preview marks it `keep`. Include it when approving the
+group and check its protections and freshness, but send no request for it.
 
-Follow the equal-split rule in Phase 4 for blocks with confirmed ticket
-membership. For example, an approved 09:00–10:00 block covering two verified
-IDs becomes 09:00–09:30 for the first and 09:30–10:00 for the second. A 101-second
-block becomes 50 + 51 seconds, not two rounded minutes. Both pieces retain the
-source's project, task, tags and billing fields unless separate changes are
-supported and reviewed.
-
-Do not put `#12716 FD#4377` into one entry. When both IDs are confirmed for a
-block, keep both as separate portions even if they refer to one case. Partition
-the same block; do not duplicate its duration or claim two independent work
-efforts. Do not drop a confirmed ID merely to avoid a split, or add another ID
-solely because a cross-link exists. The convention is not proof that an
-unassigned interval belongs to either ticket.
-
-Use one update for the retained source portion and creates for its other
-portions, all sharing a split group. An unresolved existing overlap makes the
-affected interval split pending. Show the complete group and its temporary
-apply-time overlap risk; follow the existing apply procedure only after exact
-approval. Do not round away seconds or replace an approved allocation merely
-for nicer totals.
-
-## User-confirmed midpoint overlap repairs
-
-This is not a source-block split. Removing duplicated overlap reduces logged
-time while preserving unique covered time. Show both totals and the exact delta,
-and obtain the user's choice of timing convention before proposing the repair.
-Equal allocation of parallel ticket work does not by itself settle clock errors.
-
-For two crossing intervals `A.start < B.start < A.stop < B.stop`, set both inner
-boundaries to `B.start + floor(overlap_seconds / 2)` after that convention is
-confirmed. Preserve the two outer boundaries. An odd overlapping second stays
-with the later portion. Defer nested, third-party, running or subsecond-overlap
-cases rather than guessing; keep all affected days within the reviewed range.
-
-Mark both update rows with one nonempty `overlap` ID, using review helper
-version 2.3.0 or later rather than an older installed copy. The helper validates
-the shared midpoint and unchanged outer boundaries. It defers a partially approved,
-stale or newly conflicting pair as a unit. One row cannot also be a `split`
-member. Do not use the source-partition validator for these two existing entries.
-Apply-time coordination is not an atomic service transaction; follow the apply
-procedure for order, rechecks and interruption reporting.
-
-## Recommend a usable draft
-
-Keep alternatives ticket-focused as well: vary only supported ticket allocations,
-not the level of aggregation into client, project or activity buckets. Preserve
-tracked blocks where allocation is unknown and name the pending choice. Missing
-ADO activity can mean meetings, research or other work; never delete such time.
-Formatting a verified existing ID is independent of claiming that day's work
-was human-authored or changing its duration. Keep confidence and provenance
-separate for identity, timing and attribution.
+Use `group` for other changes that only make sense together, such as moving the
+boundary between two entries.

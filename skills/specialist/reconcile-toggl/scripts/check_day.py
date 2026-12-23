@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check one schedule from JSON on stdin. No files or services are changed."""
+"""Check one Berlin day from JSON. No files or services are changed."""
 
 import argparse
 from datetime import date, datetime, timedelta, timezone
@@ -25,7 +25,13 @@ def berlin_zone():
                 if path.is_file():
                     with path.open("rb") as stream:
                         return ZoneInfo.from_file(stream, name)
-        raise ValueError("Europe/Berlin unavailable. Set PYTHONTZPATH to an IANA zoneinfo directory") from None
+        raise ValueError("Europe/Berlin is missing. Ask the user to install the tzdata package, "
+                         "on Windows with: py -3 -m pip install tzdata") from None
+
+
+def read_json(path=None):
+    """Read bytes, not text. Windows would decode piped UTF-8 with a legacy code page."""
+    return json.loads(Path(path).expanduser().read_bytes() if path else sys.stdin.buffer.read())
 
 
 def work_time(day, value, zone):
@@ -50,10 +56,17 @@ def work_time(day, value, zone):
 def timestamp(value):
     if not isinstance(value, str):
         raise ValueError("expected an ISO timestamp")
-    parsed = datetime.fromisoformat(value.removesuffix("Z") + ("+00:00" if value.endswith("Z") else ""))
+    # Azure sends up to seven fraction digits. Python 3.9 accepts only three or six.
+    value = re.sub(r"\.(\d+)", lambda match: "." + match[1][:6].ljust(6, "0"), value)
+    parsed = datetime.fromisoformat(re.sub(r"Z$", "+00:00", value))
     if parsed.utcoffset() is None:
         raise ValueError("timestamps need explicit offsets")
     return parsed
+
+
+def day_bounds(day, zone):
+    """UTC start and end of a Berlin day, which has 23 or 25 hours at a clock change."""
+    return work_time(day, "00:00", zone), work_time(day, "24:00", zone)
 
 
 def gaps_within(hours, merged, day, zone, first, last):
@@ -83,7 +96,7 @@ def check_day(day, hours, entries):
         raise ValueError("hours and entries must be arrays")
     day = date.fromisoformat(day)
     zone = berlin_zone()
-    first, last = (work_time(day, value, zone) for value in ("00:00", "24:00"))
+    first, last = day_bounds(day, zone)
     seen = set()
     spans = []
     unfinished = []
@@ -136,19 +149,20 @@ def check_day(day, hours, entries):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog="""\
-Run once per Berlin day and schedule (current, proposed, selected or observed).
+A standalone check. review.py runs the same check for every day it handles.
 Use a Berlin date and ordered local work intervals ([] on days off, 24:00
 for midnight). On a repeated hour specify the offset, e.g. 02:30+01:00.
 Entries need unique IDs and ISO timestamps with offsets or Z. Use null for
 an unresolved stop. Gaps are Berlin pairs or null when unfinished. Totals
 count closed spans only. Zero-length IDs are flagged separately.
-Example stdin for python3 scripts/check_day.py:
+Example input for python3 scripts/check_day.py [FILE], default stdin:
 {"day":"2026-03-30","hours":[["08:00","18:00"]],
  "entries":[{"id":42,"start":"2026-03-30T07:00:00Z","stop":"2026-03-30T08:00:00Z"}]}
 """, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.parse_args()
+    parser.add_argument("file", nargs="?", help="JSON input, default stdin")
+    args = parser.parse_args()
     try:
-        data = json.load(sys.stdin)
+        data = read_json(args.file)
         print(json.dumps(check_day(data["day"], data["hours"], data["entries"])))
     except (ValueError, KeyError, TypeError, OverflowError, OSError) as error:
         print(f"Invalid schedule ({error}). See --help for the required input.", file=sys.stderr)

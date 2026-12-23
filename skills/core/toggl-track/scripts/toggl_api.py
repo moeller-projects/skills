@@ -40,10 +40,24 @@ def parse_args():
     parser.add_argument("--query", action="append", default=[], metavar="KEY=VALUE",
                         help="Query parameter; may be repeated")
     parser.add_argument("--body", help="JSON request body; omit when no body is required")
+    parser.add_argument("--quota", action="store_true",
+                        help="Print remaining quota and reset seconds as JSON on stderr")
     parser.add_argument("--allow-mutation", action="store_true",
                         help="Required for POST, PUT, PATCH, and DELETE requests")
     parser.add_argument("--timeout", type=float, default=30, help="Request timeout in seconds (default: 30)")
     return parser.parse_args()
+
+
+def report_quota(headers):
+    """Expose only the two numeric quota fields, never arbitrary headers."""
+    def number(name):
+        value = (headers or {}).get(name)
+        if value and len(value) <= 16 and value.isascii() and value.isdecimal():
+            return int(value)
+        return None
+
+    print(json.dumps({"remaining": number("X-Toggl-Quota-Remaining"),
+                      "resets_in": number("X-Toggl-Quota-Resets-In")}), file=sys.stderr)
 
 
 def main():
@@ -85,6 +99,8 @@ def main():
     request = urllib.request.Request(url, data=body, headers=headers, method=args.method)
     try:
         with OPENER.open(request, timeout=args.timeout) as response:
+            if args.quota:
+                report_quota(response.headers)
             payload = response.read()
             if payload:
                 sys.stdout.buffer.write(payload)
@@ -92,6 +108,8 @@ def main():
                     sys.stdout.buffer.write(b"\n")
             return 0
     except urllib.error.HTTPError as exc:
+        if args.quota:
+            report_quota(exc.headers)
         # Do not echo request headers or credentials; response text is bounded.
         detail = exc.read(2000).decode("utf-8", errors="replace").replace(token, "[REDACTED]")
         print(f"error: Toggl returned HTTP {exc.code}: {detail}", file=sys.stderr)
