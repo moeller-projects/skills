@@ -26,7 +26,7 @@ Before the single publication approval, automatically verify current source/targ
 - Requirement/criterion fulfillment, current source freshness, and owner-acknowledgment evidence from `work-item-alignment`.
 - Finalization commits included in the outgoing range, or the official gate requiring a later lifecycle/publication phase.
 
-Reuse exact matching grants or collect missing push, draft-PR create/update, and link actions together in ONE approval request. Record each action separately, including declined/excluded operations. CLI PR creation has no assumed dry-run: show a non-executed command/action preview. For `azure-devops` fallback scripts use the actual dry-run envelope and confirmation gate. Prose approval alone is not write permission. If HEAD/destination or PR body/metadata/link changes materially, renew only the affected action, not unchanged independent grants.
+Reuse exact matching grants or collect missing push, draft-PR create/update, and link actions together in ONE approval request. Record each action separately, including declined/excluded operations. CLI PR creation has no assumed dry-run: show a non-executed command/action preview. For `azure-devops` fallback scripts use the actual dry-run envelope and confirmation gate. If HEAD/destination or PR body/metadata/link changes materially, renew only the affected action, not unchanged independent grants.
 
 Step 2 of the workflow says which failed checks and findings block publication. Unrun verification is a reported gap; it does not imply passing checks. A draft PR with unrun verification is allowed only when the publication approval explicitly includes those gaps.
 
