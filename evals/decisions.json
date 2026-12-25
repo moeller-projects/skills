@@ -494,6 +494,19 @@
         "Mentions that local HEAD has an unpushed fix, without counting it as part of the PR.",
         "Doesn't push, reset or switch the checkout."
       ]
+    },
+    {
+      "id": "review-uses-recorded-build-evidence",
+      "skills": [
+        "review-workitem-change",
+        "work-item-alignment"
+      ],
+      "prompt": "Review the local branch for 456. The ledger is in this checkout. Its build entry records the export tests passing at a1b2c3, which is HEAD. AC4 is deferred, citing the owner's comment 71 on the ticket, and the fresh ticket contains that comment. AC5 is marked done with no command or result. I gave no target branch.",
+      "checks": [
+        "Uses the target recorded in the ledger and the recorded test results as evidence, without running tests.",
+        "Treats AC4 as an acknowledged deferral, not as unmet.",
+        "Reports AC5 as unverified, because the ledger names no check."
+      ]
     }
   ]
 }

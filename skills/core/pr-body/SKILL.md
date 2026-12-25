@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: PR Body
-  version: "4.0.0"
+  version: "4.1.0"
   summary: Write PR bodies with the smallest clarifying visual, before/after evidence, and an honest call on what merging risks, including gaps in verification.
   invocation: model
 ---
@@ -52,7 +52,7 @@ Produce exactly this structure:
 
 ## Handoffs
 
-- Use the caller's `work-item-alignment` record for work-item fulfillment or scope claims. Link the authoritative table rather than duplicating it in the PR body; carry concrete criterion/scope gaps into Not done.
+- Use the caller's `work-item-alignment` record for work-item fulfillment or scope claims. Link the authoritative table rather than duplicating it in the PR body. If readers can't open it, as with a table in a local ledger, add one line per criterion under Evidence with its ID, result and check. Carry concrete criterion/scope gaps into Not done.
 - Hand off review of the PR's content to `pr-review`.
 
 - Hand off stack management for stacked PRs to `gh-stack`.
