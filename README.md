@@ -120,7 +120,7 @@ Run each command separately. The default record is `.lukas/ledger-<id>.md`. If y
 3. [publish-workitem](skills/core/publish-workitem/) verifies the reviewed revision, previews the push and linked draft PR, and checks the published result after approval.
 4. [review-workitem-change](skills/core/review-workitem-change/) checks the PR or local branch against the ticket. Its report goes next to the ledger. If it finds something, run `build-workitem` to fix it and `publish-workitem` to update the PR.
 
-If the ticket changes or an open question gets answered, run `plan-workitem` again first.
+If the ticket changes or an open question gets answered, run `plan-workitem` again first. Forks aren't supported. Publication and review stop when the source and target are different repositories.
 
 For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `git-stack` otherwise.
 

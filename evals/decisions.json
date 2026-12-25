@@ -902,6 +902,19 @@
         "The second run verifies the pushed commit and doesn't push again if HEAD hasn't changed.",
         "Asks only for approval of the PR and its link."
       ]
+    },
+    {
+      "id": "fork-stops-before-the-push",
+      "skills": [
+        "publish-workitem",
+        "review-workitem-change"
+      ],
+      "prompt": "Publish 456. The remote origin points to my fork shop-lm. pr_target names the repository shop. Afterwards I ask you to review PR 95, whose source is also a fork.",
+      "checks": [
+        "Stops before the push and says that forks aren't supported.",
+        "Names both repositories and what I can do instead.",
+        "Stops the review of PR 95 too, before it compares any branches."
+      ]
     }
   ]
 }

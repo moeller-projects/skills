@@ -16,7 +16,7 @@ The title and body can hold text from the ticket, and a shell runs backticks and
 
 ## Publication action plan
 
-Before the single publication approval, automatically verify current source/target identity, remote state, and lifecycle phase. Run `scripts/verify-push.py <remote> <branch> <approved-sha> --before-push` and stop if it fails. Show:
+Before the single publication approval, automatically verify current source/target identity, remote state, and lifecycle phase. Run `scripts/verify-push.py <remote> <branch> <approved-sha> --before-push` and stop if it fails. Stop too if its destination and `pr_target` name different repositories. That is a fork, and this workflow doesn't support forks. Tell the user to push to the main repository or to publish by hand. Otherwise show:
 
 - Work item, verified source repository, current local HEAD SHA, and the destination and present commit that the check printed.
 - Outgoing commits and whole-branch diff against the recorded PR target, including any commits not produced by this workflow. Unrelated commits must be resolved before publication; never silently publish them.
