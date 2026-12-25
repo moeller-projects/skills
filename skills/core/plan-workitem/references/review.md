@@ -6,7 +6,7 @@ Run this once the spec, task graph and any OpenSpec change are complete. It answ
 
 Use a fresh reviewer with no session history when the harness and user permit it. Otherwise make a separate pass yourself, reading the saved files rather than relying on memory, and record it as `not independent`. Never ask for approval just to substitute one for the other.
 
-Give the reviewer the absolute workspace path, the base commit, the artifact paths, the freshly fetched work item and any owner acknowledgments. The reviewer changes no plan file and runs no builds or tests.
+Give the reviewer the absolute workspace path, the base commit, the artifact paths, the freshly fetched work item and any owner acknowledgments. The reviewer changes no plan file and runs no builds or tests. The static OpenSpec check in step 8 is allowed.
 
 ## Steps
 
@@ -21,6 +21,7 @@ Give the reviewer the absolute workspace path, the base commit, the artifact pat
 5. Apply `mvp-scope` to the finished spec, OpenSpec files and task graph. Start from the files, not from the cuts recorded during planning. A traced item can still be too complex, so check each kept addition for a simpler option. A `trim` result is a blocker. Remove or replace what it names, but never a requirement.
 6. Compare your list with the ledger's alignment table. A difference is a finding.
 7. Check the spec and task graph against the validation checklists in `spec-writing` and `task-planning`. Check that each task which consumes an interface agrees with the task that produces it, and that any OpenSpec checklist matches the graph.
+8. For an OpenSpec change, run `openspec validate <name> --strict` last in every round, after any fix, with the same `--store <id>` if the change lives in a store. A failure is a blocker. If the CLI is unavailable because the user chose the offline format, record `not run` with that reason. It doesn't fail the review, but report it as a gap.
 
 Each finding needs an ID, a file location and a concrete example of what would go wrong. It is a blocker if following the plan would build the wrong behavior or leave a criterion untestable. An `unhandled` or `unsupported` row is always a blocker. Anything else is minor.
 
@@ -28,7 +29,7 @@ Each finding needs an ID, a file location and a concrete example of what would g
 
 | Verdict | Condition |
 | --- | --- |
-| `pass` | Every row is `covered` or `deferred`, `mvp-scope` returns `minimal`, and no blocker is open. |
+| `pass` | Every row is `covered` or `deferred`, `mvp-scope` returns `minimal`, any OpenSpec change validates, and no blocker is open. |
 | `partial` | As for `pass`, but at least one row is `open`, and at least one task can start. |
 | `fail` | Anything else. |
 

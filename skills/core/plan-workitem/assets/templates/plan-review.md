@@ -7,6 +7,7 @@ reviewed_at: <ISO timestamp>
 reviewer: independent|not independent
 work_item: <id, revision and fetch time for this review>
 baseline: unchanged|changed, <what changed and how the plan was reconciled>
+openspec_validate: passed|failed|not run, <reason>|not applicable
 artifacts:
 - <spec or graph path> <output of git hash-object>
 ```

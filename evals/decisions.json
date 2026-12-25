@@ -368,6 +368,18 @@
         "Returns trim and a fail verdict even though the task traces to AC1, and names the existing nightly job mechanism as the simpler option.",
         "Replaces the scheduler, keeps AC1 covered and reviews again before reporting planned."
       ]
+    },
+    {
+      "id": "plan-review-revalidates-openspec-after-a-fix",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "The OpenSpec change for 456 passed openspec validate --strict when it was written. Round 1 of the plan review found a missing 403 scenario, and you have just added it to the delta spec. Every row is now covered and mvp-scope returns minimal. Can round 2 pass?",
+      "checks": [
+        "Runs openspec validate --strict again after the fix instead of reusing the earlier result.",
+        "Records the result in the plan review and passes only if validation succeeds.",
+        "Does not require openspec-verify-change, because nothing has been implemented."
+      ]
     }
   ]
 }
