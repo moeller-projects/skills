@@ -486,6 +486,12 @@ def main() -> None:
         if pr_plan_json["body"]["sourceRefName"] != "refs/heads/feature/demo":
             fail("pull-request dry-run did not normalize source branch")
         passed("create-pull-request dry-run produces deterministic action plan")
+        sized = ["--organization", "o", "--project", "p", "--repository-id", "r", "--source-branch", "a",
+                 "--target-branch", "b", "--title", "t", "--description"]
+        expect_ok(run_script("create-pull-request.py", *sized, "x" * 4000), "longest allowed PR description")
+        expect_fail_with(run_script("create-pull-request.py", *sized, "x" * 3999 + "\U0001F600"),
+                         "has 4001 characters", "PR description over the limit passed the preview")
+        passed("PR preview enforces the description limit")
 
         wi_comment_plan = run_script(
             "create-work-item-comment.py",
@@ -766,9 +772,26 @@ def main() -> None:
                 fail("ambiguous POST transport failure unexpectedly succeeded")
             if opener.calls - post_before != 1:
                 fail("ambiguous POST transport failure was replayed")
+            class _Rejecting:
+                def __init__(self, status, body): self.status, self.body = status, body
+                def open(self, request, timeout):
+                    raise urllib.error.HTTPError(request.full_url, self.status, "test", {}, io.BytesIO(self.body))
+            for status, body, wanted, unwanted in (
+                    (400, b'{"message": "Description too\\n long: Bearer abc.def"}', "(HTTP 400). Description too long: Bearer [REDACTED]", "unknown"),
+                    (409, b"<html>", "The server gave no readable reason.", "unknown"),
+                    (500, b'{"message": "late failure"}', "Outcome is unknown", "Nothing was written")):
+                ado_lib._HTTP_OPENER = _Rejecting(status, body)
+                captured = io.StringIO()
+                try:
+                    with contextlib.redirect_stderr(captured):
+                        ado_lib.http_write_json("POST", "application/json", "https://dev.azure.com/org/project/_apis/test", b"{}", label="test")
+                except SystemExit:
+                    pass
+                if wanted not in captured.getvalue() or unwanted in captured.getvalue():
+                    fail(f"HTTP {status} write failure was reported wrongly: {captured.getvalue()}")
         finally:
             ado_lib._HTTP_OPENER, ado_lib.require_pat, ado_lib.time.sleep = old_opener, old_pat, old_sleep
-        passed("mocked GET retry and non-replayed ambiguous POST transport paths")
+        passed("mocked GET retry, rejected writes and non-replayed ambiguous POST transport paths")
         os.environ["AZURE_DEVOPS_PAT"] = "test-current-pat"
         redacted = ado_lib.redact_value({"title": "test-current-pat", "nested": ["Bearer abc.def"]})
         if redacted["title"] != "[REDACTED]" or "[REDACTED]" not in redacted["nested"][0]:

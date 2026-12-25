@@ -59,7 +59,7 @@ Endpoint: `POST /{organization}/{project}/_apis/git/repositories/{repositoryId}/
 python scripts/create-pull-request.py --organization example-org --project example-project --repository-id example-repo --source-branch feature/my-change --target-branch dev --draft --work-item-id 42 --title "Add checkout validation" --description "Adds validation and tests."
 ```
 
-Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted.
+Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted. The preview stops at a description over 4,000 characters, the [limit Azure DevOps documents](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1).
 
 ## Create Work Item Comment
 

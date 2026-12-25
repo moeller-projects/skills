@@ -17,6 +17,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _ado_lib as lib
 
+MAX_DESCRIPTION = 4000
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
@@ -42,6 +44,12 @@ def main():
             raise ValueError
     except ValueError:
         lib.emit_error("PARSE_FAILED", "parse", "Expected a reviewers array.", "Check --reviewers-json.")
+
+    # Azure DevOps counts UTF-16 code units, as .NET does.
+    length = len(args.description.encode("utf-16-le")) // 2
+    if length > MAX_DESCRIPTION:
+        lib.emit_error("PARSE_FAILED", "parse", f"The description has {length} characters. Azure DevOps allows {MAX_DESCRIPTION}.",
+                       "Shorten the description, then preview it again.")
 
     def ref(branch):
         return branch if branch.startswith("refs/heads/") else "refs/heads/" + branch

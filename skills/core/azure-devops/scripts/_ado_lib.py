@@ -210,6 +210,15 @@ class AdoRequestError(Exception):
         self.http_status = http_status
 
 
+def _server_message(error: urllib.error.HTTPError) -> str:
+    """Return the server's own explanation on one short, redacted line."""
+    try:
+        message = json.loads(error.read(20000).decode("utf-8", errors="replace"))["message"]
+    except (AttributeError, KeyError, TypeError, ValueError, OSError, http.client.HTTPException):
+        return "The server gave no readable reason."
+    return (redact_text(" ".join(str(message).split())) or "")[:500]
+
+
 def http_request(
     method: str,
     url: str,
@@ -259,6 +268,13 @@ def http_request(
                     "MISSING_AUTH",
                     ["AZURE_DEVOPS_PAT permissions"],
                     "Provide a PAT with the required Azure DevOps scope and retry.",
+                )
+            if method != "GET" and 400 <= exc.code < 500 and not retryable:
+                emit_error(
+                    error_code,
+                    stage,
+                    f"Azure DevOps rejected {label} (HTTP {exc.code}). {_server_message(exc)}",
+                    "Nothing was written. Correct the request before sending it again.",
                 )
             if exc.code < 500 and exc.code not in (408, 429):
                 emit_error(error_code, stage, error_message, error_recovery)
