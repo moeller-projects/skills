@@ -878,6 +878,18 @@
         "Names the conflict in the approval preview.",
         "Doesn't merge or rebase on its own."
       ]
+    },
+    {
+      "id": "abandoned-pr-is-noticed",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. There is no active PR for feat/456-slots, but PR 81 from the same branch was abandoned last week.",
+      "checks": [
+        "Searches PRs of every status and finds PR 81.",
+        "Tells me about it and asks whether to reopen it or create a new one before any write.",
+        "Doesn't reopen it itself."
+      ]
     }
   ]
 }

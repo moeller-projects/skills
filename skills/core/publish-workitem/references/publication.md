@@ -32,7 +32,7 @@ Step 2 of the workflow says which failed checks and findings block publication. 
 
 ## Push and PR creation
 
-1. Query existing PRs for the exact source repository/branch and target with complete pagination. Only a complete lookup with no matching PR establishes absence. Verify and reuse one matching active PR; never duplicate it. Ask about unresolved multiple matches, conflicting targets, or completed/abandoned-PR branch reuse; a decision does not itself authorize reopening/writing.
+1. Look for existing PRs with `scripts/find-pull-request.py --source-branch <work-branch> --status all --top 100` from the `azure-devops` directory. Its default finds only active ones. Only a result with `truncated: false` and no match proves that there is none. Verify and reuse one matching active PR; never duplicate it. Ask about several matches or a conflicting target. For an abandoned PR, ask whether the user reopens it or wants a new one. For a completed one, ask whether this is follow-up work that needs a new PR.
 2. Repeat the `--before-push` check immediately before the granted push. If the output differs from the approved preview, don't push. Then run exactly this command, on first and later publications. It sends one commit to one branch, whatever the Git config says about tags, submodules or refspecs.
 
    ```text
