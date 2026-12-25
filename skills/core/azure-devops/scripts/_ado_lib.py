@@ -32,6 +32,9 @@ REQUEST_TIMEOUT_SECONDS = 30
 MAX_PR_DESCRIPTION = 4000
 
 _BEARER_PATTERN = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+")
+# "token", "JWT", "OAuth2.0", "TokenHandler", "authentication/authorization", also a Markdown underline
+_WORD = r"(?:[Oo][Aa]uth2(?:\.0)?|[A-Z]{0,32}[a-z]{0,32}(?:[A-Z][a-z]{2,32}){0,4})"
+_PLAIN_WORDS = re.compile(rf"{_WORD}(?:[-/_]{_WORD})*\.*|=+")
 _TOKEN_PATTERN = re.compile(
     r"\b(?:ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|"
     r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|"
@@ -148,9 +151,14 @@ def normalize_repo_root_path(path: str | None) -> str | None:
 
 
 def holds_credential(text: str) -> bool:
-    """Tell a credential from text that only mentions one, such as "uses a Bearer token"."""
+    """Tell a credential from text that only mentions one, such as "uses a Bearer token".
+
+    A value after "Bearer" passes if it is shorter than six characters or consists of plain words.
+    A secret made of letters only can look like a word and passes too.
+    """
+    values = (match.group(0)[len(match.group(1)):] for match in _BEARER_PATTERN.finditer(text))
     return (any(secret in text for secret in _current_secret_patterns()) or bool(_TOKEN_PATTERN.search(text))
-            or any(len(match.group(0)) - len(match.group(1)) >= 16 for match in _BEARER_PATTERN.finditer(text)))
+            or any(len(value) >= 6 and not _PLAIN_WORDS.fullmatch(value) for value in values))
 
 
 def pr_description(text: str, file: str | None) -> str:
