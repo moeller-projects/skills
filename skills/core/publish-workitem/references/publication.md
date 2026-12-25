@@ -4,10 +4,10 @@
 
 Use `azure-devops` for the normalized handoff consumed by `spec-writing`; do not manufacture its producer envelope from ad-hoc CLI output. Prefer the CLI for supplementary ADO reads and approved draft-PR/link operations. Keep local branch creation, commits, and pushes in Git.
 
-For same-repository creation without the CLI, run this preview from the installed `azure-devops` directory. Add `--confirm` only for the approved payload. For an existing PR use `scripts/update-pull-request.py` from the same directory, once with `--description-file` and, only if the link is missing, once with `--work-item-id`.
+For same-repository creation without the CLI, run this preview from the installed `azure-devops` directory. Take the target from `pr_target` in the ledger, not from `base`, which can be a remote-tracking ref. Add `--confirm` only for the approved payload. For an existing PR use `scripts/update-pull-request.py` from the same directory, once with `--description-file` and, only if the link is missing, once with `--work-item-id`.
 
 ```text
-python scripts/create-pull-request.py --organization <org> --project <project> --repository-id <repo-id> --source-branch <work-branch> --target-branch <recorded-base-branch> --title '<title>' --description-file <body-file> --draft --work-item-id <id>
+python scripts/create-pull-request.py --organization <org> --project <project> --repository-id <repo-id> --source-branch <work-branch> --target-branch <branch in pr_target> --title '<title>' --description-file <body-file> --draft --work-item-id <id>
 ```
 
 The title and body can hold text from the ticket, and a shell runs backticks and `$(...)` inside double quotes. Write the approved body to `pr-body-<id>.md` in the ledger's directory with your file tool, not with `echo` or a heredoc, and leave it unchanged until the next publication. Put the title in single quotes and use no apostrophe in it.

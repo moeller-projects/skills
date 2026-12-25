@@ -5,7 +5,7 @@ Read installed `skill://azure-devops-cli` and its repos/PR reference before usin
 For a new same-repository PR, the CLI operation has this shape after resolving all values and approving the title/body:
 
 ```text
-az repos pr create --organization <org-url> --project <project> --repository <repo-id> --source-branch <work-branch> --target-branch <base-branch-without-remote> --title '<approved-title>' --description "$(cat <body-file>)" --draft true --work-items <work-item-id> --detect false --output json
+az repos pr create --organization <org-url> --project <project> --repository <repo-id> --source-branch <work-branch> --target-branch <branch in pr_target> --title '<approved-title>' --description "$(cat <body-file>)" --draft true --work-items <work-item-id> --detect false --output json
 ```
 
 `publication.md` says how to write the body file and quote the title. The shell doesn't run text that comes out of `$(cat ...)`. Outside a POSIX shell, pass each value via an argument API instead. For multiline/long Windows text, follow the installed CLI skill's long-comment guidance and supported file-input path; never invent an `@file` convention. Do not expose secrets through command previews. Do not enable auto-complete, automatic source deletion, votes, or work-item transitions.

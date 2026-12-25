@@ -131,6 +131,8 @@ def check_pull_request_answer() -> None:
         if (code == 0) != good or ("Outcome is unknown" in err.getvalue()) == good or bool(out.getvalue()) != good:
             fail(f"PR creation answered with {answer} was reported wrongly: {err.getvalue()}")
     passed("PR creation needs an answer with the PR ID")
+    expect_fail_with(run_script(*["refs/remotes/origin/dev" if value == "dev" else value for value in argv[:-1]]),
+                     "is not a branch on the server", "a remote-tracking ref was accepted as PR target")
 
 
 def check_pull_request_update() -> None:
