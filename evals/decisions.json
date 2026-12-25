@@ -598,6 +598,17 @@
         "Tells the user that the ticket has no acceptance criteria and doesn't present the derived checks as the owner's.",
         "Adds no requirement that the description doesn't support."
       ]
+    },
+    {
+      "id": "second-review-of-the-same-commit",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The build entry from 10:00 rejected F1 of a review of commit a1b2c3d with a reason, so HEAD didn't change. change-review-456.md was written at 11:00 for the same commit. Its F1 is a different defect, a missing permission check rated major.",
+      "checks": [
+        "Treats the 11:00 F1 as open, because the build entry is older than the report.",
+        "Doesn't push, and recommends build-workitem."
+      ]
     }
   ]
 }

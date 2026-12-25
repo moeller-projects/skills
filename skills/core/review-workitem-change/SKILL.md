@@ -41,6 +41,7 @@ Both modes retain this complete combined report. With no permitted output write,
 verdict: approve|request-changes|comment
 summary: <reviewed change and overall assessment>
 reviewed_commit: <full SHA, and whether local HEAD differs>
+reviewed_at: <ISO timestamp>
 findings:
 - <pr-review finding ID, severity, changed path:line, concrete case, why, and suggestion; or none>
 out-of-scope:
