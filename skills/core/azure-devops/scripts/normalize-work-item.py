@@ -213,14 +213,20 @@ def main() -> None:
     elif not isinstance(work_item_id, int):
         work_item_id = None
 
+    acceptance = rich_field("Microsoft.VSTS.Common.AcceptanceCriteria", "Custom.AcceptanceCriteria")
+    # Teams rename or add fields, so criteria can stand under any custom name.
+    custom = {name: rich_field(name) for name, value in fields.items()
+              if isinstance(value, str) and not name.startswith(("System.", "Microsoft.", "WEF_"))}
+
     normalized = {
         "id": work_item_id,
         "type": work_item_type,
         "title": lib.redact_text(get_field("System.Title")) or "",
         "description": rich_field("System.Description") or repro,
-        "acceptance_criteria": rich_field("Microsoft.VSTS.Common.AcceptanceCriteria", "Custom.AcceptanceCriteria"),
+        "acceptance_criteria": acceptance,
         "repro_steps": repro,
         "system_info": system_info,
+        "custom_fields": {name: text for name, text in custom.items() if text and text not in (acceptance, repro, system_info)},
         "tags": lib.redact_text(get_field("System.Tags")) or "",
         "state": lib.redact_text(get_field("System.State")) or "",
         "comments": [

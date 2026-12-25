@@ -27,6 +27,7 @@ Always include:
   - In non-PR modes, these default to an empty object (`{}`) and empty array (`[]`).
 - `work_item.comments` is always an array of normalized records containing `id`, `author`, `content`, `created_date`, and `modified_date`.
 - `work_item.history` is an array of update records with `update_id`, `revision`, `revised_by`, `revised_date`, and `changed_fields`; each changed field has a `reference_name` and only the old/new values Azure DevOps supplied.
+- `work_item.custom_fields` maps the reference name of each other filled text field to its text. The field is optional, so older handoffs stay valid.
 - `work_item.related_work` is an array of current `System.LinkTypes.Related` links with relation type, target URL, and relation attributes.
 - `work_item.links` holds every other current relation in the same shape. `System.LinkTypes.Hierarchy-Reverse` is the parent, `System.LinkTypes.Dependency-Reverse` a predecessor and `AttachedFile` an attachment. The field is optional, so older handoffs stay valid. Absence means the links are unknown, not that there are none.
 - `pr_comments[*].file_path` normalized to repo-root-relative format starting with `/` when present.

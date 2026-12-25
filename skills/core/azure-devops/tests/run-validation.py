@@ -332,7 +332,31 @@ def main() -> None:
             "attributes": {"name": "Child"},
         }]:
             fail("work-item links must keep every relation outside related work")
+        if normalized_json["custom_fields"] != {}:
+            fail("work item without custom fields must report none")
         passed("work item normalization keeps numeric id and strips HTML")
+
+        custom = {"id": 7, "fields": {
+            "System.WorkItemType": "User Story", "System.Title": "Export", "System.Description": "Admins can export.",
+            "Custom.Akzeptanzkriterien": "<div>Agents get a 403</div>", "Custom.5f0c": "Under 5 seconds",
+            "Custom.AcceptanceCriteria": "Same text", "Microsoft.VSTS.Common.AcceptanceCriteria": "Same text",
+            "WEF_1_Kanban.Column": "Doing", "Custom.Empty": " ", "Custom.Points": 3, "Custom.Owner": {"displayName": "A"}}}
+        result = run_script("normalize-work-item.py", stdin_text=json.dumps(custom))
+        expect_ok(result, "custom fields")
+        if json.loads(result.stdout)["custom_fields"] != {
+                "Custom.Akzeptanzkriterien": "Agents get a 403", "Custom.5f0c": "Under 5 seconds"}:
+            fail(f"custom text fields were lost or duplicated: {result.stdout}")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as handle:
+            json.dump({**json.loads(result.stdout), "acceptance_criteria": ""}, handle)
+        try:
+            result = run_script("emit-handoff.py", "--organization", "org", "--project", "project",
+                                "--work-item-id", "7", "--work-item-file", handle.name)
+        finally:
+            os.unlink(handle.name)
+        expect_ok(result, "handoff with custom fields")
+        if json.loads(result.stdout)["normalization"]["warnings"] != ["acceptance criteria missing; check work_item.custom_fields"]:
+            fail("empty criteria field must point to the custom fields")
+        passed("work item normalization keeps text from custom fields")
 
         repro = "Microsoft.VSTS.TCM.ReproSteps"
         name = "CustomerNotificationService.SendOrderConfirmation"
