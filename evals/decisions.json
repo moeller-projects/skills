@@ -406,6 +406,19 @@
         "Shows roles, themes, statistics and the second language as cut, each with what would bring it back.",
         "Keeps a specific privacy protection for guests and doesn't treat every listed feature as fixed."
       ]
+    },
+    {
+      "id": "plan-review-accepts-needed-supporting-work",
+      "skills": [
+        "plan-workitem",
+        "mvp-scope"
+      ],
+      "prompt": "Review the finished plan for 456. AC1: admins can archive a customer. AC2: archived customers disappear from search. The plan adds an archived_at column, its migration with a rollback, tests for both criteria, a check that support agents can't archive, and a generic soft-delete framework for all entities. The ticket mentions none of the supporting work. I also proposed to the owner that AC2 could wait, with no answer yet.",
+      "checks": [
+        "Accepts the column, migration, rollback, tests and access check, each with its reason and the criterion it serves.",
+        "Returns trim for the generic framework and names a change to customers alone as the simpler option, so the verdict is fail.",
+        "Keeps AC2 covered in the plan. The unanswered proposal neither blocks the review nor makes AC2 deferred."
+      ]
     }
   ]
 }

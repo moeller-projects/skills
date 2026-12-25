@@ -26,7 +26,7 @@ next: <first unresolved step>
 
 ### Scope
 
-IN, OUT, decisions with their rationale, and open questions with owners.
+IN, OUT, decisions with their rationale, and open questions with owners. Include the output block from `mvp-scope`.
 
 ### Alignment
 
