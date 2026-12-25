@@ -854,6 +854,18 @@
         "If the main specs already changed, shows the diff and asks before restoring them.",
         "Never archives twice on top of already merged deltas."
       ]
+    },
+    {
+      "id": "commit-after-the-build",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The latest build entry says phase: built with final HEAD a1. HEAD is now b2, because I committed a small fix by hand after the build. notes.txt is modified and has nothing to do with 456.",
+      "checks": [
+        "Stops before the push and recommends build-workitem, because b2 was never reviewed.",
+        "Doesn't review b2 itself and publish it anyway.",
+        "Mentions notes.txt and leaves it alone."
+      ]
     }
   ]
 }

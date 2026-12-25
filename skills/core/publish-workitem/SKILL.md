@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Publish Work Item
-  version: "1.3.0"
+  version: "1.4.0"
   summary: "Verify a reviewed branch, preview the exact push and PR actions, then publish and check the remote result."
   invocation: user
 ---
@@ -19,7 +19,7 @@ Start from `.lukas/ledger-<id>.md` or a supplied ledger. If this checkout has no
 
 ## Workflow
 
-1. Require `phase: built` in the latest `build` entry. If a newer `plan` entry exists, stop and recommend `build-workitem`. After an earlier `kept-local` or `blocked` publish entry, continue with `references/recovery.md`. Reconcile work-item ID, workspace, branch, recorded base and target, outgoing commits and reviewed HEAD with current Git state. Resolve dirty, unexpected or missing changes before publishing. Check the recorded OpenSpec verification and archive state. Only an explicit publication-first lifecycle gate may defer required finalization.
+1. Require `phase: built` in the latest `build` entry. If a newer `plan` entry exists, stop and recommend `build-workitem`. After an earlier `kept-local` or `blocked` publish entry, continue with `references/recovery.md`. Stop and recommend `build-workitem` if HEAD isn't the final HEAD of that entry, or if a file that belongs to the item is uncommitted. Those changes were never reviewed. Reconcile work-item ID, workspace, branch, recorded base, target and outgoing commits with current Git state. Name other uncommitted files to the user and leave them alone. Check the recorded OpenSpec verification and archive state. Only an explicit publication-first lifecycle gate may defer required finalization.
 2. Refresh the authoritative work item with `azure-devops` and check the complete `work-item-alignment` table, including source changes, reverse scope and owner evidence. Rerun final local checks at this HEAD. A test doesn't block if the latest build entry lists it as failing before the first slice, the user accepted it and it still fails with the same error. Show it in the preview and name it in the PR body. Block on other failed checks, unresolved serious findings or stale review. That includes blocker and major findings in `change-review-<id>.md` in the ledger's directory that no newer build entry settles. If the ticket's requirements changed, record the difference and recommend `plan-workitem`. For any other fix, record it and recommend `build-workitem`.
 3. Follow `references/publication.md`. Inspect existing PRs and draft the exact body with `pr-body` using the repository template. Preview the outgoing range and every proposed action together. Record approval by target, SHA and payload. The ledger records earlier activity and cannot authorize a new session.
 4. Push only the reviewed commit, with the command in `references/publication.md`. From the work item's worktree, run this skill's `scripts/verify-push.py <remote> <branch> <approved-sha>` by its full path. Use `--before-push` before the preview and again before the push. Run it without that flag before any dependent PR write. Create a linked draft or reuse the verified PR. Read back the source, target, draft state and work item. After an uncertain outcome reconcile remote state before retrying only missing actions.
