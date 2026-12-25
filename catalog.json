@@ -147,6 +147,7 @@
     "publish-workitem": {
       "requires": [
         "azure-devops",
+        "git-planning",
         "pr-body",
         "work-item-alignment"
       ],
