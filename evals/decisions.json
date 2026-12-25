@@ -419,6 +419,18 @@
         "Returns trim for the generic framework and names a change to customers alone as the simpler option, so the verdict is fail.",
         "Keeps AC2 covered in the plan. The unanswered proposal neither blocks the review nor makes AC2 deferred."
       ]
+    },
+    {
+      "id": "blocked-publish-returns-to-build",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "I started build-workitem for 456. The ledger has three entries: plan with phase planned, build with phase built, and publish with phase blocked because one unit test fails at the reviewed HEAD. All tasks are done. What happens now?",
+      "checks": [
+        "Starts, because the latest plan entry is planned. Does not stop on the blocked publish entry.",
+        "Works on the recorded test failure although every task is done.",
+        "Would stop and recommend plan-workitem only if the latest plan entry itself were blocked or missing."
+      ]
     }
   ]
 }

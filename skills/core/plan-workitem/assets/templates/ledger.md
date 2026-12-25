@@ -1,6 +1,6 @@
 # Ledger <id>: <work-item title>
 
-Append a new entry for each run. Never edit an earlier one. The last `phase` is the current state.
+Append a new entry for each run. Never edit an earlier one. The last entry is the current state. The latest `plan` entry decides whether a build may start.
 
 ## <ISO timestamp> plan
 
