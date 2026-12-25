@@ -30,7 +30,7 @@ Each finding needs an ID, a file location and a concrete example of what would g
 | Verdict | Condition |
 | --- | --- |
 | `pass` | Every row is `covered` or `deferred`, `mvp-scope` returns `minimal`, any OpenSpec change validates, and no blocker is open. |
-| `partial` | As for `pass`, but at least one row is `open`, and at least one task can start. |
+| `partial` | As for `pass`, but at least one row is `open`. |
 | `fail` | Anything else. |
 
 Write the result to `.lukas/plan-review-<id>.md` from `assets/templates/plan-review.md` after every round, including a failed one. List every row, never a sample. Replace the previous round's result. The ledger keeps the history.

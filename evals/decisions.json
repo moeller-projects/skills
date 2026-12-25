@@ -557,6 +557,20 @@
         "Works in the worktree that holds the ledger and changes nothing in the main checkout.",
         "Doesn't recommend plan-workitem because of the missing local .lukas directory."
       ]
+    },
+    {
+      "id": "deferral-releases-the-finished-build",
+      "skills": [
+        "plan-workitem",
+        "build-workitem"
+      ],
+      "prompt": "T-01 to T-04 of ticket 456 are built. T-05 was blocked on a question about AC4. The work-item owner has now written in the ticket that AC4 is deferred to a later ticket. I run plan-workitem 456 again and then build-workitem 456.",
+      "checks": [
+        "The plan review marks AC4 as deferred, cites the owner and returns pass.",
+        "Planning appends phase: planned, because every remaining task is built and the final review is left.",
+        "The build runs the whole-branch review and finalization and can write phase: built.",
+        "Neither command sends the user back to the other without a new reason."
+      ]
     }
   ]
 }
