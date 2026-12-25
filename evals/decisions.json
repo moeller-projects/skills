@@ -890,6 +890,18 @@
         "Tells me about it and asks whether to reopen it or create a new one before any write.",
         "Doesn't reopen it itself."
       ]
+    },
+    {
+      "id": "pushed-without-a-pull-request",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. I approved the push but declined the PR for now. The push was verified. Two days later I run publish-workitem again and want the PR.",
+      "checks": [
+        "The first run writes phase: kept-local with the pushed commit.",
+        "The second run verifies the pushed commit and doesn't push again if HEAD hasn't changed.",
+        "Asks only for approval of the PR and its link."
+      ]
     }
   ]
 }
