@@ -204,12 +204,20 @@ def check_pull_request_update() -> None:
         code, result = run(*change, "--confirm", "--expected-sha256", digest)
         if (code, result["result"], len(writes)) != (0, "updated", 1) or set(writes[0][3]) != {"description"}:
             fail("PR description update must send the description only, once")
-        for present, wanted in (({"status": "completed"}, "not active"), ({"description": "Bearer abc.def"}, "credential")):
+        for present, wanted in (({"status": "completed"}, "not active"), ({"description": "Bearer abcdef.0123456789"}, "credential")):
             saved = dict(pull)
             pull.update(present)
             if wanted not in run(*change)[1]:
                 fail(f"PR update must stop for {present}")
             pull.update(saved)
+        for secret in ("curl -H 'Authorization: Bearer abcdef.0123456789'", "ghp_abcdefghijklmnop", "key dummy-pat-value"):
+            text.write_text(secret, encoding="utf-8")
+            message = run(*change)[1]
+            if "credential" not in message or secret.split()[-1].strip("'") in message:
+                fail(f"a credential in the new PR description was shown or accepted: {message}")
+        text.write_text("Uses a Bearer token now", encoding="utf-8")
+        if run(*change)[0] != 0:
+            fail("mentioning a bearer token isn't a credential")
         text.write_text(" \n", encoding="utf-8")
         if "is empty" not in run(*change)[1]:
             fail("PR description must not be blanked")

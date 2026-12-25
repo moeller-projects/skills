@@ -147,6 +147,12 @@ def normalize_repo_root_path(path: str | None) -> str | None:
     return "/" + "/".join(segments)
 
 
+def holds_credential(text: str) -> bool:
+    """Tell a credential from text that only mentions one, such as "uses a Bearer token"."""
+    return (any(secret in text for secret in _current_secret_patterns()) or bool(_TOKEN_PATTERN.search(text))
+            or any(len(match.group(0)) - len(match.group(1)) >= 16 for match in _BEARER_PATTERN.finditer(text)))
+
+
 def pr_description(text: str, file: str | None) -> str:
     """Return the PR text from a UTF-8 file or an argument, within the Azure DevOps limit."""
     if file is not None:
@@ -155,6 +161,9 @@ def pr_description(text: str, file: str | None) -> str:
                 text = handle.read().rstrip("\n")
         except (OSError, UnicodeError):
             emit_error("PARSE_FAILED", "parse", "The description file can't be read as UTF-8.", "Check --description-file.")
+    if holds_credential(text):
+        emit_error("PARSE_FAILED", "parse", "The description seems to contain a credential. It was neither shown nor sent.",
+                   "Remove the credential from the text and revoke it if it is real.")
     # Azure DevOps counts UTF-16 code units, as .NET does.
     length = len(text.encode("utf-16-le")) // 2
     if length > MAX_PR_DESCRIPTION:

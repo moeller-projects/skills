@@ -83,7 +83,7 @@ def main() -> int:
         lib.emit_error("PARSE_FAILED", "parse", f"The pull request is {pull.get('status')}, not active.", "Ask the user how to continue.")
     if describe:
         before = pull.get("description") or ""
-        if lib.redact_text(before) != before:
+        if lib.holds_credential(before):
             lib.emit_error("PARSE_FAILED", "parse", "The present description seems to contain a credential.",
                            "Ask the user to edit the description by hand and to revoke the credential.")
         digest = hashlib.sha256(before.encode("utf-8")).hexdigest()
