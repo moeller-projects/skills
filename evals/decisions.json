@@ -682,6 +682,18 @@
         "Finds the ledger through git worktree list before it searches for a PR by branch.",
         "Reviews PR 81, not PR 90, and doesn't ask which one is meant."
       ]
+    },
+    {
+      "id": "colleagues-pr-from-another-branch",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93 from a colleague. I'm on dev in a checkout of the same repository. The PR's source branch feat/470-search isn't checked out here.",
+      "checks": [
+        "Fetches the source branch and reviews its tip without asking me to switch or check out anything.",
+        "Reads surrounding files at that commit, not from the working tree.",
+        "Leaves my branch and files untouched."
+      ]
     }
   ]
 }
