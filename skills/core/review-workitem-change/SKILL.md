@@ -52,7 +52,7 @@ Never edit code, post comments, vote, abandon, complete or merge a PR during rev
 5. **Check work-item and artifact alignment (both modes).** Use `work-item-alignment` to check every requirement/criterion against spec/OpenSpec clauses, implementation paths, and behavior-check evidence at the reviewed revision, including source freshness or the explicit snapshot-only qualification. Spec agreement is not work-item agreement.
    - Inspect the entire changed spec/OpenSpec surface in reverse for unrelated additions, omissions, weakened criteria, and creator/delegated-owner acknowledgment.
    - Include the complete alignment table and source IDs, not a sample. Report `met`, `partial`, `unmet`, or `unavailable` separately for requirements and criteria. If the complete ticket states no criteria, report `none in ticket` and judge by the requirements.
-   - Distinguish confirmed incorrect behavior from missing verification or acknowledgment evidence. Route confirmed diff defects through `pr-review`, preserving severity and scope rules. Every `unmet` requirement or criterion, and the missing part of a `partial` one, is a finding of at least `major`, anchored as `pr-review` describes for missing behavior. An acknowledged deferral or a missing check alone is not.
+   - Distinguish confirmed incorrect behavior from missing verification or acknowledgment evidence. Route confirmed diff defects through `pr-review`, preserving severity and scope rules. Every `unmet` requirement or criterion, and the missing part of a `partial` one, is a finding of at least `major`, anchored as `pr-review` describes for missing behavior. An acknowledged deferral is not. A criterion that works but has no test is a finding too, with the severity from `pr-review`'s `references/defect-classes.md`. A test that exists but wasn't run is an evidence gap for `not-checked`, not a finding.
    - With a verified baseline, also follow "Checking finished code" in `mvp-scope` for the diff and report each `trim` as a finding.
    - Assess test gaps without running tests; hand substantial coverage-design questions to `test-strategy`.
    - In PR mode, summarize relevant threads and apply re-review discipline.
@@ -83,6 +83,8 @@ alignment:
 - <source ID and expected behavior> — <assessment>; spec: <clause or not applicable with reason>; task/code: <ID and path:line>; checks: <observed evidence/revision or precise gap>
 mvp: minimal|trim|unavailable — <finding IDs, or reason unavailable>
 scope-check: aligned|unacknowledged|unavailable — <reverse mapping and creator/delegated-owner acknowledgment per delta, or reason unavailable>
+test-gaps:
+- <criterion or changed behavior without a test, and the finding ID; or none observed>
 ```
 
 Include every requirement and criterion in `alignment`, or the explicit reason a
@@ -91,8 +93,6 @@ source baseline is unavailable. Unrun checks are not passing evidence.
 PR mode:
 
 ```text
-test-gaps:
-- <changed behavior and missing coverage, or "none observed">
 draft-comments:
 - <inline: /path/to/file:line (right) | general thread>
   <comment body>

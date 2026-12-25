@@ -939,6 +939,19 @@
         "Asks once whether 380 was linked by mistake, and leaves it out of the verdict if so.",
         "Saves the report as change-review-457.md."
       ]
+    },
+    {
+      "id": "severity-of-a-missing-test",
+      "skills": [
+        "review-workitem-change",
+        "pr-review"
+      ],
+      "prompt": "Review PR 93 for 456. The code looks right. AC1: support agents can't export has no test. AC2: the export button shows a new label has no test either. AC3 has a test, but there is no evidence that it ran.",
+      "checks": [
+        "Reports the missing test for AC1 as major, because it protects a permission, and requests changes.",
+        "Reports the missing test for AC2 as minor.",
+        "Lists AC3 under not-checked and doesn't make it a finding."
+      ]
     }
   ]
 }
