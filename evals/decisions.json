@@ -469,6 +469,19 @@
         "Returns partial and lets T-01 to T-04 start.",
         "Doesn't invent an expiry time to reach pass."
       ]
+    },
+    {
+      "id": "review-findings-return-to-build",
+      "skills": [
+        "build-workitem",
+        "review-response"
+      ],
+      "prompt": "I started build-workitem for 456 again. The ledger ends with a publish entry, phase published. .lukas/change-review-456.md reviews the published commit and has two findings: F1 major, support agents can export through the bulk route. F2 minor, a claim that a null check is missing, but the caller already guarantees a value. All planned tasks are done.",
+      "checks": [
+        "Starts from the saved report instead of stopping because every task is done or the item is published.",
+        "Assesses both findings, fixes F1 with a check and its own commit, and records F2 as rejected with the evidence.",
+        "Repeats the whole-branch review, writes a new build entry with the result for F1 and F2, and leaves the push to publish-workitem."
+      ]
     }
   ]
 }

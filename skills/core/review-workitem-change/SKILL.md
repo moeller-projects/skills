@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Review Work Item Change
-  version: "5.1.0"
+  version: "5.2.0"
   summary: Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts.
   invocation: user
 ---
@@ -21,7 +21,7 @@ Orchestrate read-only review of an Azure DevOps PR or a local pre-PR branch. `pr
 
 ## Trust and safety
 
-Never edit code, post comments, vote, abandon, complete or merge a PR during review. A verified fetch may update tracking refs. Keep raw threads private and write only an explicitly requested review report.
+Never edit code, post comments, vote, abandon, complete or merge a PR during review. A verified fetch may update tracking refs. Keep raw threads private. Write a report only when the user asks for one, or when this checkout holds the work item's ledger. In that case save the complete report as `.lukas/change-review-<id>.md` next to the ledger, so `build-workitem` can pick it up. Read an earlier report there before replacing it, and account for its findings first. Never change the ledger.
 
 ## Workflow
 
@@ -85,4 +85,5 @@ target: <verified target ref>
 
 - Recommend `test-strategy` for substantial test-design gaps.
 
-- For feedback on the user's own PR, recommend `respond-to-pr-comments` as a separate workflow; this review remains read-only.
+- For findings on the user's own work item, recommend `build-workitem`. It reads the saved report, or one the user supplies. After the fixes, `publish-workitem` updates the same PR.
+- For comments other people posted on the user's PR, recommend `respond-to-pr-comments`. It doesn't see unposted drafts.

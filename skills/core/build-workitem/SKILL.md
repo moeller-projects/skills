@@ -38,5 +38,5 @@ Append a `## <ISO timestamp> build` entry to the ledger. Write `phase: built` on
 
 ## References
 
-- `references/resume.md` — read when resuming interrupted tasks, reconciling changed history or finalizing after publication.
+- `references/resume.md` — read when resuming interrupted tasks, fixing findings from a review report, reconciling changed history or finalizing after publication.
 - `references/finalization.md` — read before verifying, syncing or archiving a created OpenSpec change and when reconciling an interrupted archive.

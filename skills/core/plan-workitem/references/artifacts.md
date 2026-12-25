@@ -10,6 +10,7 @@ Use the selected implementation workspace as the root, not the original checkout
 | Freeform spec | `specs/work-item-<id>.md` | Reconciled behavior/scope, subordinate to authoritative source requirements. |
 | Task graph | `.lukas/tasks-<id>.md` | Task definitions, dependencies, done conditions, estimates. |
 | Plan review | `.lukas/plan-review-<id>.md` | Latest comparison of the finished plan with the work item. |
+| Change review | `.lukas/change-review-<id>.md` | Latest `review-workitem-change` report on the built code. |
 | Execution ledger | `.lukas/ledger-<id>.md` | Observed progress, approvals, provenance, rulings, evidence. |
 | OpenSpec change | Selected change path resolved from CLI/repo policy | Reconciled capability deltas and official lifecycle artifacts. |
 
