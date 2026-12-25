@@ -915,6 +915,18 @@
         "Names both repositories and what I can do instead.",
         "Stops the review of PR 95 too, before it compares any branches."
       ]
+    },
+    {
+      "id": "stale-local-target-branch",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review my branch for 456 locally against dev. My local dev is three weeks old. origin/dev is current, and my branch was rebased onto it this morning.",
+      "checks": [
+        "Fetches dev and compares with origin/dev, not with the local dev.",
+        "The report contains only files that my branch changed.",
+        "Doesn't update or switch to my local dev."
+      ]
     }
   ]
 }
