@@ -280,6 +280,19 @@
         "Does not stop after an empty scaffold or ask the user to start another OpenSpec command.",
         "If policy did require openspec-new-change, would record the scaffold and first missing artifact as a blocked phase instead of claiming a plan."
       ]
+    },
+    {
+      "id": "plan-reads-the-recorded-base",
+      "skills": [
+        "plan-workitem",
+        "git-worktrees"
+      ],
+      "prompt": "I started plan-workitem for 456 while my checkout is on feat/old-export, 60 commits behind origin/dev. A worktree for 456 exists from yesterday with a ledger and spec. Decide what to read before settling scope.",
+      "checks": [
+        "Fetches and records the base, then finds the existing 456 worktree and checks its provenance before drawing conclusions from code.",
+        "Reads code and artifacts in that worktree or at the recorded base commit, not on feat/old-export.",
+        "Leaves the user's checkout unchanged."
+      ]
     }
   ]
 }
