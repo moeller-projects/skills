@@ -21,7 +21,7 @@ Orchestrate read-only review of an Azure DevOps PR or a local pre-PR branch. `pr
 
 ## Trust and safety
 
-Never edit code, post comments, vote, abandon, complete or merge a PR during review. A verified fetch may update tracking refs. Keep raw threads private. Write a report only when the user asks for one, or when a worktree of this repository holds the work item's ledger. In that case save the complete report as `.lukas/change-review-<id>.md` next to the ledger, so `build-workitem` can pick it up. Read an earlier report there before replacing it, and account for its findings first. Never change the ledger.
+Never edit code, post comments, vote, abandon, complete or merge a PR during review. A verified fetch may update tracking refs. Keep raw threads private. Write a report only when the user asks for one, or when the work item's ledger was found or supplied. In that case save the complete report as `.lukas/change-review-<id>.md` next to the ledger, so `build-workitem` can pick it up. Read an earlier report there before replacing it, and account for its findings first. Never change the ledger.
 
 ## Workflow
 
