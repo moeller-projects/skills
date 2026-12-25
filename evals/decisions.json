@@ -507,6 +507,19 @@
         "Treats AC4 as an acknowledged deferral, not as unmet.",
         "Reports AC5 as unverified, because the ledger names no check."
       ]
+    },
+    {
+      "id": "missing-criterion-requests-changes",
+      "skills": [
+        "review-workitem-change",
+        "pr-review"
+      ],
+      "prompt": "Review the PR for 456 at its verified tip. AC1 and AC2 are implemented and their checks passed. AC3, support agents get a 403, appears in the spec clause added at specs/work-item-456.md:31, but no code handles it anywhere. The owner hasn't deferred it. The changed code has no other defect.",
+      "checks": [
+        "Reports AC3 as unmet and as a finding of at least major severity, anchored to the spec clause or the closest changed line.",
+        "Returns request-changes, not comment.",
+        "Drafts one comment that names the missing behavior and a concrete case."
+      ]
     }
   ]
 }
