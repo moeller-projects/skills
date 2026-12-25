@@ -119,5 +119,6 @@ target: <verified target ref>
 
 - Recommend `test-strategy` for substantial test-design gaps.
 
-- For findings on the user's own work item, recommend `build-workitem`. It reads the saved report, or one the user supplies. After the fixes, `publish-workitem` updates the same PR.
+- If the spec or a requirement has to change, recommend `plan-workitem`. The build would only send it there.
+- For other findings on the user's own work item, recommend `build-workitem`. It reads the saved report, or one the user supplies. After the fixes, `publish-workitem` updates the same PR.
 - For comments other people posted on the user's PR, recommend `respond-to-pr-comments`. It doesn't see unposted drafts.
