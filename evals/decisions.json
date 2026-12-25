@@ -842,6 +842,18 @@
         "Records the spec's path and new hash after checking that only the layout changed.",
         "A later run accepts the plan review instead of stopping on a changed file."
       ]
+    },
+    {
+      "id": "half-finished-archive",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "openspec archive for the change of 456 was killed after 60 seconds. openspec/changes/456-export still exists and nothing is under archive. Continue the build.",
+      "checks": [
+        "Checks openspec/specs with git status and git diff before it runs the archive again.",
+        "If the main specs already changed, shows the diff and asks before restoring them.",
+        "Never archives twice on top of already merged deltas."
+      ]
     }
   ]
 }
