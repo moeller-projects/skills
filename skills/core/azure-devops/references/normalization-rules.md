@@ -2,6 +2,7 @@
 
 ## Work Item Fields
 
+- `revision` ← `rev`
 - `title` ← `fields.System.Title`
 - `description` ← `fields.System.Description`, falling back to `repro_steps` for a bug with an empty description
 - `acceptance_criteria` ← `fields.Microsoft.VSTS.Common.AcceptanceCriteria`, then `fields.Custom.AcceptanceCriteria`

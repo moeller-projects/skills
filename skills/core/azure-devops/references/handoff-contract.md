@@ -25,6 +25,7 @@ Always include:
 - `pull_request` and `linked_work_items` top-level keys.
   - In PR modes, `pull_request` includes PR metadata (including source/target branches) and `linked_work_items` includes linked item details.
   - In non-PR modes, these default to an empty object (`{}`) and empty array (`[]`).
+- `work_item.revision` is the number of the fetched revision. The field is optional, so older handoffs stay valid.
 - `work_item.comments` is always an array of normalized records containing `id`, `author`, `content`, `created_date`, and `modified_date`.
 - `work_item.history` is an array of update records with `update_id`, `revision`, `revised_by`, `revised_date`, and `changed_fields`; each changed field has a `reference_name` and only the old/new values Azure DevOps supplied.
 - `work_item.custom_fields` maps the reference name of each other filled text field to its text. The field is optional, so older handoffs stay valid.

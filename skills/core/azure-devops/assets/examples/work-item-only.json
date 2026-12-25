@@ -22,6 +22,7 @@
   },
   "work_item": {
     "id": 1234,
+    "revision": 3,
     "type": "User Story",
     "title": "Checkout supports discount codes",
     "description": "Add discount code support to checkout.",

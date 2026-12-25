@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Azure DevOps
-  version: "4.3.0"
+  version: "4.4.0"
   summary: Resolve and fetch Azure DevOps artifacts; create approved artifacts, update a PR's description or work-item link and change PR thread status through guarded, dry-run-first writes.
 ---
 

@@ -137,6 +137,12 @@
             "null"
           ]
         },
+        "revision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "type": {
           "type": "string"
         },

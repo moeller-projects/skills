@@ -218,8 +218,10 @@ def main() -> None:
     custom = {name: rich_field(name) for name, value in fields.items()
               if isinstance(value, str) and not name.startswith(("System.", "Microsoft.", "WEF_"))}
 
+    revision = payload.get("rev")
     normalized = {
         "id": work_item_id,
+        "revision": revision if isinstance(revision, int) and not isinstance(revision, bool) else None,
         "type": work_item_type,
         "title": lib.redact_text(get_field("System.Title")) or "",
         "description": rich_field("System.Description") or repro,

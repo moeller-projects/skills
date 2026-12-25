@@ -26,6 +26,7 @@
   },
   "work_item": {
     "id": null,
+    "revision": null,
     "type": "<work_item_type>",
     "title": "<title>",
     "description": "<description>",

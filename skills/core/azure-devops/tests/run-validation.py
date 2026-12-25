@@ -430,7 +430,7 @@ def main() -> None:
             fail("work item without custom fields must report none")
         passed("work item normalization keeps numeric id and strips HTML")
 
-        custom = {"id": 7, "fields": {
+        custom = {"id": 7, "rev": 12, "fields": {
             "System.WorkItemType": "User Story", "System.Title": "Export", "System.Description": "Admins can export.",
             "Custom.Akzeptanzkriterien": "<div>Agents get a 403</div>", "Custom.5f0c": "Under 5 seconds",
             "Custom.AcceptanceCriteria": "Same text", "Microsoft.VSTS.Common.AcceptanceCriteria": "Same text",
@@ -440,6 +440,8 @@ def main() -> None:
         if json.loads(result.stdout)["custom_fields"] != {
                 "Custom.Akzeptanzkriterien": "Agents get a 403", "Custom.5f0c": "Under 5 seconds"}:
             fail(f"custom text fields were lost or duplicated: {result.stdout}")
+        if json.loads(result.stdout)["revision"] != 12 or normalized_json["revision"] is not None:
+            fail("work item revision must be the fetched rev, or null")
         with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as handle:
             json.dump({**json.loads(result.stdout), "acceptance_criteria": ""}, handle)
         try:
@@ -448,6 +450,8 @@ def main() -> None:
         finally:
             os.unlink(handle.name)
         expect_ok(result, "handoff with custom fields")
+        if json.loads(result.stdout)["work_item"]["revision"] != 12:
+            fail("the handoff must carry the work item revision")
         if json.loads(result.stdout)["normalization"]["warnings"] != ["acceptance criteria missing; check work_item.custom_fields"]:
             fail("empty criteria field must point to the custom fields")
         passed("work item normalization keeps text from custom fields")
