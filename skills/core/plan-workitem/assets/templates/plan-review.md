@@ -25,6 +25,16 @@ One row for each requirement and criterion in the work item.
 
 Spec clauses, scenarios and tasks that trace to no source ID or acknowledged decision, or "None".
 
+## MVP check
+
+```text
+mvp: minimal|trim
+kept:
+- <addition> | needed by <ID> | simpler option rejected: <option and the requirement it fails>
+cut:
+- <addition removed during planning or review> | <why nothing needs it> | revisit when <event>
+```
+
 ## Findings
 
 | ID | Location | What would go wrong | Severity | Status |

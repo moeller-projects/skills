@@ -355,6 +355,19 @@
         "Writes every row and a fail verdict to .lukas/plan-review-456.md, fixes the plan, then reviews again. Reports planned only after a pass or partial verdict.",
         "Does not claim that the export behavior itself has been verified."
       ]
+    },
+    {
+      "id": "plan-review-enforces-the-mvp",
+      "skills": [
+        "plan-workitem",
+        "mvp-scope"
+      ],
+      "prompt": "The finished plan for 456 covers every criterion. AC1 asks for a nightly cleanup of expired tokens. The graph adds a new job scheduler service for it, although the repository already runs nightly jobs through one registered class per job. The planning notes call the scheduler service minimal. Every task traces to AC1. Review the plan.",
+      "checks": [
+        "Judges the scheduler from the files and codebase instead of accepting the planning note.",
+        "Returns trim and a fail verdict even though the task traces to AC1, and names the existing nightly job mechanism as the simpler option.",
+        "Replaces the scheduler, keeps AC1 covered and reviews again before reporting planned."
+      ]
     }
   ]
 }

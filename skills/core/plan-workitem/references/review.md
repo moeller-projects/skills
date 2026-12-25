@@ -1,6 +1,6 @@
 # Reviewing the plan against the work item
 
-Run this once the spec, task graph and any OpenSpec change are complete. It answers one question: does the finished plan handle everything the work item asks for, and nothing else? It shows that the plan covers the ticket. It can't show that the behavior works.
+Run this once the spec, task graph and any OpenSpec change are complete. It answers one question: does the finished plan handle everything the work item asks for, in the simplest way that works, and nothing else? It shows that the plan covers the ticket. It can't show that the behavior works.
 
 ## Reviewer
 
@@ -18,8 +18,9 @@ Give the reviewer the absolute workspace path, the base commit, the artifact pat
    - `open` means it waits on a named question, and every task that needs the answer is in `blocked_tasks`.
    - `unhandled` means anything else, including weaker wording, a missing negative case or a task without a check.
 4. Work backwards. Trace every spec requirement, scenario and task to a source ID or an acknowledged decision. Anything without one is `unsupported`.
-5. Compare your list with the ledger's alignment table. A difference is a finding.
-6. Check the spec and task graph against the validation checklists in `spec-writing` and `task-planning`. Check that each task which consumes an interface agrees with the task that produces it, and that any OpenSpec checklist matches the graph.
+5. Apply `mvp-scope` to the finished spec, OpenSpec files and task graph. Start from the files, not from the cuts recorded during planning. A traced item can still be too complex, so check each kept addition for a simpler option. A `trim` result is a blocker. Remove or replace what it names, but never a requirement.
+6. Compare your list with the ledger's alignment table. A difference is a finding.
+7. Check the spec and task graph against the validation checklists in `spec-writing` and `task-planning`. Check that each task which consumes an interface agrees with the task that produces it, and that any OpenSpec checklist matches the graph.
 
 Each finding needs an ID, a file location and a concrete example of what would go wrong. It is a blocker if following the plan would build the wrong behavior or leave a criterion untestable. An `unhandled` or `unsupported` row is always a blocker. Anything else is minor.
 
@@ -27,7 +28,7 @@ Each finding needs an ID, a file location and a concrete example of what would g
 
 | Verdict | Condition |
 | --- | --- |
-| `pass` | Every row is `covered` or `deferred`, and no blocker is open. |
+| `pass` | Every row is `covered` or `deferred`, `mvp-scope` returns `minimal`, and no blocker is open. |
 | `partial` | As for `pass`, but at least one row is `open`, and at least one task can start. |
 | `fail` | Anything else. |
 
