@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Plan Execution
-  version: "5.2.0"
+  version: "5.3.0"
   summary: Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings.
 ---
 # Plan Execution

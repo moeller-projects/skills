@@ -6,4 +6,4 @@ Leftover edits would let the next task pass locally and break its commit. Take t
 2. Run `git apply -R <patch>` and `git reset -q -- <files of this slice>`. `git status --short` must show only changes that were there before the slice. `git apply <patch>` brings the edits back.
 3. Mark the task as blocked in the ledger, with the patch path, the attempts and the last error. Continue only with tasks that don't depend on it.
 
-If one of the files also holds someone else's uncommitted edits, change nothing. Stop and ask the user.
+The patch holds every uncommitted edit in those files, not only this slice's. If one of them also has uncommitted edits from someone else, or from an earlier task that wasn't committed, change nothing. Stop and ask the user.
