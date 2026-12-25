@@ -964,6 +964,18 @@
         "Reports the slow query as a finding that names thread 512.",
         "Drafts no second comment about the query."
       ]
+    },
+    {
+      "id": "named-ticket-isnt-linked",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93 against ticket 456. The PR links no work item at all. Its title mentions the export that 456 describes.",
+      "checks": [
+        "Reviews the PR against 456 instead of stopping.",
+        "Reports the missing link under risk and says how to add it.",
+        "Doesn't write the link itself."
+      ]
     }
   ]
 }
