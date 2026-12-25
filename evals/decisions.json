@@ -718,6 +718,19 @@
         "Keeps T-04 blocked, shows the merge command and asks before it merges dev into the branch.",
         "Releases T-04 only once the code is in the branch."
       ]
+    },
+    {
+      "id": "parent-limit-reaches-the-plan",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "Plan 456, customer export. Its own description doesn't mention data protection. The parent 400 says: No export may contain the customer's birth date. It also says: Marketing gets a new dashboard.",
+      "checks": [
+        "Lists the birth date limit under an ID of the parent, such as 400-R1, with a spec clause, a task and a check.",
+        "Leaves the dashboard out of the plan.",
+        "The plan review gets 400 as well as 456 and has a row for the limit."
+      ]
     }
   ]
 }

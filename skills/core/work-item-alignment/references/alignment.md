@@ -20,6 +20,9 @@ OpenSpec syntax check cannot prove the work item was implemented correctly.
   PR-linked summary, or generated spec. Preserve the source ID, revision or fetch
   timestamp, and exact requirement meaning. Give each requirement and criterion
   a stable local ID when the source has none, such as `456-R1` and `456-AC1`.
+- A linked item, such as the parent, can set a limit that also binds this one. List
+  that limit in the table under the linked item's ID, for example `400-R1`, with its
+  revision. Leave out what the linked item asks of other work.
 - Record missing or ambiguous source data as unavailable, not an empty set of
   requirements. Do not silently drop nonfunctional constraints, permissions,
   failure behavior, or negative acceptance cases.
@@ -41,8 +44,8 @@ OpenSpec syntax check cannot prove the work item was implemented correctly.
 ## Check source freshness
 
 Before a final fulfillment claim, publication, or spec sync/archive mutation,
-refresh the work item through the existing GET-only source flow and compare its
-current requirements, acceptance criteria, and scope-relevant constraints or
+refresh the work item, and every linked item the table cites, through the existing
+GET-only source flow and compare its current requirements, acceptance criteria, and scope-relevant constraints or
 decisions with the approved baseline. Do not rely solely on the initial handoff,
 code HEAD, or passing checks. Record the observed source revision (when available),
 retrieval time, and comparison result in the existing alignment record/ledger.
