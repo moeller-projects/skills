@@ -86,6 +86,11 @@ def main() -> int:
         if lib.holds_credential(before):
             lib.emit_error("PARSE_FAILED", "parse", "The present description seems to contain a credential.",
                            "Ask the user to edit the description by hand and to revoke the credential.")
+        # The check above can't tell a short or letters-only secret from a word, so the preview hides both.
+        shown = lib.redact_text(before)
+        if shown != before and "[REDACTED]" in new and "[REDACTED]" not in before:
+            lib.emit_error("PARSE_FAILED", "parse", "The new description contains [REDACTED], a placeholder from the preview.",
+                           "Ask the user for the original words, or leave that part out.")
         digest = hashlib.sha256(before.encode("utf-8")).hexdigest()
         url, content_type, body = pr_url + version, "application/json", {"description": new}
         scopes = ["Code: Read & write", "OAuth: vso.code_write"]
@@ -94,6 +99,7 @@ def main() -> int:
             before = present()
         except lib.AdoRequestError as exc:
             lib.emit_error(exc.code, exc.stage, str(exc), "Check the identifiers and retry.")
+        shown = before
         repository = pull.get("repository") or {}
         ids = [(repository.get("project") or {}).get("id") or "", repository.get("id") or ""]
         if not all(GUID.fullmatch(value) for value in ids):
@@ -114,7 +120,7 @@ def main() -> int:
         plan = {"action_type": ACTION, "dry_run": True, "requires_confirmation": True, "risk": "high", "method": "PATCH",
                 "url": url, "content_type": content_type, "required_scopes": scopes, "body": body,
                 "current": {"title": lib.redact_text(pull.get("title")), "is_draft": pull.get("isDraft"),
-                            "description" if describe else "linked_work_items": before}}
+                            "description" if describe else "linked_work_items": shown}}
         if describe:
             plan["preconditions"] = {"expected_sha256": digest}
         print(json.dumps(plan))

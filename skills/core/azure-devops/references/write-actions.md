@@ -72,7 +72,7 @@ python scripts/update-pull-request.py --pull-request-url <url> --description-fil
 python scripts/update-pull-request.py --pull-request-url <url> --work-item-id 42
 ```
 
-Unlike the other previews, this one reads the PR, so it needs `AZURE_DEVOPS_PAT`. It prints the present description or links under `current`. A new description replaces the whole text, so carry over what people added by hand.
+Unlike the other previews, this one reads the PR, so it needs `AZURE_DEVOPS_PAT`. It prints the present description or links under `current`. A new description replaces the whole text, so carry over what people added by hand. The preview shows any value after `Bearer` in the present text as `[REDACTED]`. Don't copy that placeholder. Ask the user for the original words.
 
 After approval, repeat the call with `--confirm`. For a description also pass `--expected-sha256` with `preconditions.expected_sha256` from the approved preview. The script stops if someone changed the text since then. It writes once and reads the PR again. `result` is `updated`, `unchanged`, `present-after-uncertain-write`, `rejected` or `uncertain`. Never repeat an `uncertain` write without checking the PR.
 

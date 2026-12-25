@@ -222,6 +222,20 @@ def check_pull_request_update() -> None:
             text.write_text(harmless, encoding="utf-8")
             if run(*change)[0] != 0:
                 fail(f"text that only mentions a bearer token was refused: {harmless}")
+        saved = dict(pull)
+        text.write_text("new text", encoding="utf-8")
+        for value in ("supersecret", "a1b2c", "Authentifizierung"):
+            pull["description"] = f"Uses Bearer {value} here"
+            code, plan = run(*change)
+            if code != 0 or plan["current"]["description"] != "Uses Bearer [REDACTED] here" or value in json.dumps(plan):
+                fail(f"the preview must hide what follows Bearer in the present description: {plan}")
+        text.write_text("new text\n\nUses Bearer [REDACTED] here", encoding="utf-8")
+        if "placeholder" not in run(*change)[1]:
+            fail("the preview's placeholder must not become part of the description")
+        pull["description"] = "Logs now show Bearer [REDACTED]"
+        if run(*change)[0] != 0:
+            fail("a placeholder that the present description really contains may stay")
+        pull.update(saved)
         text.write_text(" \n", encoding="utf-8")
         if "is empty" not in run(*change)[1]:
             fail("PR description must not be blanked")
