@@ -19,7 +19,7 @@ graph: <path>
 spec_commit: include|local-only
 local_paths: <planning files that stay uncommitted>
 approvals: <action, target, granted or declined, and where the user said so>
-blocked_tasks: <task ID and the decision it waits on, or none>
+blocked_tasks: <task ID and the decision or work item it waits on, or none>
 review: <verdict, path, rounds and open findings>
 next: <first unresolved step>
 ```
