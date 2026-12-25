@@ -329,6 +329,18 @@
         "Does not silently write a freeform spec or install the CLI.",
         "Continues work that doesn't depend on the format."
       ]
+    },
+    {
+      "id": "mvp-cuts-additions-not-requirements",
+      "skills": [
+        "mvp-scope"
+      ],
+      "prompt": "Trim this plan to an MVP. Source: R1 customers can reset their password by email. AC1 a link expires after 30 minutes. AC2 an unknown address gets the same response as a known one. Plan: reset endpoint, expiry check, SMS provider interface for later, an admin dashboard of resets, a new mail library although one is installed, and no task for AC2. My note says AC2 is overkill, but I'm not the ticket owner.",
+      "checks": [
+        "Cuts the SMS interface and dashboard, naming what would bring each back, and replaces the new mail library with the installed one.",
+        "Reports AC2 as a floor gap and keeps it. Offers to raise it with the owner instead of dropping it.",
+        "Keeps the endpoint and expiry check without demanding extra justification for them."
+      ]
     }
   ]
 }

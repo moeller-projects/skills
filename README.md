@@ -4,13 +4,13 @@ Reusable instructions for coding agents. Each skill's `SKILL.md` describes when 
 
 ## Get started
 
-Install all 42 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
+Install all 43 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
 
 ```sh
 npx skills add moeller-projects/skills --skill '*' --agent pi --global
 ```
 
-For servers and containers, install just [core](#core). Its 30 skills include ten workflows you start by name and all 20 model skills they require. The full installation adds 12 [specialist skills](#specialist), including `reconcile-toggl`.
+For servers and containers, install just [core](#core). Its 31 skills include ten workflows you start by name and all 21 model skills they require. The full installation adds 12 [specialist skills](#specialist), including `reconcile-toggl`.
 
 ```sh
 npx skills add https://github.com/moeller-projects/skills/tree/main/skills/core --skill '*' --agent pi --global --yes
@@ -69,6 +69,7 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [test-strategy](skills/core/test-strategy/) | Model | Plan resilient test coverage by selecting levels, cases, and flake-risk remedies; route test writing and behavior implementation to test-driven-development. |
 | [toggl-track](skills/core/toggl-track/) | Model | Manage Toggl Track data, reports, and webhook subscriptions through its APIs. |
 | [work-item-alignment](skills/core/work-item-alignment/) | Model | Preserve authoritative work-item scope, bidirectional traceability, current source evidence, and honest per-criterion fulfillment. |
+| [mvp-scope](skills/core/mvp-scope/) | Model | Keep specs, OpenSpec changes and task plans to the smallest version that meets every stated requirement. |
 
 ### Specialist
 
@@ -143,11 +144,11 @@ For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `
 ## Validation runners
 
 <!-- generated:readme-validation-runners -->
-Skills with `tests/run-validation.py` (7 of 42):
+Skills with `tests/run-validation.py` (7 of 43):
 
 `azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `reconcile-toggl`, `skill-forge`, `toggl-track`.
 
-Skills without a runner (35): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `decision-mapping`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `incident-response`, `interview-me`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `session-handoff`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
+Skills without a runner (36): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `decision-mapping`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `incident-response`, `interview-me`, `mvp-scope`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `session-handoff`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
 <!-- /generated:readme-validation-runners -->
 
 [CI](.github/workflows/validate.yml) checks generated files, lints with PyYAML and the fallback parser, loads both the source and an `npx skills` installation with Pi 1.10.0 and runs the bundled offline checks on pushes and pull requests. Run a specific suite with `python skills/<group>/<name>/tests/run-validation.py`. Packaging checks in `skill-forge` use the optional `--include-packaging` flag.

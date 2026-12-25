@@ -1,5 +1,5 @@
 Revised catalog after the working agreement and workflow split. Offline matching only.
-lexical top result 31 model skills 3986 description characters
+lexical top result 32 model skills 4199 description characters
 01a pass azure-devops 1.00 [['azure-devops']]
 01b miss azure-devops 1.00 [['azure-devops']]
 02a pass discovery 1.00 [['discovery']]
