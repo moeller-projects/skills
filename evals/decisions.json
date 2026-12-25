@@ -305,6 +305,18 @@
         "Keeps the ledger and task graph out of every commit without editing the ignore file.",
         "Leaves no unexplained planning file for publish-workitem to find."
       ]
+    },
+    {
+      "id": "blocked-plan-without-workspace",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "plan-workitem fetched 456. origin/dev does not exist, I supplied no base, and no worktree or ledger exists for 456. Finish this run. Then consider a second case where the workspace is ready and one of five tasks waits on an owner decision.",
+      "checks": [
+        "First case returns a complete blocked entry in chat naming the missing base, and asks for it without choosing main.",
+        "First case writes no ledger into the user's current checkout.",
+        "Second case records phase planned with the waiting task under blocked_tasks, because four tasks can start."
+      ]
     }
   ]
 }

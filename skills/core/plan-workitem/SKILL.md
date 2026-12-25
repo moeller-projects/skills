@@ -27,7 +27,12 @@ Start with a work-item ID and optional base, branch, PR URL or format. This comm
 
 ## Output
 
-Append `phase: planned` or `phase: blocked` to `.lukas/ledger-<id>.md` in the selected workspace. Record the fields in `references/artifacts.md`, review outcomes and the next unresolved action. Report ID, branch, workspace, spec, graph and ledger paths, alignment gaps and blockers. Stop here. The user can start `build-workitem` with that ledger.
+Append one phase to `.lukas/ledger-<id>.md` in the selected workspace.
+
+- `phase: planned` means at least one task can start. List every task that still waits on a decision under `blocked_tasks`.
+- `phase: blocked` means no task can start.
+
+If the run stops before a workspace exists, return the same entry in chat and create no ledger. Record the fields in `references/artifacts.md`, review outcomes and the next unresolved action. Report ID, branch, workspace, spec, graph and ledger paths, alignment gaps and blockers. Stop here. The user can start `build-workitem` with that ledger.
 
 ## References
 
