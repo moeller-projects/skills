@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Work Item Alignment
-  version: "2.1.0"
+  version: "2.2.0"
   summary: Preserve authoritative work-item scope, bidirectional traceability, current source evidence, and honest per-criterion fulfillment.
   invocation: model
 ---

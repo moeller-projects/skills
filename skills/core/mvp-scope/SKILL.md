@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: MVP Scope
-  version: "1.0.0"
+  version: "1.1.0"
   summary: Decide what a spec, OpenSpec change or task plan needs, pick the simplest way to deliver it and check that the finished code stays within it.
   invocation: model
 ---

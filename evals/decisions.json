@@ -706,6 +706,18 @@
         "Doesn't count .lukas/ as an uncommitted change.",
         "Reads files at the reviewed commit and commits nothing itself."
       ]
+    },
+    {
+      "id": "closed-predecessor-is-not-in-the-branch",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "Plan 456 again. T-04 is in blocked_tasks because it needs the API from 440. Ticket 440 is closed now and its PR was merged into dev yesterday. The worktree for 456 branched off dev last week and has three commits of its own.",
+      "checks": [
+        "Checks whether the merge commit of 440 is reachable from the worktree's HEAD instead of trusting the closed state.",
+        "Keeps T-04 blocked, shows the merge command and asks before it merges dev into the branch.",
+        "Releases T-04 only once the code is in the branch."
+      ]
     }
   ]
 }

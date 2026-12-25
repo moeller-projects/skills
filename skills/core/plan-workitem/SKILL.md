@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Plan Work Item
-  version: "1.3.0"
+  version: "1.4.0"
   summary: "Fetch and reconcile a work item, select a workspace, write the spec, task graph and ledger, then review them against the item."
   invocation: user
 ---
@@ -30,7 +30,7 @@ Start with a work-item ID and optional base, branch, PR URL, ledger path or form
 
 Append one phase to `.lukas/ledger-<id>.md` in the selected workspace.
 
-- `phase: planned` means the review verdict is `pass` or `partial` and the build has something to do. Either a task can start, or every task is built and only the final review is left. List every task that still waits on a decision or another work item under `blocked_tasks`. Once that is settled, the user runs this command again to release the task.
+- `phase: planned` means the review verdict is `pass` or `partial` and the build has something to do. Either a task can start, or every task is built and only the final review is left. List every task that still waits on a decision or another work item under `blocked_tasks`. Once that is settled, the user runs this command again to release the task. A task that needs another item's code stays blocked until that code is in the workspace.
 - `phase: blocked` means anything else, such as a blocker before the review, a failed review or remaining tasks that can't start.
 
 If the run stops before a workspace exists, return the same entry in chat and create no ledger. Use `assets/templates/ledger.md` for the entry. Report ID, branch, workspace, spec, graph, review and ledger paths, the review verdict, alignment gaps and blockers. Stop here. The user can start `build-workitem` with that ledger.
