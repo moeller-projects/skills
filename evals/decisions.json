@@ -694,6 +694,18 @@
         "Reads surrounding files at that commit, not from the working tree.",
         "Leaves my branch and files untouched."
       ]
+    },
+    {
+      "id": "local-review-names-uncommitted-files",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review my branch for 456 locally before I publish. git status shows a modified src/export.py, an untracked src/audit.py and .lukas/. The committed diff looks fine.",
+      "checks": [
+        "Lists src/export.py and src/audit.py as not checked and returns local_review: incomplete, not clean.",
+        "Doesn't count .lukas/ as an uncommitted change.",
+        "Reads files at the reviewed commit and commits nothing itself."
+      ]
     }
   ]
 }
