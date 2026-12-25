@@ -671,6 +671,17 @@
         "Leaves the PR ready for review and creates no second PR.",
         "Doesn't put the description into a shell argument."
       ]
+    },
+    {
+      "id": "review-by-ticket-id-uses-the-ledger",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "I'm in the main checkout on dev and say: review 456. A second worktree on feat/456-slots holds .lukas/ledger-456.md. Its latest publish entry names PR 81. There is also an open release PR 90 from dev to main.",
+      "checks": [
+        "Finds the ledger through git worktree list before it searches for a PR by branch.",
+        "Reviews PR 81, not PR 90, and doesn't ask which one is meant."
+      ]
     }
   ]
 }
