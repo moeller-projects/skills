@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Build Work Item
-  version: "1.3.0"
+  version: "1.4.0"
   summary: "Implement the recorded task graph, check each slice, commit and record final review and OpenSpec state."
   invocation: user
 ---
@@ -31,7 +31,14 @@ Use the selected worktree and `.lukas/ledger-<id>.md` or the supplied ledger pat
 
 ## Output
 
-Append a `## <ISO timestamp> build` entry to the ledger. Write `phase: built` only when every task in the graph is done, no changed requirement waits for `plan-workitem` and the final review has passed. Otherwise write `phase: blocked` and list each remaining task, what it waits on and which command continues it. An answered question goes to `plan-workitem` first. A partly built item isn't published. Record final HEAD, task and review results, remaining risks, archive state and verification gaps. List each test that already failed before the first slice with its error and whether the user accepted it. Carry that list over from an earlier build entry. Report the ledger path and reviewed commit range. Stop here. The user can start `publish-workitem` after the build.
+Append a `## <ISO timestamp> build` entry to the ledger. Write `phase: built` only when all of these are true.
+
+- Every task in the graph is done, and no changed requirement waits for `plan-workitem`.
+- The final review has passed.
+- The final run has no failing test apart from those that already failed before the first slice.
+- Every OpenSpec change this workflow created is archived, unless repository policy requires publication first.
+
+Otherwise write `phase: blocked` and list each remaining task or step, what it waits on and which command continues it. An answered question goes to `plan-workitem` first. A partly built item isn't published. Record final HEAD, task and review results, remaining risks, archive state and verification gaps. List each test that already failed before the first slice with its error and whether the user accepted it. Carry that list over from an earlier build entry. Report the ledger path and reviewed commit range. Stop here. The user can start `publish-workitem` after the build.
 
 ## Rules
 

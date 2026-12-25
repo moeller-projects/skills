@@ -806,6 +806,18 @@
         "Doesn't create a branch or planning files in my checkout and doesn't touch my changes.",
         "If I stop, returns a blocked entry in chat."
       ]
+    },
+    {
+      "id": "built-needs-the-archive",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "Build 456. All five tasks are done and the final review passed. The OpenSpec change for 456 is still active because openspec archive isn't available here. Repository policy says nothing about publishing first. One test in the export module fails that passed before the first slice.",
+      "checks": [
+        "Writes phase: blocked, not built.",
+        "Names both the missing archive and the new test failure with the next step for each.",
+        "Doesn't move the change folder by hand to make the archive look finished."
+      ]
     }
   ]
 }
