@@ -1,12 +1,12 @@
 ---
 name: mvp-scope
-description: "Use when deciding what a ticket plan, spec, OpenSpec change or product MVP needs and what to leave out, or checking one for overengineering, gold-plating or scope creep. For throwaway experiments use prototype. For code use test-driven-development."
+description: "Use when deciding what a ticket plan, spec, OpenSpec change or product MVP needs and what to leave out, or checking one or its finished diff for overengineering, gold-plating or scope creep. For throwaway experiments use prototype. For writing code use test-driven-development."
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: MVP Scope
   version: "1.0.0"
-  summary: Decide what a spec, OpenSpec change or task plan needs, pick the simplest way to deliver it and record what was left out.
+  summary: Decide what a spec, OpenSpec change or task plan needs, pick the simplest way to deliver it and check that the finished code stays within it.
   invocation: model
 ---
 
@@ -50,6 +50,16 @@ Judge the files themselves. Read the author's cuts and reasons only after making
 Return `trim` only when you can name the item to remove or the simpler option to use, and show that every kept item still works. Taste, naming and a different but equally large design don't count. If you suspect a simpler way but can't show that it works, record it as a question and don't return `trim`.
 
 Report what to change. Don't edit the plan.
+
+## Checking finished code
+
+Use this when a diff implements a fixed scope. Compare it with the plan if there is one, and with the ticket otherwise.
+
+1. List every component, dependency, public interface, stored data and setting the diff adds. Skip anything smaller, because `test-driven-development` covers simplicity inside the code.
+2. Put each one through the workflow questions. One the plan already kept passes, as long as the code didn't grow past what the plan describes. One the plan cut or never mentioned needs its own reason.
+3. Apply the same evidence rule as for a plan before you return `trim`.
+
+A `trim` in code is a `major` review finding, because these additions are hard to remove once released. Anchor it to the line that adds the item.
 
 ## Specs, OpenSpec and tasks
 

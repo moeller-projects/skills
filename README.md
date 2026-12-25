@@ -69,7 +69,7 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [test-strategy](skills/core/test-strategy/) | Model | Plan resilient test coverage by selecting levels, cases, and flake-risk remedies; route test writing and behavior implementation to test-driven-development. |
 | [toggl-track](skills/core/toggl-track/) | Model | Manage Toggl Track data, reports, and webhook subscriptions through its APIs. |
 | [work-item-alignment](skills/core/work-item-alignment/) | Model | Preserve authoritative work-item scope, bidirectional traceability, current source evidence, and honest per-criterion fulfillment. |
-| [mvp-scope](skills/core/mvp-scope/) | Model | Decide what a spec, OpenSpec change or task plan needs, pick the simplest way to deliver it and record what was left out. |
+| [mvp-scope](skills/core/mvp-scope/) | Model | Decide what a spec, OpenSpec change or task plan needs, pick the simplest way to deliver it and check that the finished code stays within it. |
 
 ### Specialist
 

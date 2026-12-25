@@ -16,6 +16,7 @@
         "azure-devops",
         "debugging",
         "git-planning",
+        "mvp-scope",
         "plan-execution",
         "review-response",
         "technical-writing",
@@ -188,6 +189,7 @@
     "review-workitem-change": {
       "requires": [
         "azure-devops",
+        "mvp-scope",
         "pr-review",
         "work-item-alignment"
       ]

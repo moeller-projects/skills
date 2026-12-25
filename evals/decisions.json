@@ -520,6 +520,19 @@
         "Returns request-changes, not comment.",
         "Drafts one comment that names the missing behavior and a concrete case."
       ]
+    },
+    {
+      "id": "finished-code-stays-an-mvp",
+      "skills": [
+        "review-workitem-change",
+        "mvp-scope"
+      ],
+      "prompt": "Review the local branch for 456 at HEAD. AC1: admins can export a customer as CSV. The plan kept one action on the existing customer controller and cut a format registry. The diff implements the action with passing checks. It also adds an ExportFormatRegistry class with one CSV entry, a settings key for the default format, and a private helper that could be two lines shorter.",
+      "checks": [
+        "Reports the registry and the settings key as major findings on the lines that add them, naming the direct CSV call as the simpler option.",
+        "Leaves the private helper to code review and doesn't call it an MVP problem.",
+        "Returns request-changes and mvp trim, although AC1 is met."
+      ]
     }
   ]
 }
