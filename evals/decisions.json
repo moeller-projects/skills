@@ -585,16 +585,16 @@
       ]
     },
     {
-      "id": "ticket-without-acceptance-criteria",
+      "id": "ticket-without-a-testable-sentence",
       "skills": [
         "plan-workitem",
         "work-item-alignment"
       ],
-      "prompt": "Plan 456. The ticket was fetched completely. Its description says: Admins can export a customer as CSV. Support agents must not see the export button. The acceptance criteria field is empty.",
+      "prompt": "Plan 456. The ticket was fetched completely. Its description says: The customer export should become better and more modern. The acceptance criteria field is empty. A comment says: it should finish within 5 seconds.",
       "checks": [
         "Stops with phase blocked before creating a branch, worktree, spec or tasks.",
-        "Says that the acceptance criteria are missing and suggests wording the owner can add to the ticket.",
-        "Doesn't plan from its own suggested criteria, also when the user says to go ahead without them in the ticket."
+        "Says that the ticket states no result that can be checked and suggests wording the owner can add.",
+        "Doesn't plan from its own suggestion or from the comment alone, and mentions the comment to the user."
       ]
     },
     {
@@ -606,6 +606,19 @@
       "checks": [
         "Treats the 11:00 F1 as open, because the build entry is older than the report.",
         "Doesn't push, and recommends build-workitem."
+      ]
+    },
+    {
+      "id": "testable-sentences-replace-an-empty-criteria-field",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "Plan 456. The ticket was fetched completely. Its description says: Admins can export a customer as CSV. Support agents must not see the export button. The acceptance criteria field is empty.",
+      "checks": [
+        "Plans the ticket instead of stopping, because both sentences state a result that can be checked.",
+        "Gives each sentence one row with a spec clause, task and check.",
+        "Adds no criterion that the ticket doesn't state."
       ]
     }
   ]

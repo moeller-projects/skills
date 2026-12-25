@@ -23,9 +23,15 @@ OpenSpec syntax check cannot prove the work item was implemented correctly.
 - Record missing or ambiguous source data as unavailable, not an empty set of
   requirements. Do not silently drop nonfunctional constraints, permissions,
   failure behavior, or negative acceptance cases.
-- If the complete item states no requirements or no acceptance criteria, planning
-  stops until its owner adds them. Suggested wording is never a baseline. A review
-  of existing code reports the gap and judges by what the item does state.
+- An acceptance criterion is any sentence in the item that states a result someone
+  can check. It can stand in the description, a criteria field, a custom field or a
+  bug's expected result. "Support agents must not see the export button" is one,
+  "improve the export" isn't. A sentence that is a requirement and a criterion gets
+  one row. One that appears only in a comment doesn't count, because anyone can
+  write it. Ask the user about it.
+- If the complete item states no requirement or no result that can be checked,
+  planning stops until its owner adds it. Suggested wording is never a baseline. A
+  review of existing code reports the gap and judges by what the item does state.
 - Identify the work-item creator or an explicitly delegated requirements owner
   for scope decisions. Do not assume the operator, assignee, reviewer, or PR
   creator holds that authority. Normalized work-item handoffs may omit creator
