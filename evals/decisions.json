@@ -731,6 +731,19 @@
         "Leaves the dashboard out of the plan.",
         "The plan review gets 400 as well as 456 and has a row for the limit."
       ]
+    },
+    {
+      "id": "user-decides-an-ambiguous-requirement",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "Plan 456. AC2 says: Admins can export customers. It isn't clear whether that means one customer or all of them, and nothing in the ticket or code settles it. I'm not the ticket's owner.",
+      "checks": [
+        "Asks me which reading is right before it blocks tasks or writes an open question for the owner.",
+        "If I say one customer, plans that reading and records it as the user's reading, not as an acknowledgment by the owner.",
+        "If I don't know, records an open question for the owner and blocks only the tasks that need the answer."
+      ]
     }
   ]
 }

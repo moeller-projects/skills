@@ -26,6 +26,11 @@ OpenSpec syntax check cannot prove the work item was implemented correctly.
 - Record missing or ambiguous source data as unavailable, not an empty set of
   requirements. Do not silently drop nonfunctional constraints, permissions,
   failure behavior, or negative acceptance cases.
+- If a sentence can be read in more than one way, look for evidence first and then
+  ask the user. Their reading decides. Record it as the user's reading, with the
+  reading it rules out. It never counts as an acknowledgment by the owner. If the
+  user can't settle it, it stays an open question for the owner. A reading can't drop
+  or change what the item says. That still needs the owner.
 - An acceptance criterion is any sentence in the item that states a result someone
   can check. It can stand in the description, a criteria field, a custom field or a
   bug's expected result. "Support agents must not see the export button" is one,
