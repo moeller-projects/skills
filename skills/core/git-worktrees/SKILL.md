@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Git Worktrees
-  version: "3.1.0"
+  version: "3.2.0"
   summary: Establish an isolated, verified-clean workspace before starting implementation work.
 ---
 
