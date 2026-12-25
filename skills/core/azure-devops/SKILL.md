@@ -30,7 +30,7 @@ A supplied PR URL fixes the whole PR identity ahead of environment defaults. Pre
 ## Write Workflow
 
 1. Verify the exact target. For a PR comment or thread action, use a PR URL alone or a complete set of identifiers. Use only the fixed scripts and endpoints in the write reference.
-2. Preview the method, encoded URL, scopes, payload and consequences. Thread resolution can unblock merge automation. For inline threads use a repository-relative `/path`.
+2. Preview the method, encoded URL, scopes, payload and consequences. Thread resolution can unblock merge automation. For inline threads use a repository-relative `/path`. Pass a PR body with `--description-file`.
 3. Execute only an approved preview with `--confirm`. Status changes also require the complete expected snapshot and approved fingerprint. Never retry an uncertain write without checking the outcome.
 4. Keep deletes, votes, merge, completion and abandonment outside this skill. Never add a generic API writer.
 

@@ -17,8 +17,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _ado_lib as lib
 
-MAX_DESCRIPTION = 4000
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
@@ -28,7 +26,9 @@ def main():
     parser.add_argument("--source-branch", required=True)
     parser.add_argument("--target-branch", required=True)
     parser.add_argument("--title", required=True)
-    parser.add_argument("--description", default="")
+    text = parser.add_mutually_exclusive_group()
+    text.add_argument("--description", default="")
+    text.add_argument("--description-file", help="UTF-8 file with the PR text; keeps it out of the shell")
     parser.add_argument("--reviewers-json", default="[]")
     parser.add_argument("--draft", action="store_true")
     parser.add_argument("--work-item-id")
@@ -45,11 +45,7 @@ def main():
     except ValueError:
         lib.emit_error("PARSE_FAILED", "parse", "Expected a reviewers array.", "Check --reviewers-json.")
 
-    # Azure DevOps counts UTF-16 code units, as .NET does.
-    length = len(args.description.encode("utf-16-le")) // 2
-    if length > MAX_DESCRIPTION:
-        lib.emit_error("PARSE_FAILED", "parse", f"The description has {length} characters. Azure DevOps allows {MAX_DESCRIPTION}.",
-                       "Shorten the description, then preview it again.")
+    description = lib.pr_description(args.description, args.description_file)
 
     def ref(branch):
         return branch if branch.startswith("refs/heads/") else "refs/heads/" + branch
@@ -59,7 +55,7 @@ def main():
     repo = lib.quote_segment(args.repository_id, name="repository_id")
     url = f"https://dev.azure.com/{org}/{project}/_apis/git/repositories/{repo}/pullrequests?api-version={lib.API_VERSION}"
     body = {"sourceRefName": ref(args.source_branch), "targetRefName": ref(args.target_branch),
-            "title": args.title, "description": args.description}
+            "title": args.title, "description": description}
     if reviewers:
         body["reviewers"] = reviewers
     if args.draft:

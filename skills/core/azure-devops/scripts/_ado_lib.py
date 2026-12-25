@@ -29,6 +29,7 @@ MAX_RETRIES = 5
 RETRY_DELAY_SECONDS = 2
 RETRY_MAX_SECONDS = 60
 REQUEST_TIMEOUT_SECONDS = 30
+MAX_PR_DESCRIPTION = 4000
 
 _BEARER_PATTERN = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+")
 _TOKEN_PATTERN = re.compile(
@@ -144,6 +145,22 @@ def normalize_repo_root_path(path: str | None) -> str | None:
     if not segments:
         return None
     return "/" + "/".join(segments)
+
+
+def pr_description(text: str, file: str | None) -> str:
+    """Return the PR text from a UTF-8 file or an argument, within the Azure DevOps limit."""
+    if file is not None:
+        try:
+            with open(file, encoding="utf-8-sig") as handle:
+                text = handle.read().rstrip("\n")
+        except (OSError, UnicodeError):
+            emit_error("PARSE_FAILED", "parse", "The description file can't be read as UTF-8.", "Check --description-file.")
+    # Azure DevOps counts UTF-16 code units, as .NET does.
+    length = len(text.encode("utf-16-le")) // 2
+    if length > MAX_PR_DESCRIPTION:
+        emit_error("PARSE_FAILED", "parse", f"The description has {length} characters. Azure DevOps allows {MAX_PR_DESCRIPTION}.",
+                   "Shorten the description, then preview it again.")
+    return text
 
 
 def parse_pull_request_url(url: str) -> dict[str, Any] | None:

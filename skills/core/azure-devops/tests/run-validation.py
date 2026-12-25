@@ -516,6 +516,19 @@ def main() -> None:
         expect_fail_with(run_script("create-pull-request.py", *sized, "x" * 3999 + "\U0001F600"),
                          "has 4001 characters", "PR description over the limit passed the preview")
         passed("PR preview enforces the description limit")
+        with tempfile.TemporaryDirectory() as folder:
+            text = Path(folder) / "body.md"
+            text.write_text("Runs `echo no` and $(echo no)\n\n\"Größe\" isn't $HOME\n", encoding="utf-8")
+            result = run_script("create-pull-request.py", *sized[:-1], "--description-file", str(text))
+            expect_ok(result, "PR description from a file")
+            if json.loads(result.stdout)["body"]["description"] != "Runs `echo no` and $(echo no)\n\n\"Größe\" isn't $HOME":
+                fail("PR description file was changed")
+            text.write_text("x" * 4001, encoding="utf-8")
+            expect_fail_with(run_script("create-pull-request.py", *sized[:-1], "--description-file", str(text)),
+                             "has 4001 characters", "PR description file over the limit passed the preview")
+            expect_fail_with(run_script("create-pull-request.py", *sized[:-1], "--description-file", folder),
+                             "can't be read", "unreadable PR description file")
+        passed("PR preview reads the description from a file unchanged")
 
         wi_comment_plan = run_script(
             "create-work-item-comment.py",

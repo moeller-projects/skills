@@ -7,8 +7,10 @@ Use `azure-devops` for the normalized handoff consumed by `spec-writing`; do not
 For same-repository creation without the CLI, run this preview from the installed `azure-devops` directory. Add `--confirm` only for the approved payload. Use a supported update path for existing PRs.
 
 ```text
-python scripts/create-pull-request.py --organization <org> --project <project> --repository-id <repo-id> --source-branch <work-branch> --target-branch <recorded-base-branch> --title <title> --description <body> --draft --work-item-id <id>
+python scripts/create-pull-request.py --organization <org> --project <project> --repository-id <repo-id> --source-branch <work-branch> --target-branch <recorded-base-branch> --title '<title>' --description-file <body-file> --draft --work-item-id <id>
 ```
+
+The title and body can hold text from the ticket, and a shell runs backticks and `$(...)` inside double quotes. Write the approved body to a file in OS temp storage with your file tool, not with `echo` or a heredoc, and leave it unchanged until the PR exists. Put the title in single quotes and use no apostrophe in it.
 
 `skill://humanizer` is an optional installed prose skill, not a bundled dependency. Read it before use; use embedded mode for PR text and file mode for docs. Preserve IDs, refs, SHAs, code, commands, links, evidence, requirements, and MUST/SHALL strength. Apply it before approvals; a semantic edit afterward requires renewed approval. Report unavailable optional skills without claiming they ran.
 
@@ -38,7 +40,7 @@ Never silently publish with observed failing checks or unresolved critical/impor
 
    Never force. Rejection/divergence stops the action; use `git-planning` for recovery without auto-rebase/merge.
 3. Run the push verification helper from the entrypoint. Push success alone is insufficient evidence that the selected destination is correct.
-4. Create only the approved draft and work-item link. Pass each argument as data. Never concatenate ticket text into shell source. Keep credentials out of previews. Do not enable auto-completion, source branch deletion, votes or work-item transitions.
+4. Create only the approved draft and work-item link. Pass the body as a file, as shown above. Never concatenate ticket text into shell source. Keep credentials out of previews. Do not enable auto-completion, source branch deletion, votes or work-item transitions.
 5. Leave an existing matching PR's readiness state unchanged. Execute body/link updates only under their separately recorded actions from the combined publication preview; do not ask again for unchanged grants. Matching metadata/link needs no write. Never change reviewers, policies, or target as a reuse side effect.
 6. Read back the PR and linked work items. Verify ID/URL, repository, source ref, recorded target ref, draft state for a newly created PR, and work-item association. If an approved link action fails after PR creation, report the existing PR and incomplete linking; do not create another PR.
 7. If Azure DevOps rejects the request, nothing was written. Report its reason, correct the payload and ask for approval of the new one. A timeout or unknown create/update outcome requires a read-back lookup before retry. Partial or unavailable lookup blocks retry. Report successful push separately from failed/uncertain PR creation.
