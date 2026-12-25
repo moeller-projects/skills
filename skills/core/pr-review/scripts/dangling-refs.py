@@ -23,6 +23,7 @@ Usage: python scripts/dangling-refs.py --base origin/dev [--worktree]
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -55,12 +56,12 @@ KEYWORDS = {"if", "for", "while", "switch", "catch", "return", "using", "lock", 
 IMPORT = re.compile(r"^\s*(?:from\s+\S+\s+import\b|import\b|using\b|export\s*\{|.*\brequire\s*\()")
 
 
-def git(*args):
-    result = subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8",
-                            errors="replace", check=False)
+def git(*args, stdin=""):
+    # Bytes, not text mode: that would turn a lone \r inside a source line into a line break.
+    result = subprocess.run(["git", *args], input=stdin.encode(), capture_output=True, check=False)
     if result.returncode not in (0, 1):  # git grep exits 1 when nothing matches
-        raise RuntimeError(f"git {' '.join(args)}: {result.stderr.strip()}")
-    return result.stdout
+        raise RuntimeError(f"git {' '.join(args)}: {result.stderr.decode(errors='replace').strip()}")
+    return result.stdout.decode(errors="surrogateescape")  # paths go back to git unchanged
 
 
 def ext_of(path):
@@ -90,14 +91,34 @@ def show(rev, path):
 
 def changed_files(anchor, head):
     rows = []
-    for line in git("diff", "--name-status", "-M", anchor, *([head] if head else [])).splitlines():
-        parts = line.split("\t")
-        status = parts[0][:1]
-        if status in "MD":
-            rows.append((parts[1], None if status == "D" else parts[1]))
-        elif status == "R":
-            rows.append((parts[1], parts[2]))
+    # -z: paths come unquoted, so names outside ASCII work
+    fields = iter(git("diff", "--name-status", "-z", "-M", anchor, *([head] if head else [])).split("\0")[:-1])
+    for status in fields:
+        old = next(fields)
+        if status[:1] in "RC":
+            new = next(fields)
+            if status[:1] == "R":
+                rows.append((old, new))
+        elif status in "MD":
+            rows.append((old, None if status == "D" else old))
     return [(old, new) for old, new in rows if ext_of(old) in DEFS]
+
+
+def find_hits(names, head):
+    """Map each name to its whole-word hits (path, line number, text) in one search of the tree."""
+    hits = {name: [] for name in names}
+    if not names:
+        return hits
+    rows = git("grep", "-z", "-n", "-I", "-w", "-E", "--no-color", "--no-column", "-f", "-",
+               *(["--untracked"] if head is None else [head, "--"]),
+               stdin="|".join(map(re.escape, names)))
+    for row in rows.split("\n")[:-1]:
+        path, lineno, text = row.split("\0", 2)
+        if head is not None:
+            path = path[len(head) + 1:]  # drop the "<ref>:" prefix
+        for name in hits.keys() & {*re.findall(r"\w+", text), *re.findall(r"[\w$]+", text)}:
+            hits[name].append((path, lineno, text))
+    return hits
 
 
 def main():
@@ -110,6 +131,7 @@ def main():
 
     head = None if args.worktree else args.head
     try:
+        os.chdir(git("rev-parse", "--show-toplevel").rstrip("\n"))  # search the whole tree from any folder
         anchor = git("merge-base", args.base, args.head if head else "HEAD").strip()
         if not anchor:
             raise RuntimeError(f"no merge base between {args.base} and the change")
@@ -120,17 +142,8 @@ def main():
                 removed.setdefault(name, old)
 
         dangling = []
-        for name, defined_in in sorted(removed.items()):
-            if name in GENERIC or len(name) < 3:
-                continue
-            grep = ["grep", "-n", "-I", "-w", "-e", name] + (["--untracked"] if head is None else [head, "--"])
-            hits = []
-            for row in git(*grep).splitlines():
-                if head is not None:
-                    row = row.split(":", 1)[1]  # drop the "<ref>:" prefix
-                path, _, rest = row.partition(":")
-                lineno, _, text = rest.partition(":")
-                hits.append((path, lineno, text))
+        searched = sorted(name for name in removed if name not in GENERIC and len(name) >= 3)
+        for name, hits in find_hits(searched, head).items():
             if any(name in defs_in(path, text) for path, _, text in hits):
                 continue  # still defined somewhere: moved, not removed
             call = re.compile(rf"(?<![\w$]){re.escape(name)}\s*(?:<[^>]*>)?\s*\(")
@@ -139,7 +152,7 @@ def main():
                 entry = f"{path}:{lineno}: {text.strip()}"
                 (breaking if call.search(text) or IMPORT.match(text) else mentions).append(entry)
             if breaking or mentions:
-                dangling.append({"name": name, "defined_in": defined_in,
+                dangling.append({"name": name, "defined_in": removed[name],
                                  "breaking": breaking, "mentions": mentions})
     except (RuntimeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)

@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """run-validation.py
 
-Purpose: Validate PR Review validator presence, severity ordering, and verdict consistency behavior.
+Purpose: Validate PR Review validator presence, severity ordering, verdict consistency, and the dangling-refs scan.
 Inputs: Repository working tree containing the PR Review skill directory.
 Outputs: PASS lines to stdout; validator diagnostics to stderr with exit code 1 on the first failure.
-Side effects: None.
+Side effects: Creates and removes a small Git repository in the system temp folder.
 
 Requires Python 3.9+, standard library only. Run with: python tests/run-validation.py
 """
 
+import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -37,6 +40,70 @@ def run_validator(validator: Path, input_text: str) -> subprocess.CompletedProce
         check=False,
         shell=False,
     )
+
+
+def check_dangling_refs() -> None:
+    script = SKILL_DIR / "scripts" / "dangling-refs.py"
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com",
+               GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com")
+
+    with tempfile.TemporaryDirectory() as temp:
+        repo = Path(temp)
+
+        def git(*args: str) -> None:
+            subprocess.run(["git", *args], cwd=repo, env=env, check=True, capture_output=True)
+
+        def write(path: str, text: str) -> None:
+            (repo / path).parent.mkdir(parents=True, exist_ok=True)
+            (repo / path).write_bytes(text.encode("utf-8"))
+
+        def scan(folder: str, *args: str) -> tuple[int, dict]:
+            done = subprocess.run([sys.executable, str(script), *args], cwd=repo / folder, env=env,
+                                  capture_output=True, text=True, encoding="utf-8", check=False)
+            return done.returncode, json.loads(done.stdout) if done.stdout else {}
+
+        git("init", "-q")
+        write("src/users.py", "def load_user():\n    pass\n\ndef load_user_list():\n    pass\n\ndef moved_one():\n    pass\n")
+        write("src/Größe.py", "def size_of():\n    pass\n")
+        write("src/old name.js", "function $format() {}\n// a comment that keeps this file similar enough\n// to be a rename\n")
+        write("web/page.py", "from src.users import load_user\nload_user()\n# load_user_list was here\nsize_of()\nmoved_one()\n")
+        write("web/view.js", "$format(1)\r\n")
+        git("add", ".")
+        git("commit", "-qm", "base")
+        git("branch", "base")
+        write("src/users.py", "def fetch_user():\n    pass\n")
+        write("src/other.py", "def moved_one():\n    pass\n")
+        (repo / "src/Größe.py").unlink()
+        write("src/new name.js", "function $render2() {}\n// a comment that keeps this file similar enough\n// to be a rename\n")
+        (repo / "src/old name.js").unlink()
+        git("add", ".")
+        git("commit", "-qm", "change")
+
+        code, report = scan(".", "--base", "base")
+        found = {item["name"]: item for item in report.get("dangling", [])}
+        if code != 1 or sorted(found) != ["$format", "load_user", "load_user_list", "size_of"]:
+            fail(f"dangling-refs: wrong names (exit {code}): {report}")
+        if found["load_user"]["breaking"] != ["web/page.py:1: from src.users import load_user", "web/page.py:2: load_user()"]:
+            fail(f"dangling-refs: wrong callers: {found['load_user']}")
+        if found["load_user_list"]["breaking"] or found["load_user_list"]["mentions"] != ["web/page.py:3: # load_user_list was here"]:
+            fail(f"dangling-refs: a comment is only a mention: {found['load_user_list']}")
+        if found["size_of"]["defined_in"] != "src/Größe.py" or found["$format"]["breaking"] != ["web/view.js:1: $format(1)"]:
+            fail(f"dangling-refs: wrong file or caller: {found}")
+        passed("dangling-refs finds callers of removed names, in files with any name")
+
+        if scan("src", "--base", "base") != (code, report):
+            fail("dangling-refs: a subfolder changes the result")
+        passed("dangling-refs gives the same result from a subfolder")
+
+        write("web/late.py", "fetch_user()\n")
+        write("src/users.py", "")
+        code, report = scan("web", "--base", "HEAD", "--worktree")
+        if code != 1 or [item["breaking"] for item in report["dangling"]] != [["web/late.py:1: fetch_user()"]]:
+            fail(f"dangling-refs: uncommitted edits and untracked files are missing: {report}")
+        if scan(".", "--base", "HEAD")[0] != 0 or scan(".", "--base", "no-such-ref")[0] != 2:
+            fail("dangling-refs: wrong exit code")
+        passed("dangling-refs covers the working tree and reports errors")
 
 
 def main() -> None:
@@ -189,6 +256,7 @@ risk:
                 if result.returncode != 0:
                     fail(f"shipped example {path.relative_to(SKILL_DIR)} breaks the output contract: {result.stderr}")
     passed("shipped examples satisfy the output contract")
+    check_dangling_refs()
 
 
 if __name__ == "__main__":
