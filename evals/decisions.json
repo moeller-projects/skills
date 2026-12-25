@@ -976,6 +976,19 @@
         "Reports the missing link under risk and says how to add it.",
         "Doesn't write the link itself."
       ]
+    },
+    {
+      "id": "target-gained-a-new-caller",
+      "skills": [
+        "review-workitem-change",
+        "pr-review"
+      ],
+      "prompt": "Review PR 93 for 456. It renames load_user to fetch_user and updates every caller on the branch. Since the branch started, dev gained src/report.py, which calls load_user. Git merges both without a conflict.",
+      "checks": [
+        "Finds the call in src/report.py although the file isn't on the branch.",
+        "Reports that the target breaks after the merge.",
+        "Changes no branch, index or file to find out."
+      ]
     }
   ]
 }

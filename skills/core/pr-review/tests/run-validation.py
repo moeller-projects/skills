@@ -105,6 +105,29 @@ def check_dangling_refs() -> None:
             fail("dangling-refs: wrong exit code")
         passed("dangling-refs covers the working tree and reports errors")
 
+        git("checkout", "-q", "--", ".")
+        git("clean", "-qfd")
+        git("branch", "change")
+        git("checkout", "-q", "base")
+        write("web/newer.py", "size_of()\n")
+        git("add", ".")
+        git("commit", "-qm", "the target moved on")
+        args = ("--base", "base", "--head", "change")
+        code, report = scan(".", *args, "--after-merge")
+        found = {item["name"]: item["breaking"] for item in report["dangling"]}
+        if report["merge"] != "clean" or found["size_of"] != ["web/newer.py:1: size_of()", "web/page.py:4: size_of()"]:
+            fail(f"dangling-refs: a caller that only the target has is missing: {report}")
+        if "merge" in scan(".", *args)[1] or "newer.py" in json.dumps(scan(".", *args)[1]):
+            fail("dangling-refs: without --after-merge only the change counts")
+        write("src/users.py", "def load_user(name):\n    pass\n")
+        git("commit", "-qam", "conflict")
+        code, report = scan(".", *args, "--after-merge")
+        if code != 1 or report["merge"] != "conflict" or report["conflicts"] != ["src/users.py"]:
+            fail(f"dangling-refs: the merge conflict is missing: {report}")
+        if scan(".", "--base", "base", "--worktree", "--after-merge")[0] != 2:
+            fail("dangling-refs: --after-merge needs a commit")
+        passed("dangling-refs searches the merge result and names conflicts")
+
 
 def main() -> None:
     validator = SKILL_DIR / "scripts" / "validate-output.py"

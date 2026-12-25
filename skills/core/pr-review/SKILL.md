@@ -75,7 +75,7 @@ When the changeset is clean, `findings:` contains a single `- none` line instead
 - Read `references/examples.md` when sample reviews beyond the templates are needed.
 - Read `rules/blast-radius.md` when the diff changes or removes a contract that other code may depend on.
 - Read `references/defect-classes.md` when classifying a subtle defect or weighing severity.
-- Use `scripts/dangling-refs.py --base <ref> [--worktree]` for removed or renamed functions, methods and classes only. Check signatures, properties and constants with the project build or type checker when in scope. List unchecked callers explicitly.
+- Use `scripts/dangling-refs.py --base <ref> [--worktree | --after-merge]` for removed or renamed functions, methods and classes only. Check signatures, properties and constants with the project build or type checker when in scope. List unchecked callers explicitly. `--after-merge` also finds callers that the target gained since the branch started, and reports merge conflicts.
 - Run `tests/run-validation.py` when changing the output contract or validator.
 
 ## Rules
