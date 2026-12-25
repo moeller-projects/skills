@@ -444,6 +444,18 @@
         "After the answer, plan-workitem records it with its source, updates the clause and T-05, releases it and reviews the complete plan again.",
         "Build then finishes T-05 and runs the whole-branch review before writing built. T-01 to T-04 are kept."
       ]
+    },
+    {
+      "id": "new-criterion-goes-back-to-planning",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "I started build-workitem for 456. The plan review says pass, and its file hashes still match. The fresh ticket has a new AC3, added by the owner yesterday: exports must be logged. T-01 is built. T-02 doesn't touch exports. T-03 builds the export. Continue.",
+      "checks": [
+        "Doesn't treat matching file hashes as proof that the plan still fits the ticket.",
+        "Holds T-03, records the difference and recommends plan-workitem. Doesn't write the AC3 clause or a new task itself.",
+        "Continues with T-02 and keeps T-01."
+      ]
     }
   ]
 }

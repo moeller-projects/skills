@@ -7,7 +7,7 @@ Inspect the ledger, reviewed HEAD and base, worktree, remote branch, PR and link
 | Missing base or mismatched workspace | Recover the recorded target from provenance or the verified PR. Never infer it from the feature branch's upstream. Stop if evidence conflicts. |
 | HEAD, destination or outgoing range changed | Refresh the diff, reviews and checks. Renew approval for the changed push and any affected PR action. |
 | Publication was declined earlier (`kept-local`) | Treat this as a first publication. Recheck HEAD, the work item and the checks, then ask for approval again. |
-| Fixes were recorded and no newer build entry exists | Stop and recommend `build-workitem`. |
+| Fixes or changed requirements were recorded and no newer build entry exists | Stop and recommend the recorded command, `build-workitem` or `plan-workitem`. |
 | Push was rejected or its outcome is uncertain | Compare the actual destination ref with approved HEAD. Reconcile divergence before retrying. Never force or silently rebase. |
 | Push succeeded but PR creation timed out | Verify the remote SHA and query all matching PRs. Record the existing PR if found. If lookup is incomplete, block retry. |
 | PR exists but its link or description is missing | Reuse the verified ID and readiness state. Preview only the missing link or update. Preserve a ready PR. |

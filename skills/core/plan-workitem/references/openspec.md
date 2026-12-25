@@ -21,7 +21,7 @@ Never install the CLI, run `openspec init` or create a planning root without con
 ## Create or reuse the change
 
 1. Read the active changes and existing specs in the chosen root. Pass the same `--store <id>` to every later command if the change lives in a store.
-2. Reuse a change only when it is already tied to this work item. Ask if that is unclear. Never adopt changes in bulk.
+2. Reuse a change only when it is already tied to this work item. Ask if that is unclear. Never adopt changes in bulk. If this item's change is already archived, leave the archive alone and create a follow-up change against the updated main specs.
 3. Otherwise run `openspec new change <name>`. Use a short kebab-case name with the work-item ID where convention permits. Record in the ledger that this run created it.
 4. Don't start with `skill://openspec-new-change`. It stops after an empty scaffold and waits for the user, so planning would end without a spec. Use it only when repository policy requires it. In that case append `phase: blocked` with the scaffold path and the first missing artifact, and resume from that change when the user continues.
 
