@@ -41,7 +41,7 @@ If you can't tell, ask. A work-item plan is fixed scope.
 
 Follow the repository's own conventions, even when a shorter way exists. A layer that every feature in the codebase has isn't overengineering.
 
-If a fixed item looks excessive, keep it in the plan. Propose the smaller version to its owner and carry on.
+If a fixed item looks excessive, keep it in the plan. Record the smaller version as a proposal for its owner and carry on. Don't contact the owner yourself.
 
 ## Checking a finished plan
 
