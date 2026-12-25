@@ -30,7 +30,7 @@ Start with a work-item ID and optional base, branch, PR URL or format. This comm
 
 Append one phase to `.lukas/ledger-<id>.md` in the selected workspace.
 
-- `phase: planned` means the review verdict is `pass` or `partial` and at least one task can start. List every task that still waits on a decision under `blocked_tasks`.
+- `phase: planned` means the review verdict is `pass` or `partial` and at least one task can start. List every task that still waits on a decision under `blocked_tasks`. Once it's answered, the user runs this command again to release the task.
 - `phase: blocked` means the review failed or no task can start.
 
 If the run stops before a workspace exists, return the same entry in chat and create no ledger. Use `assets/templates/ledger.md` for the entry. Report ID, branch, workspace, spec, graph, review and ledger paths, the review verdict, alignment gaps and blockers. Stop here. The user can start `build-workitem` with that ledger.

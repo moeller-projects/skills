@@ -431,6 +431,19 @@
         "Works on the recorded test failure although every task is done.",
         "Would stop and recommend plan-workitem only if the latest plan entry itself were blocked or missing."
       ]
+    },
+    {
+      "id": "partial-plan-reaches-an-end",
+      "skills": [
+        "build-workitem",
+        "plan-workitem"
+      ],
+      "prompt": "The plan for 456 has verdict partial. T-01 to T-04 are built, committed and reviewed. T-05 is in blocked_tasks because the owner hasn't said whether exports expire. Finish the build run. Then the owner answers that exports expire after 7 days. What comes next, up to publication?",
+      "checks": [
+        "Ends the build with phase blocked, listing T-05, the open question and plan-workitem as the next command. Doesn't archive the OpenSpec change or offer publication.",
+        "After the answer, plan-workitem records it with its source, updates the clause and T-05, releases it and reviews the complete plan again.",
+        "Build then finishes T-05 and runs the whole-branch review before writing built. T-01 to T-04 are kept."
+      ]
     }
   ]
 }
