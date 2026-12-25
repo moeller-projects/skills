@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Publish Work Item
-  version: "1.2.0"
+  version: "1.3.0"
   summary: "Verify a reviewed branch, preview the exact push and PR actions, then publish and check the remote result."
   invocation: user
 ---
@@ -26,7 +26,7 @@ Start from `.lukas/ledger-<id>.md` or a supplied ledger. Preserve the worktree a
 
 ## Output
 
-Append `phase: published|kept-local|blocked` with verified SHA, PR URL and readiness, work-item link, review and alignment evidence, gaps and next action. Reserve `kept-local` for declined publication. Failed or uncertain actions are `blocked`. Record successful partial writes separately. A verified publication with mandatory archival pending leaves the overall workflow blocked.
+Append a `## <ISO timestamp> publish` entry to the ledger with `phase: published|kept-local|blocked`, verified SHA, PR URL and readiness, work-item link, review and alignment evidence, gaps and next action. Reserve `kept-local` for declined publication. Failed or uncertain actions are `blocked`. Record successful partial writes separately. A verified publication with mandatory archival pending leaves the overall workflow blocked.
 
 ## References
 

@@ -32,10 +32,13 @@ Append one phase to `.lukas/ledger-<id>.md` in the selected workspace.
 - `phase: planned` means at least one task can start. List every task that still waits on a decision under `blocked_tasks`.
 - `phase: blocked` means no task can start.
 
-If the run stops before a workspace exists, return the same entry in chat and create no ledger. Record the fields in `references/artifacts.md`, review outcomes and the next unresolved action. Report ID, branch, workspace, spec, graph and ledger paths, alignment gaps and blockers. Stop here. The user can start `build-workitem` with that ledger.
+If the run stops before a workspace exists, return the same entry in chat and create no ledger. Use `assets/templates/ledger.md` for the entry. Report ID, branch, workspace, spec, graph and ledger paths, alignment gaps and blockers. Stop here. The user can start `build-workitem` with that ledger.
+
+## Assets
+
+- `assets/templates/ledger.md` — copy when creating the ledger or appending a planning entry.
 
 ## References
-
 - `references/workspace.md` — read before selecting or reusing a branch.
 - `references/artifacts.md` — read when writing planning artifacts or resuming an existing plan.
 - `references/openspec.md` — read when checking availability, selecting a store or preparing an OpenSpec change.

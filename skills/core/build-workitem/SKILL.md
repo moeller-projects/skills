@@ -27,7 +27,7 @@ Use the selected worktree and `.lukas/ledger-<id>.md` or the supplied ledger pat
 
 ## Output
 
-Append `phase: built` or `phase: blocked`, final HEAD, task and review results, remaining risks, archive state and verification gaps. Report the ledger path and reviewed commit range. Stop here. The user can start `publish-workitem` after the build.
+Append a `## <ISO timestamp> build` entry to the ledger with `phase: built` or `phase: blocked`, final HEAD, task and review results, remaining risks, archive state and verification gaps. Report the ledger path and reviewed commit range. Stop here. The user can start `publish-workitem` after the build.
 
 ## Rules
 
