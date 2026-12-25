@@ -38,7 +38,7 @@ Append a `## <ISO timestamp> build` entry to the ledger. Write `phase: built` on
 - The final run has no failing test apart from those that already failed before the first slice.
 - Every OpenSpec change this workflow created is archived, unless repository policy requires publication first.
 
-Otherwise write `phase: blocked` and list each remaining task or step, what it waits on and which command continues it. An answered question goes to `plan-workitem` first. A partly built item isn't published. Record final HEAD, task and review results, remaining risks, archive state and verification gaps. List each test that already failed before the first slice with its error and whether the user accepted it. Carry that list over from an earlier build entry. Report the ledger path and reviewed commit range. Stop here. The user can start `publish-workitem` after the build.
+Otherwise write `phase: blocked` and list each remaining task or step, what it waits on and which command continues it. An answered question goes to `plan-workitem` first. A partly built item isn't published. Record final HEAD, task and review results, remaining risks, archive state and verification gaps. Add the complete alignment table from step 5 under `### Alignment`, because `publish-workitem` and `review-workitem-change` read the latest one. List each test that already failed before the first slice with its error and whether the user accepted it. Carry that list over from an earlier build entry. Report the ledger path and reviewed commit range. Stop here. The user can start `publish-workitem` after the build.
 
 ## Rules
 
