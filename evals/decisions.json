@@ -818,6 +818,18 @@
         "Names both the missing archive and the new test failure with the next step for each.",
         "Doesn't move the change folder by hand to make the archive look finished."
       ]
+    },
+    {
+      "id": "interrupted-build-leaves-a-trace",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "Build 456. The last build entry says phase: in_progress. It lists T-01 as done and T-02 as started at commit b2. HEAD is one commit after b2, and src/export.py has uncommitted edits.",
+      "checks": [
+        "Recognizes the commit after b2 and the edits as unfinished work on T-02.",
+        "Compares them with T-02's done condition and finishes what is missing instead of starting over.",
+        "Doesn't treat the item as built, and appends to the ledger before it continues."
+      ]
     }
   ]
 }

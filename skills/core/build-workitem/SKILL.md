@@ -31,7 +31,7 @@ Use the selected worktree and `.lukas/ledger-<id>.md` or the supplied ledger pat
 
 ## Output
 
-Append a `## <ISO timestamp> build` entry to the ledger. Write `phase: built` only when all of these are true.
+Append a `## <ISO timestamp> build` entry to the ledger before the first edit, with `phase: in_progress`, HEAD and the output of `git status --short`. Record each task's ID and HEAD before you start it and its results right after its commit, so an interrupted run can be picked up. Set the final phase when you stop. Write `phase: built` only when all of these are true.
 
 - Every task in the graph is done, and no changed requirement waits for `plan-workitem`.
 - The final review has passed.
