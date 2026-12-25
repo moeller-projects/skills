@@ -19,6 +19,8 @@ Dry-run output is a JSON action plan containing the HTTP method, URL, request bo
 | Create work item | `create-work-item.py` | POST | Work Items: Read & write / `vso.work_write` | dry-run |
 | Create work item comment | `create-work-item-comment.py` | POST | Work Items: Read & write / `vso.work_write` | dry-run |
 | Create pull request | `create-pull-request.py` | POST | Code: Read & write / `vso.code_write` | dry-run |
+| Change a PR description | `update-pull-request.py --description-file` | PATCH | Code: Read & write / `vso.code_write` | dry-run |
+| Link a work item to an existing PR | `update-pull-request.py --work-item-id` | PATCH | Work Items: Read & write / `vso.work_write` | dry-run |
 | Create new PR comment thread | `create-pr-comment.py --mode thread` | POST | Code: Read & write / `vso.code_write` | dry-run |
 | Reply to PR comment thread | `create-pr-comment.py --mode reply` | POST | Code: Read & write / `vso.code_write` | dry-run |
 | Set PR thread status | `set-pr-thread-status.py` | PATCH | Documented OAuth `vso.code_write`, `vso.threads_full`; see write reference for PAT caveat | dry-run |
@@ -27,7 +29,7 @@ Dry-run output is a JSON action plan containing the HTTP method, URL, request bo
 
 ```json
 {
-  "action_type": "create-work-item|create-work-item-comment|create-pull-request|create-pr-comment-thread|reply-pr-comment|set-pr-thread-status",
+  "action_type": "create-work-item|create-work-item-comment|create-pull-request|update-pull-request|create-pr-comment-thread|reply-pr-comment|set-pr-thread-status",
   "dry_run": true,
   "requires_confirmation": true,
   "method": "POST|PATCH",
@@ -60,6 +62,21 @@ python scripts/create-pull-request.py --organization example-org --project examp
 ```
 
 Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted. Use `--description-file <path>` instead of `--description` for text that you didn't write yourself or that holds backticks, quotes or `$`. The shell would change or run it as an argument. The preview stops at a description over 4,000 characters, the [limit Azure DevOps documents](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1).
+
+## Update Pull Request
+
+Changes the description of one active PR or links one work item to it. One change per call, so each can be approved separately. It can't change the title, target, reviewers or draft state.
+
+```text
+python scripts/update-pull-request.py --pull-request-url <url> --description-file <file>
+python scripts/update-pull-request.py --pull-request-url <url> --work-item-id 42
+```
+
+Unlike the other previews, this one reads the PR, so it needs `AZURE_DEVOPS_PAT`. It prints the present description or links under `current`. A new description replaces the whole text, so carry over what people added by hand.
+
+After approval, repeat the call with `--confirm`. For a description also pass `--expected-sha256` with `preconditions.expected_sha256` from the approved preview. The script stops if someone changed the text since then. It writes once and reads the PR again. `result` is `updated`, `unchanged`, `present-after-uncertain-write`, `rejected` or `uncertain`. Never repeat an `uncertain` write without checking the PR.
+
+The description uses [Pull Requests - Update](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1). Azure DevOps stores the link on the work item, as an `ArtifactLink` added through [Work Items - Update](https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/work-items/update?view=azure-devops-rest-7.1).
 
 ## Create Work Item Comment
 
@@ -172,7 +189,7 @@ The API documents no atomic If-Match/ETag precondition. Pre/post reads narrow bu
 
 ## Explicitly Unsupported
 
-- Delete or update work items
+- Delete work items, or update them beyond linking a PR
 - Approve/reject PRs
 - Complete, abandon, or merge PRs
 - Add reviewers or change branch policies

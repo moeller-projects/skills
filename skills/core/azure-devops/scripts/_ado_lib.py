@@ -275,10 +275,11 @@ def http_request(
         except urllib.error.HTTPError as exc:
             retryable = exc.code >= 500 or exc.code in (408, 429)
             if raise_errors and (method != "GET" or not retryable):
+                rejected = 400 <= exc.code < 500 and not retryable
                 raise AdoRequestError(
-                    "MISSING_AUTH" if exc.code in (401, 403) else error_code,
-                    stage, error_message,
-                    outcome="rejected" if 400 <= exc.code < 500 and not retryable else "unknown", http_status=exc.code,
+                    "MISSING_AUTH" if exc.code in (401, 403) else error_code, stage,
+                    f"Azure DevOps rejected {label} (HTTP {exc.code}). {_server_message(exc)}" if rejected and method != "GET" else error_message,
+                    outcome="rejected" if rejected else "unknown", http_status=exc.code,
                 ) from None
             if exc.code in (401, 403):
                 emit_blocker(

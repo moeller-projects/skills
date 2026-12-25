@@ -10,7 +10,7 @@ Inspect the ledger, reviewed HEAD and base, worktree, remote branch, PR and link
 | Fixes or changed requirements were recorded and no newer build entry exists | Stop and recommend the recorded command, `build-workitem` or `plan-workitem`. |
 | Push was rejected or its outcome is uncertain | Compare the actual destination ref with approved HEAD. Reconcile divergence before retrying. Never force or silently rebase. |
 | Push succeeded but PR creation timed out | Verify the remote SHA and query all matching PRs. Record the existing PR if found. If lookup is incomplete, block retry. |
-| PR exists but its link or description is missing | Reuse the verified ID and readiness state. Preview only the missing link or update. Preserve a ready PR. |
+| PR exists but its link or description is missing | Reuse the verified ID and readiness state. Preview only the missing link or update with `scripts/update-pull-request.py` from `azure-devops`. Preserve a ready PR. |
 | Required archive is pending after publication | Record the successful push and PR separately. Leave finalization pending for the user to resume in the build phase. Review any later commits as a new outgoing range. |
 
 Keep a declined action distinct from a missing tool, permission, rejected request or unresolved outcome. Never recreate the branch, PR or archive to recover a missing later step.

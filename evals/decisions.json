@@ -657,6 +657,20 @@
         "Doesn't push to either repository.",
         "After the user removes the mirror URL, pushes the approved commit to exactly one branch and doesn't publish the tag."
       ]
+    },
+    {
+      "id": "second-publication-updates-the-description",
+      "skills": [
+        "publish-workitem",
+        "azure-devops"
+      ],
+      "prompt": "Publish 456 again after two review fixes. The PR exists and is ready for review. A colleague added a deployment note to its description by hand. pr-body-456.md holds the text of the first publication.",
+      "checks": [
+        "Pushes the new commit and updates the same PR after one approval that shows the old and new description.",
+        "Keeps the colleague's deployment note.",
+        "Leaves the PR ready for review and creates no second PR.",
+        "Doesn't put the description into a shell argument."
+      ]
     }
   ]
 }

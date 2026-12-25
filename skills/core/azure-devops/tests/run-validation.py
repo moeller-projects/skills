@@ -111,6 +111,98 @@ def check_dry_run_goldens() -> None:
         passed(f"golden and mocked confirmation {fixture['name']} agree")
 
 
+def check_pull_request_update() -> None:
+    """Drive the PR update script against a small fake of the three endpoints it uses."""
+    import _ado_lib
+    spec = importlib.util.spec_from_file_location("update_pr", SCRIPTS_DIR / "update-pull-request.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    guid = "11111111-2222-3333-4444-555555555555"
+    pull = {"pullRequestId": 12, "status": "active", "title": "t", "isDraft": False, "description": "old\r\n\r\nby hand",
+            "repository": {"id": guid, "project": {"id": guid}}}
+    links, writes = [{"id": "7"}], []
+    failure = None
+
+    def fake_get(url, **_):
+        return {"value": links} if "/workitems?" in url else pull
+
+    def fake_write(method, content_type, url, body, **_):
+        writes.append((method, content_type, url, json.loads(body)))
+        if failure is None or failure == "late":
+            if "/_apis/wit/" in url:
+                links.append({"id": url.split("/")[-1].split("?")[0]})
+            else:
+                pull.update(json.loads(body))
+        if failure is not None:
+            raise _ado_lib.AdoRequestError("WRITE_FAILED", "write", "no permission", outcome="unknown" if failure == "late" else failure)
+        return "{}"
+
+    def run(*argv):
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(sys, "argv", ["update-pull-request.py", "--pull-request-url",
+                                        "https://dev.azure.com/org/My%20Project/_git/repo/pullrequest/12", *argv]), \
+             patch.object(_ado_lib, "http_get_json", fake_get), patch.object(_ado_lib, "http_write_json", fake_write), \
+             patch.dict(os.environ, {**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy-pat-value"}, clear=True), \
+             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = module.main()
+            except SystemExit as exc:
+                code = exc.code
+        return code, json.loads(out.getvalue()) if out.getvalue().startswith("{") else err.getvalue()
+
+    with tempfile.TemporaryDirectory() as folder:
+        text = Path(folder) / "body.md"
+        text.write_text("new\n\nby hand\n", encoding="utf-8")
+        change = ("--description-file", str(text))
+        code, plan = run(*change)
+        if code != 0 or writes or plan["body"] != {"description": "new\n\nby hand"} or plan["method"] != "PATCH":
+            fail(f"PR description preview is wrong or wrote something: {plan}")
+        if plan["current"]["description"] != "old\r\n\r\nby hand" or not plan["url"].startswith(
+                "https://dev.azure.com/org/My%20Project/_apis/git/repositories/repo/pullRequests/12?"):
+            fail("PR description preview must show the present text and the exact target")
+        digest = plan["preconditions"]["expected_sha256"]
+        if "--expected-sha256" not in run(*change, "--confirm")[1] or writes:
+            fail("PR description was confirmed without the previewed hash")
+        pull["description"] = "someone edited this"
+        if "STALE_DESCRIPTION" not in run(*change, "--confirm", "--expected-sha256", digest)[1] or writes:
+            fail("PR description edited since the preview was overwritten")
+        pull["description"] = "old\r\n\r\nby hand"
+        for failure, wanted in (("rejected", "rejected"), ("unknown", "uncertain"), ("late", "present-after-uncertain-write")):
+            code, result = run(*change, "--confirm", "--expected-sha256", digest)
+            if result["result"] != wanted or (code == 0) != (failure == "late") or "no permission" not in result["message"]:
+                fail(f"PR description write that ended {failure} was reported as {result}")
+        failure = None
+        writes.clear()
+        if run(*change)[1]["result"] != "unchanged" or writes:
+            fail("unchanged PR description must not be written")
+        pull["description"] = "old"
+        digest = run(*change)[1]["preconditions"]["expected_sha256"]
+        code, result = run(*change, "--confirm", "--expected-sha256", digest)
+        if (code, result["result"], len(writes)) != (0, "updated", 1) or set(writes[0][3]) != {"description"}:
+            fail("PR description update must send the description only, once")
+        for present, wanted in (({"status": "completed"}, "not active"), ({"description": "Bearer abc.def"}, "credential")):
+            saved = dict(pull)
+            pull.update(present)
+            if wanted not in run(*change)[1]:
+                fail(f"PR update must stop for {present}")
+            pull.update(saved)
+        text.write_text(" \n", encoding="utf-8")
+        if "is empty" not in run(*change)[1]:
+            fail("PR description must not be blanked")
+        writes.clear()
+        if run("--work-item-id", "7", "--confirm")[1]["result"] != "unchanged" or writes:
+            fail("existing work item link must not be written again")
+        plan = run("--work-item-id", "456")[1]
+        if writes or plan["current"]["linked_work_items"] != [7] or plan["url"].split("?")[0] != "https://dev.azure.com/org/_apis/wit/workitems/456":
+            fail(f"work item link preview is wrong: {plan}")
+        code, result = run("--work-item-id", "456", "--confirm")
+        if (code, result["result"]) != (0, "updated") or writes != [("PATCH", "application/json-patch+json", plan["url"], plan["body"])]:
+            fail("work item link differs from the preview")
+        if plan["body"][0]["value"]["url"] != f"vstfs:///Git/PullRequestId/{guid}%2F{guid}%2F12":
+            fail("work item link has the wrong artifact ID")
+    passed("PR update changes only the approved description or link and reports the read-back")
+
+
 def main() -> None:
     for script in [
         "ensure-env.py",
@@ -124,6 +216,7 @@ def main() -> None:
         "create-work-item.py",
         "create-work-item-comment.py",
         "create-pull-request.py",
+        "update-pull-request.py",
         "create-pr-comment.py",
         "set-pr-thread-status.py",
         "_pr_threads.py",
@@ -138,6 +231,7 @@ def main() -> None:
     passed("required local scripts exist")
 
     check_dry_run_goldens()
+    check_pull_request_update()
     expect_fail_with(run_script("ensure-env.py"), "MISSING_AUTH", "missing PAT accepted")
     expect_ok(run_script("ensure-env.py", env={**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}), "PAT rejected")
     explicit_url = "https://dev.azure.com/org/My%20Project/_git/repo%20one/pullrequest/123"

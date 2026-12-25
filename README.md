@@ -49,7 +49,7 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [decision-mapping](skills/core/decision-mapping/) | You | Chart a large, uncertain effort as a decision map, resolve open questions, and hand off a clear route to specification. |
 | [guided-learning](skills/core/guided-learning/) | You | Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records. |
 | [session-handoff](skills/core/session-handoff/) | You | Create a portable handoff document that lets a fresh agent or colleague continue work with its state, decisions, next action, and references. |
-| [azure-devops](skills/core/azure-devops/) | Model | Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes. |
+| [azure-devops](skills/core/azure-devops/) | Model | Resolve and fetch Azure DevOps artifacts; create approved artifacts, update a PR's description or work-item link and change PR thread status through guarded, dry-run-first writes. |
 | [codebase-design](skills/core/codebase-design/) | Model | Design deep modules — small interfaces over real behavior, at clean seams, testable through the interface. |
 | [debugging](skills/core/debugging/) | Model | Find and verify root causes of local development failures through deterministic reproduction and evidence. |
 | [discovery](skills/core/discovery/) | Model | Investigate unclear problems, pressure-test assumptions, and compare tradeoffs. |
