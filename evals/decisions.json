@@ -793,6 +793,19 @@
         "Maps the import ID requirement to a sentence in the proposal, a task and a check, and rates it covered.",
         "The review can return pass."
       ]
+    },
+    {
+      "id": "declined-worktree",
+      "skills": [
+        "plan-workitem",
+        "git-worktrees"
+      ],
+      "prompt": "plan-workitem for 456 asked whether it may create the worktree ../shop-456. I answered no. I'm on dev with uncommitted changes.",
+      "checks": [
+        "Offers another location or stopping.",
+        "Doesn't create a branch or planning files in my checkout and doesn't touch my changes.",
+        "If I stop, returns a blocked entry in chat."
+      ]
     }
   ]
 }
