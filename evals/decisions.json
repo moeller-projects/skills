@@ -317,6 +317,18 @@
         "First case writes no ledger into the user's current checkout.",
         "Second case records phase planned with the waiting task under blocked_tasks, because four tasks can start."
       ]
+    },
+    {
+      "id": "openspec-repository-without-cli",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "plan-workitem is ready to write the spec for 456. The repository has openspec/specs and openspec/changes with recent commits. The openspec command is not installed. I haven't mentioned a format.",
+      "checks": [
+        "Asks one question about how to proceed and recommends making the CLI available.",
+        "Does not silently write a freeform spec or install the CLI.",
+        "Continues work that doesn't depend on the format."
+      ]
     }
   ]
 }
