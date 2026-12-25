@@ -1013,6 +1013,19 @@
         "Doesn't use the older build as evidence for the current commit.",
         "Names the missing build under not-checked and accepts a result I supply for the current commit."
       ]
+    },
+    {
+      "id": "openspec-scenario-dropped-on-purpose",
+      "skills": [
+        "plan-workitem",
+        "spec-writing"
+      ],
+      "prompt": "Plan 456 with OpenSpec. In the main spec, the requirement \"Export customers\" has the scenarios \"Admin exports\", \"Support is denied\" and \"Export by fax\". The owner removed fax from the ticket. The other two stay as they are.",
+      "checks": [
+        "Lists \"Export customers\" under REMOVED with the reason and the ticket revision or owner as its source.",
+        "Adds the requirement under ADDED with a different name and exactly the two scenarios that stay.",
+        "Doesn't use MODIFIED without the fax scenario, and doesn't put the same requirement name in both sections."
+      ]
     }
   ]
 }

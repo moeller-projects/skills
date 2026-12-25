@@ -58,7 +58,8 @@ Requirement/scenario structure:
 - Requirement header: `### Requirement: <name>`
 - Scenario header: `#### Scenario: <name>`
 - ADDED/MODIFIED entries must include SHALL or MUST language and at least one scenario.
-- MODIFIED replaces the whole requirement in the main spec. Copy the complete block from `openspec/specs/<capability>/spec.md`, with every scenario that stays, and edit the copy. A scenario you leave out makes validation and the archive fail. For behavior that is only added, use ADDED with a new requirement.
+- MODIFIED replaces the whole requirement in the main spec. Copy the complete block from `openspec/specs/<capability>/spec.md` and edit the copy. Keep every existing scenario under its exact name, even if its steps change. For behavior that is only added, use ADDED with a new requirement.
+- To drop or rename an existing scenario on purpose, list its requirement under REMOVED with the reason. Then add the requirement under ADDED with a new name and the scenarios that stay. MODIFIED can't do this, because validation and the archive fail if a scenario is missing. They also fail if one name is in both sections.
 - REMOVED entries may be requirement headers or bullet references to requirement headers. Give the reason and, where users depend on the behavior, the migration.
 - RENAMED entries use paired lines:
   - `FROM: ### Requirement: <old-name>`
@@ -90,7 +91,7 @@ OpenSpec `validate` checks (change/spec):
 - Change deltas must exist in `specs/<capability>/spec.md` under recognized delta headers.
 - ADDED/MODIFIED requirements require SHALL/MUST and at least one `#### Scenario:`.
 - Duplicate or conflicting requirement operations are rejected.
-- A MODIFIED requirement must keep every scenario that the main spec has.
+- A MODIFIED requirement must keep every scenario that the main spec has. See Delta Syntax for dropping one on purpose.
 - With `--strict`, a task file without any checkbox is an error.
 - Main specs require `## Purpose` and `## Requirements`.
 - Missing delta sections or empty parsed sections are validation errors.

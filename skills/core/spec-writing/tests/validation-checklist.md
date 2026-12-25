@@ -53,3 +53,4 @@ Use the selected schema and resolved change paths. These layout checks apply to 
 - [ ] Metadata file is `.openspec.yaml` (not `change.yaml`).
 - [ ] Delta specs use OpenSpec headers (`ADDED` / `MODIFIED` / `REMOVED` / `RENAMED` Requirements).
 - [ ] ADDED/MODIFIED requirements include at least one `#### Scenario:`.
+- [ ] MODIFIED requirements keep every scenario of the main spec. A dropped scenario uses REMOVED and ADDED with a new requirement name.
