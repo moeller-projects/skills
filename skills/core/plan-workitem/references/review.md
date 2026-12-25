@@ -13,7 +13,7 @@ Give the reviewer the absolute workspace path, the base commit, the artifact pat
 1. Fetch the work item and those linked items again through `azure-devops` and compare them with the baseline in the ledger. Reconcile a changed requirement before continuing. If the fetch fails, the verdict is `fail`.
 2. List every requirement and acceptance criterion from the work item itself, before opening the ledger's alignment table. Split sentences that ask for several things. Include limits, permissions, failure behavior and negative cases. Add the limits that linked items set for this one, with the linked item's ID.
 3. Find the spec clause, task and planned check for each one. Give it one result.
-   - `covered` means the clause says the same thing and a task with a check delivers it.
+   - `covered` means the clause says the same thing and a task with a check delivers it. A change with `skip_specs: true` has no delta specs, so the sentence in its proposal is the clause.
    - `deferred` means the work-item owner acknowledged leaving it out. Cite where.
    - `open` means it waits on a named question, and every task that needs the answer is in `blocked_tasks`.
    - `unhandled` means anything else, including weaker wording, a missing negative case or a task without a check.

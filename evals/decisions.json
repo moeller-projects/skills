@@ -781,6 +781,18 @@
         "Records openspec_validate: not run with the reason and can still return pass.",
         "Tells me that the CLI is needed to archive the change before the item can be published."
       ]
+    },
+    {
+      "id": "change-without-delta-specs",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "Plan 456: move the nightly import to the new logging library. Users see no difference. The log must still contain the import ID. The OpenSpec change declares skip_specs: true.",
+      "checks": [
+        "Writes no delta spec.",
+        "Maps the import ID requirement to a sentence in the proposal, a task and a check, and rates it covered.",
+        "The review can return pass."
+      ]
     }
   ]
 }
