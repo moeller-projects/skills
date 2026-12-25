@@ -71,7 +71,10 @@ def main():
                           "required_scopes": ["Code: Read & write", "OAuth: vso.code_write"], "body": body}))
         return 0
     lib.require_pat()
-    print(lib.http_write_json("POST", "application/json", url, json.dumps(body).encode(), label="create pull request"))
+    created = lib.http_write_json("POST", "application/json", url, json.dumps(body).encode(), label="create pull request")
+    if not isinstance(json.loads(created).get("pullRequestId"), int):
+        lib.unknown_write("create pull request")
+    print(created)
     return 0
 
 

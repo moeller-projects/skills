@@ -101,7 +101,7 @@ def check_dry_run_goldens() -> None:
         response = io.StringIO()
         with patch.dict(os.environ, {**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}, clear=True), \
              patch.object(sys, "argv", [fixture["script"], *fixture["argv"], "--confirm"]), \
-             patch.object(_ado_lib, "http_write_json", return_value="{}") as post, contextlib.redirect_stdout(response):
+             patch.object(_ado_lib, "http_write_json", return_value='{"id": 1, "pullRequestId": 1}') as post, contextlib.redirect_stdout(response):
             if module.main() != 0:
                 fail("mocked confirmation failed")
         if post.call_count != 1 or post.call_args.args[2] != actual["url"] or " " in actual["url"]:
@@ -109,6 +109,28 @@ def check_dry_run_goldens() -> None:
         if json.loads(post.call_args.args[3]) != actual["body"]:
             fail("confirmed payload differs from the preview")
         passed(f"golden and mocked confirmation {fixture['name']} agree")
+
+
+def check_pull_request_answer() -> None:
+    """A created PR counts only when the answer names it."""
+    import _ado_lib
+    spec = importlib.util.spec_from_file_location("create_pr", SCRIPTS_DIR / "create-pull-request.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    argv = ["create-pull-request.py", "--organization", "org", "--project", "p", "--repository-id", "r", "--source-branch", "feat/a",
+            "--target-branch", "dev", "--title", "t", "--confirm"]
+    for answer, good in (('{"pullRequestId": 81}', True), ('{"message": "x"}', False)):
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(sys, "argv", argv), patch.object(_ado_lib, "http_write_json", return_value=answer), \
+             patch.dict(os.environ, {**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy-pat-value"}, clear=True), \
+             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = module.main()
+            except SystemExit as exc:
+                code = exc.code
+        if (code == 0) != good or ("Outcome is unknown" in err.getvalue()) == good or bool(out.getvalue()) != good:
+            fail(f"PR creation answered with {answer} was reported wrongly: {err.getvalue()}")
+    passed("PR creation needs an answer with the PR ID")
 
 
 def check_pull_request_update() -> None:
@@ -231,6 +253,7 @@ def main() -> None:
     passed("required local scripts exist")
 
     check_dry_run_goldens()
+    check_pull_request_answer()
     check_pull_request_update()
     expect_fail_with(run_script("ensure-env.py"), "MISSING_AUTH", "missing PAT accepted")
     expect_ok(run_script("ensure-env.py", env={**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}), "PAT rejected")
@@ -914,6 +937,7 @@ def main() -> None:
             for status, body, wanted, unwanted in (
                     (400, b'{"message": "Description too\\n long: Bearer abc.def"}', "(HTTP 400). Description too long: Bearer [REDACTED]", "unknown"),
                     (409, b"<html>", "The server gave no readable reason.", "unknown"),
+                    (403, b'{"message": "TF401027: You need the Git PullRequestContribute permission"}', "PullRequestContribute permission Nothing was written. Provide a PAT", "unknown"),
                     (500, b'{"message": "late failure"}', "Outcome is unknown", "Nothing was written")):
                 ado_lib._HTTP_OPENER = _Rejecting(status, body)
                 captured = io.StringIO()
@@ -924,6 +948,19 @@ def main() -> None:
                     pass
                 if wanted not in captured.getvalue() or unwanted in captured.getvalue():
                     fail(f"HTTP {status} write failure was reported wrongly: {captured.getvalue()}")
+            for body in (b"<html>Sign in</html>", b"", b"[]"):
+                class _Answer(_Response):
+                    def read(self, body=body): return body
+                ado_lib._HTTP_OPENER = type("_Answering", (), {"open": lambda self, request, timeout: _Answer()})()
+                captured = io.StringIO()
+                try:
+                    with contextlib.redirect_stderr(captured):
+                        ado_lib.http_write_json("POST", "application/json", "https://dev.azure.com/org/project/_apis/test", b"{}", label="test")
+                    fail(f"{body!r} was accepted as the result of a write")
+                except SystemExit:
+                    pass
+                if "Outcome is unknown" not in captured.getvalue():
+                    fail("a write without a usable answer must be reported as unknown")
         finally:
             ado_lib._HTTP_OPENER, ado_lib.require_pat, ado_lib.time.sleep = old_opener, old_pat, old_sleep
         passed("mocked GET retry, rejected writes and non-replayed ambiguous POST transport paths")

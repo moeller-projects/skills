@@ -282,10 +282,11 @@ def http_request(
                     outcome="rejected" if rejected else "unknown", http_status=exc.code,
                 ) from None
             if exc.code in (401, 403):
+                reason = "" if method == "GET" else f"Azure DevOps rejected {label} (HTTP {exc.code}). {_server_message(exc)} Nothing was written. "
                 emit_blocker(
                     "MISSING_AUTH",
                     ["AZURE_DEVOPS_PAT permissions"],
-                    "Provide a PAT with the required Azure DevOps scope and retry.",
+                    reason + "Provide a PAT with the required Azure DevOps scope and retry.",
                 )
             if method != "GET" and 400 <= exc.code < 500 and not retryable:
                 emit_error(
@@ -371,7 +372,11 @@ def http_write_json(
     label: str,
     raise_errors: bool = False,
 ) -> str:
-    """Execute once; opt-in typed failures allow a caller to reconcile uncertain outcomes."""
+    """Execute once and return the JSON object Azure DevOps answers with.
+
+    Any other answer, such as a sign-in page, leaves the outcome unknown. Opt-in
+    typed failures allow a caller to reconcile uncertain outcomes.
+    """
     raw = http_request(
         method,
         url,
@@ -384,5 +389,19 @@ def http_write_json(
         error_recovery="Check Azure DevOps for the resulting artifact before retrying manually.",
         raise_errors=raise_errors,
     )
-    redacted = redact_text(raw.decode("utf-8", errors="replace"))
-    return redacted if redacted is not None else ""
+    text = raw.decode("utf-8", errors="replace")
+    try:
+        answered = isinstance(json.loads(text), dict)
+    except ValueError:
+        answered = False
+    if not answered:
+        unknown_write(label, raise_errors=raise_errors)
+    return redact_text(text) or ""
+
+
+def unknown_write(label: str, *, raise_errors: bool = False) -> None:
+    """Report an answer that doesn't show what the write did."""
+    message = f"Azure DevOps answered {label} without a usable result. Outcome is unknown; the request may have been accepted."
+    if raise_errors:
+        raise AdoRequestError("WRITE_FAILED", "write", message)
+    emit_error("WRITE_FAILED", "write", message, "Check Azure DevOps for the resulting artifact, and the PAT, before retrying manually.")
