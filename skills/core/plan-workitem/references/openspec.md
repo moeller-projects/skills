@@ -29,6 +29,6 @@ Never install the CLI, run `openspec init` or create a planning root without con
 
 1. Run `openspec status --change <name> --json` for the artifact order and paths, then `openspec instructions <artifact> --change <name> --json` before writing each one. The returned paths and templates win over any assumed layout.
 2. Use `spec-writing` for the content. Write every artifact the schema requires. Follow repository gates, and add no approval step of your own.
-3. Derive `tasks.md` from the task graph with the same task IDs. The graph stays the source for task definitions, so change the graph first and then the checklist.
+3. Derive `tasks.md` from the task graph with the same task IDs. A follow-up change lists only its own tasks, not the ones an archived change delivered. The graph stays the source for task definitions, so change the graph first and then the checklist.
 4. When resuming, keep a completed marker only if a commit or check supports it. Leave unexecuted checks unticked. Reconcile progress recorded elsewhere before regenerating the checklist.
 5. Run `openspec validate <name> --strict` and fix what it reports. The plan review runs this again after its last fix. A valid change can still miss a requirement.
