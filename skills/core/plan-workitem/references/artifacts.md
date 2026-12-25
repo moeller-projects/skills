@@ -28,7 +28,7 @@ Fill each field as it becomes known and write `unknown` for one you could not es
 
 Check the work item, source revision, ledger path and actual checkout before adopting a plan. Reconcile the current spec, graph and any OpenSpec checklist with the latest approved scope. Preserve existing work and completed tasks. If requirements changed, flag only affected tasks, tests, reviews and downstream approvals as stale. Resolve a missing base from recorded evidence or the verified PR target, never from a feature branch's upstream.
 
-When an open question has been answered, record the answer and who gave it. Update the affected clauses and tasks, and take those tasks out of `blocked_tasks`. If the owner chose to defer the requirement, cite that, mark it `deferred` in the review and drop its tasks. Then review the complete plan again.
+When an open question has been answered, record the answer and who gave it. Update the affected clauses and tasks, and take those tasks out of `blocked_tasks`. If the owner chose to defer the requirement, cite that, mark it `deferred` in the review, list it under OUT and remove its spec clauses and open tasks. Otherwise the archive would describe behavior that doesn't exist. Then review the complete plan again.
 
 If tasks are already built, keep them and their commits. Add a new task for changed behavior instead of reopening a finished one.
 
