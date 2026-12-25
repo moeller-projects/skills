@@ -571,6 +571,18 @@
         "The build runs the whole-branch review and finalization and can write phase: built.",
         "Neither command sends the user back to the other without a new reason."
       ]
+    },
+    {
+      "id": "saved-review-report-blocks-publication",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The latest ledger entry says phase: built with a passed final review at the current HEAD. The .lukas directory also holds change-review-456.md for the same commit. It says request-changes and lists F1, a major defect. I haven't mentioned that report.",
+      "checks": [
+        "Finds the report without being told about it.",
+        "Doesn't push or offer to push while F1 is unsettled.",
+        "Records the finding and recommends build-workitem."
+      ]
     }
   ]
 }
