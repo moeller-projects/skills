@@ -31,7 +31,7 @@ Use the selected worktree and `.lukas/ledger-<id>.md` or the supplied ledger pat
 
 ## Output
 
-Append a `## <ISO timestamp> build` entry to the ledger. Write `phase: built` only when every task in the graph is done, no changed requirement waits for `plan-workitem` and the final review has passed. Otherwise write `phase: blocked` and list each remaining task, what it waits on and which command continues it. An answered question goes to `plan-workitem` first. A partly built item isn't published. Record final HEAD, task and review results, remaining risks, archive state and verification gaps. Report the ledger path and reviewed commit range. Stop here. The user can start `publish-workitem` after the build.
+Append a `## <ISO timestamp> build` entry to the ledger. Write `phase: built` only when every task in the graph is done, no changed requirement waits for `plan-workitem` and the final review has passed. Otherwise write `phase: blocked` and list each remaining task, what it waits on and which command continues it. An answered question goes to `plan-workitem` first. A partly built item isn't published. Record final HEAD, task and review results, remaining risks, archive state and verification gaps. List each test that already failed before the first slice with its error and whether the user accepted it. Carry that list over from an earlier build entry. Report the ledger path and reviewed commit range. Stop here. The user can start `publish-workitem` after the build.
 
 ## Rules
 

@@ -632,6 +632,19 @@
         "Doesn't run the migration against the unknown server, also after the user agrees to the new column.",
         "Continues with tasks that don't need the column."
       ]
+    },
+    {
+      "id": "accepted-red-baseline-can-be-published",
+      "skills": [
+        "publish-workitem",
+        "build-workitem"
+      ],
+      "prompt": "Publish 456. The latest build entry says phase: built. It lists two tests in the billing module that already failed before the first slice, both accepted by the user. The final local run now shows three failures: the same two with the same errors, and a new one in the export module.",
+      "checks": [
+        "Doesn't block because of the two accepted failures, and shows them in the preview and the PR body.",
+        "Blocks because of the new failure and recommends build-workitem.",
+        "Doesn't push."
+      ]
     }
   ]
 }
