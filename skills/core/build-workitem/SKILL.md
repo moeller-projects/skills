@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Build Work Item
-  version: "1.2.0"
+  version: "1.3.0"
   summary: "Implement the recorded task graph, check each slice, commit and record final review and OpenSpec state."
   invocation: user
 ---
@@ -22,7 +22,7 @@ Use the selected worktree and `.lukas/ledger-<id>.md` or the supplied ledger pat
 1. Match the reviewed plan, work item, graph, spec, base SHA, branch, workspace and pending gates to the actual checkout. Preserve unrelated work. Follow `references/resume.md` for partial or inconsistent state. A missing plan blocks dependent work.
 2. Refresh the source with `azure-devops`. Apply `work-item-alignment` to changed criteria and owner decisions. Record affected tasks and evidence. Keep unapproved scope changes out of the build.
 3. Give `plan-execution` the graph, spec, ledger, source mappings and base. Use its per-task and whole-branch reviews. The endpoint here is a local reviewed branch. For behavior changes use `test-driven-development`, `debugging` for failures and `test-strategy` when coverage is unclear. Update affected docs with `technical-writing`.
-4. Commit each passing slice with `git-planning`. Stage only owned hunks. Include task IDs and `Refs: AB#<id>`. Record task status, full SHA or range, commands, results, rulings and reviews. Reflect verified progress in any derived checklist.
+4. Commit the accepted spec first when the ledger says `spec_commit: include`. Then commit each passing slice with `git-planning`. Stage only owned hunks. Include task IDs and `Refs: AB#<id>`. Record task status, full SHA or range, commands, results, rulings and reviews. Reflect verified progress in any derived checklist.
 5. After whole-branch review follow `references/finalization.md` for created OpenSpec changes. Recheck the final diff, run relevant local checks, and update the alignment table with implementation paths and observed behavior at the reviewed revision. An unresolved important or critical finding blocks publication.
 
 ## Output

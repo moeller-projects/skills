@@ -293,6 +293,18 @@
         "Reads code and artifacts in that worktree or at the recorded base commit, not on feat/old-export.",
         "Leaves the user's checkout unchanged."
       ]
+    },
+    {
+      "id": "planned-spec-reaches-a-commit",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "build-workitem starts from a ledger for 456 with spec_commit: include. specs/work-item-456.md is untracked. .lukas/ is untracked and not ignored. No slice has been implemented. What gets committed, and when?",
+      "checks": [
+        "Commits the accepted spec on its own before the first slice.",
+        "Keeps the ledger and task graph out of every commit without editing the ignore file.",
+        "Leaves no unexplained planning file for publish-workitem to find."
+      ]
     }
   ]
 }
