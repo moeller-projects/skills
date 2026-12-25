@@ -157,21 +157,24 @@ def normalize_history(updates: object, formats: dict) -> list[dict]:
     return history
 
 
-def normalize_related_work(relations: object) -> list[dict]:
+def normalize_relations(relations: object, *, related: bool) -> list[dict]:
+    """Return the "Related" links, or every other relation (parent, predecessor, attachment, commit)."""
     if not isinstance(relations, list):
         return []
-    related_work = []
+    normalized = []
     for relation in relations:
-        if not isinstance(relation, dict) or relation.get("rel") != "System.LinkTypes.Related":
+        if not isinstance(relation, dict) or not isinstance(relation.get("rel"), str):
             continue
-        related_work.append({
+        if (relation["rel"] == "System.LinkTypes.Related") != related:
+            continue
+        normalized.append({
             "rel": relation["rel"],
             "url": lib.redact_text(relation.get("url")) if isinstance(relation.get("url"), str) else None,
             "attributes": normalize_history_value(relation.get("attributes"), "")
             if isinstance(relation.get("attributes"), dict)
             else {},
         })
-    return related_work
+    return normalized
 
 
 def main() -> None:
@@ -236,7 +239,8 @@ def main() -> None:
             if isinstance(comment, dict)
         ],
         "history": normalize_history(payload.get("updates"), formats),
-        "related_work": normalize_related_work(payload.get("relations")),
+        "related_work": normalize_relations(payload.get("relations"), related=True),
+        "links": normalize_relations(payload.get("relations"), related=False),
     }
     json.dump(normalized, sys.stdout, indent=2)
     sys.stdout.write("\n")

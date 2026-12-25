@@ -215,6 +215,19 @@
               "attributes": {"type": "object", "additionalProperties": true}
             }
           }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rel", "url", "attributes"],
+            "additionalProperties": false,
+            "properties": {
+              "rel": {"type": "string"},
+              "url": {"type": ["string", "null"]},
+              "attributes": {"type": "object", "additionalProperties": true}
+            }
+          }
         }
       }
     },

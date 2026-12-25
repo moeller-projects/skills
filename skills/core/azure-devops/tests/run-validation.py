@@ -326,6 +326,12 @@ def main() -> None:
         related_work = normalized_json["related_work"]
         if len(related_work) != 1 or related_work[0]["rel"] != "System.LinkTypes.Related":
             fail("work-item related work must exclude other relation types")
+        if normalized_json["links"] != [{
+            "rel": "System.LinkTypes.Hierarchy-Forward",
+            "url": "https://dev.azure.com/example-org/example-project/_apis/wit/workItems/6789",
+            "attributes": {"name": "Child"},
+        }]:
+            fail("work-item links must keep every relation outside related work")
         passed("work item normalization keeps numeric id and strips HTML")
 
         repro = "Microsoft.VSTS.TCM.ReproSteps"
