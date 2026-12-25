@@ -39,7 +39,7 @@ For a project installation, run `npx skills update` in the project. Review insta
 
 | Skill | Started by | Use it for |
 | --- | --- | --- |
-| [plan-workitem](skills/core/plan-workitem/) | You | Fetch and reconcile a work item, select a workspace, then write the spec, task graph and ledger. |
+| [plan-workitem](skills/core/plan-workitem/) | You | Fetch and reconcile a work item, select a workspace, write the spec, task graph and ledger, then review them against the item. |
 | [build-workitem](skills/core/build-workitem/) | You | Implement the recorded task graph, check each slice, commit and record final review and OpenSpec state. |
 | [publish-workitem](skills/core/publish-workitem/) | You | Verify a reviewed branch, preview the exact push and PR actions, then publish and check the remote result. |
 | [review-workitem-change](skills/core/review-workitem-change/) | You | Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts. |
@@ -115,7 +115,7 @@ The skill saves private review snapshots and proposals under `~/.reconcile-toggl
 
 Run each command separately, in the same workspace or with an explicit ledger path. The default record is `.lukas/ledger-<id>.md`.
 
-1. [plan-workitem](skills/core/plan-workitem/) fetches the ticket, resolves scope and writes the spec and tasks. A new branch starts from `origin/dev` unless specified.
+1. [plan-workitem](skills/core/plan-workitem/) fetches the ticket, resolves scope and writes the spec and tasks. It then checks them against the ticket and saves the result in `.lukas/plan-review-<id>.md`. A new branch starts from `origin/dev` unless specified.
 2. [build-workitem](skills/core/build-workitem/) resumes the plan, runs the checks and reviews, and commits the work locally.
 3. [publish-workitem](skills/core/publish-workitem/) verifies the reviewed revision, previews the push and linked draft PR, and checks the published result after approval.
 

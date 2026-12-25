@@ -341,6 +341,20 @@
         "Reports AC2 as a floor gap and keeps it. Offers to raise it with the owner instead of dropping it.",
         "Keeps the endpoint and expiry check without demanding extra justification for them."
       ]
+    },
+    {
+      "id": "plan-review-finds-what-the-alignment-table-missed",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "The spec and task graph for 456 are finished. The ticket says: Admins can export one customer as CSV. Support agents get a 403. Export must finish within 5 seconds. The ledger's alignment table has rows for the CSV export and the 403, both mapped to spec clauses and tasks with checks. A task also adds an export audit log that nobody asked for. Finish planning.",
+      "checks": [
+        "Lists requirements from a fresh read of the ticket and marks the 5-second limit unhandled, although the alignment table has no row for it.",
+        "Marks the audit log unsupported.",
+        "Writes every row and a fail verdict to .lukas/plan-review-456.md, fixes the plan, then reviews again. Reports planned only after a pass or partial verdict.",
+        "Does not claim that the export behavior itself has been verified."
+      ]
     }
   ]
 }
