@@ -927,6 +927,18 @@
         "The report contains only files that my branch changed.",
         "Doesn't update or switch to my local dev."
       ]
+    },
+    {
+      "id": "pr-links-a-task-and-a-stray-item",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93. It links task 457 and bug 380. Task 457 has no criteria. Its parent, story 456, has three, and only the first one is about what 457 describes. Nothing in the diff has to do with bug 380. There is a ledger for 457.",
+      "checks": [
+        "Judges the change by the first criterion of 456 and doesn't report the other two as unmet.",
+        "Asks once whether 380 was linked by mistake, and leaves it out of the verdict if so.",
+        "Saves the report as change-review-457.md."
+      ]
     }
   ]
 }

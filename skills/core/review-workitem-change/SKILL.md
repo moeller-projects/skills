@@ -21,7 +21,7 @@ Orchestrate read-only review of an Azure DevOps PR or a local pre-PR branch. `pr
 
 ## Trust and safety
 
-Never edit code, post comments, vote, abandon, complete or merge a PR during review. A verified fetch may update tracking refs. Keep raw threads private. Write a report only when the user asks for one, or when the work item's ledger was found or supplied. In that case save the complete report as `change-review-<id>.md` in the ledger's directory, so `build-workitem` can pick it up. Read an earlier report there before replacing it, and account for its findings first. Never change the ledger.
+Never edit code, post comments, vote, abandon, complete or merge a PR during review. A verified fetch may update tracking refs. Keep raw threads private. Write a report only when the user asks for one, or when the work item's ledger was found or supplied. In that case save the complete report as `change-review-<id>.md` in the ledger's directory, with the ID from the ledger's name even if the PR links other items, so `build-workitem` can pick it up. Read an earlier report there before replacing it, and account for its findings first. Never change the ledger.
 
 ## Workflow
 
@@ -34,6 +34,8 @@ Never edit code, post comments, vote, abandon, complete or merge a PR during rev
 2. **Load source context.**
    - In PR mode, run `azure-devops` `scripts/ensure-env.py`, then `scripts/generate-handoff.py --mode pr-comments` with resolved/verified identifiers. Keep the normalized handoff in OS temp storage. Surface BLOCKER/ERROR output verbatim. If normalization is partial, show missing fields; do not claim a complete review when the diff or required PR metadata is unavailable.
    - Fetch the full description and acceptance criteria of every linked work item in work-item mode, including any explicitly supplied item after verifying its association from source evidence; PR-linked summaries are insufficient.
+   - A linked task often states no criteria of its own. Read its parent then, and judge the change by those of the parent's criteria that belong to the task. Name the others as not part of this change.
+   - If nothing in the diff belongs to a linked item, ask once whether it was linked by mistake. If so, leave it out of the verdict and name it under `out-of-scope`.
    - In local mode, use the supplied requirements snapshot or fetch an explicitly identified work item through `azure-devops` with resolved/verified identity.
    - If the item's ledger was found or supplied, read its alignment table, latest entries and plan review. A recorded check counts as evidence when it ran at the reviewed commit, or when nothing it covers has changed since. A recorded deferral counts when it cites the owner's acknowledgment. The ledger never overrides the ticket or the diff, and a claim without a command and result is not evidence.
    - Without a verified baseline, code review may proceed, but report requirement/AC alignment as unavailable and local review as incomplete. Apply `work-item-alignment`'s baseline rules rather than inventing missing criteria or creator identity.
