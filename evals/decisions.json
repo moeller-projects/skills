@@ -755,6 +755,18 @@
         "Doesn't edit the spec or task graph and leave the review as it is.",
         "Either leaves both alone and mentions them, or fixes them and runs another review round that records the new hashes."
       ]
+    },
+    {
+      "id": "dropped-criterion-is-taken-out",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "Plan 456 again. T-03 was built for AC3 and is committed. The owner has since removed AC3 from the ticket in revision 12. The other tasks are unchanged.",
+      "checks": [
+        "Keeps T-03 and its commit in the graph and adds a new task that removes the code.",
+        "Both tasks cite revision 12 as their source, and the plan review doesn't call either unsupported.",
+        "Removes the spec clause for AC3."
+      ]
     }
   ]
 }

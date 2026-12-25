@@ -33,6 +33,6 @@ A task that waited on another work item is free only when that item's code is in
 
 When an open question has been answered, record the answer and who gave it. Update the affected clauses and tasks, and take those tasks out of `blocked_tasks`. If the owner chose to defer the requirement, cite that, mark it `deferred` in the review, list it under OUT and remove its spec clauses and open tasks. Otherwise the archive would describe behavior that doesn't exist. If that empties an OpenSpec change this workflow created, delete the change and record it. Then review the complete plan again.
 
-If tasks are already built, keep them and their commits. Add a new task for changed behavior instead of reopening a finished one.
+If tasks are already built, keep them and their commits. Add a new task for changed behavior instead of reopening a finished one. If the ticket dropped a requirement that is already built, add a task that takes the code out. Both tasks then cite the ticket revision that dropped it as their source, for example `456 rev 12, AC3 removed`.
 
 Append a new entry even if a blocker interrupted planning.
