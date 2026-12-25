@@ -12,7 +12,7 @@ Planning ends with a complete, unimplemented change. `build-workitem` applies, v
 | The user asked for freeform and repository policy allows it | Freeform |
 | OpenSpec is available | OpenSpec |
 | Configuration is malformed, a declared store is unresolved or the root is ambiguous | Blocked. Report what you found. |
-| A planning root exists, such as `openspec/` with `specs/` or `changes/`, but the CLI is unusable | Ask. Offer to wait while the user makes the CLI available (recommended), write the files with the offline format in `spec-writing`, or use freeform for this item. |
+| A planning root exists, such as `openspec/` with `specs/` or `changes/`, but the CLI is unusable | Ask. Offer to wait while the user makes the CLI available (recommended), write the files with the offline format in `spec-writing`, or use freeform for this item. Say that the offline format still needs the CLI later, to validate and archive the change before publication. |
 | The user or repository policy requires OpenSpec, but there is no planning root | Ask about setup, another store or a permitted fallback. |
 | Anything else | Freeform |
 

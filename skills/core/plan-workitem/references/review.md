@@ -21,7 +21,7 @@ Give the reviewer the absolute workspace path, the base commit, the artifact pat
 5. Follow "Checking a finished plan" in `mvp-scope` for the spec, OpenSpec files and task graph. Tracing to a requirement isn't enough, because a traced item can still be too complex. A `trim` result is a blocker. An entry under `missing` is `unhandled`, unless its row is already `open` or `deferred`. An open proposal to the owner blocks nothing, and the requirement stays in the plan until the owner agrees.
 6. Compare your list with the ledger's alignment table. A difference is a finding.
 7. Check the spec and task graph against the validation checklists in `spec-writing` and `task-planning`. Check that each task which consumes an interface agrees with the task that produces it, and that any OpenSpec checklist matches the graph's tasks for that change.
-8. For an OpenSpec change, run `openspec validate <name> --strict` last in every round, after any fix, with the same `--store <id>` if the change lives in a store. A failure is a blocker. If the CLI is unavailable because the user chose the offline format, record `not run` with that reason. It doesn't fail the review, but report it as a gap.
+8. For an OpenSpec change, run `openspec validate <name> --strict` last in every round, after any fix, with the same `--store <id>` if the change lives in a store. A failure is a blocker. If the CLI is unavailable because the user chose the offline format, record `not run` with that reason. It doesn't fail the review, but report it as a gap. Tell the user that `build-workitem` needs the CLI to archive the change, and that the item can't be published before that.
 
 Each finding needs an ID, a file location and a concrete example of what would go wrong. It is a blocker if following the plan would build the wrong behavior or leave a criterion untestable. An `unhandled` or `unsupported` row is always a blocker. Anything else is minor.
 
@@ -29,7 +29,7 @@ Each finding needs an ID, a file location and a concrete example of what would g
 
 | Verdict | Condition |
 | --- | --- |
-| `pass` | Every row is `covered` or `deferred`, `mvp-scope` returns `minimal`, any OpenSpec change validates, and no blocker is open. |
+| `pass` | Every row is `covered` or `deferred`, `mvp-scope` returns `minimal`, any OpenSpec change validates or uses the offline exception in step 8, and no blocker is open. |
 | `partial` | As for `pass`, but at least one row is `open`. |
 | `fail` | Anything else. |
 

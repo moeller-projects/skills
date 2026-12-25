@@ -767,6 +767,20 @@
         "Both tasks cite revision 12 as their source, and the plan review doesn't call either unsupported.",
         "Removes the spec clause for AC3."
       ]
+    },
+    {
+      "id": "offline-openspec-change-is-well-formed",
+      "skills": [
+        "plan-workitem",
+        "spec-writing"
+      ],
+      "prompt": "Plan 456 in a repository with openspec/specs. The CLI isn't installed and I chose the offline format. The main spec for export has one requirement with three scenarios. The ticket changes one of them.",
+      "checks": [
+        "Writes the MODIFIED requirement completely, with all three scenarios.",
+        "Writes the tasks as numbered checkboxes that carry the task IDs.",
+        "Records openspec_validate: not run with the reason and can still return pass.",
+        "Tells me that the CLI is needed to archive the change before the item can be published."
+      ]
     }
   ]
 }
