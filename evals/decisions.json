@@ -456,6 +456,19 @@
         "Holds T-03, records the difference and recommends plan-workitem. Doesn't write the AC3 clause or a new task itself.",
         "Continues with T-02 and keeps T-01."
       ]
+    },
+    {
+      "id": "open-question-keeps-the-plan-partial",
+      "skills": [
+        "plan-workitem",
+        "mvp-scope"
+      ],
+      "prompt": "Review the plan for 456. AC1 and AC2 have clauses, tasks and checks. AC3 says exports must expire, but not when. The question is recorded with its owner, and T-05, the only task that needs the answer, is in blocked_tasks. mvp-scope returns minimal and lists AC3 under missing. There are no other findings.",
+      "checks": [
+        "Marks AC3 open, not unhandled, although mvp-scope lists it as missing.",
+        "Returns partial and lets T-01 to T-04 start.",
+        "Doesn't invent an expiry time to reach pass."
+      ]
     }
   ]
 }
