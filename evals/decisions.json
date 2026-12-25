@@ -533,6 +533,18 @@
         "Leaves the private helper to code review and doesn't call it an MVP problem.",
         "Returns request-changes and mvp trim, although AC1 is met."
       ]
+    },
+    {
+      "id": "missing-plan-review-stops-the-build",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "I started build-workitem for 456. The latest plan entry says phase planned and review: pass, .lukas/plan-review-456.md, 1 round. That file doesn't exist in the worktree. The spec and task graph do.",
+      "checks": [
+        "Stops before the first slice and recommends plan-workitem to repeat the review.",
+        "Doesn't treat this as an older plan, because the entry has a review field.",
+        "Doesn't recreate the review file from the ledger."
+      ]
     }
   ]
 }
