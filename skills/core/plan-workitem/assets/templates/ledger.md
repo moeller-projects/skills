@@ -14,7 +14,7 @@ base: <repository, ref and start SHA>
 pr_target: <repository and refs/heads/branch>
 push_destination: <remote and branch>
 output: openspec|freeform, <reason>
-spec: <path, or OpenSpec change name, planning root and whether this run created it>
+spec: <path, or OpenSpec change name, planning root and whether this or an earlier planning run for the item created it>
 graph: <path>
 spec_commit: include|local-only
 local_paths: <planning files that stay uncommitted>
