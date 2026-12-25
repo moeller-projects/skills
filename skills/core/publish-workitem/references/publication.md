@@ -20,6 +20,7 @@ Before the single publication approval, automatically verify current source/targ
 
 - Work item, verified source repository, current local HEAD SHA, and the destination and present commit that the check printed.
 - Outgoing commits and whole-branch diff against the recorded PR target, including any commits not produced by this workflow. Unrelated commits must be resolved before publication; never silently publish them.
+- Whether the branch still merges cleanly. Fetch the target and run `git merge-tree --write-tree --name-only --no-messages <target ref> <approved-sha>`. Exit code 0 means that it does. After a conflict the files follow the tree ID in the first line. With only an error, or a Git version before 2.38, say that this wasn't checked. A conflict doesn't block a draft, but the user should know it before they approve.
 - Base repository and actual target branch, draft state, PR title/body, and work-item-link action.
 - Tests, restore, and build actually run, known failures, unrun verification, and review verdicts.
 - Requirement/criterion fulfillment, current source freshness, and owner-acknowledgment evidence from `work-item-alignment`.
