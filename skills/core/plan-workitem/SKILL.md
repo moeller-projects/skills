@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Plan Work Item
-  version: "1.2.0"
+  version: "1.3.0"
   summary: "Fetch and reconcile a work item, select a workspace, then write the spec, task graph and ledger."
   invocation: user
 ---
