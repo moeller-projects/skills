@@ -1,4 +1,8 @@
-"""Read the Git push destination and fail unless it and HEAD match the approved SHA."""
+"""Read the Git push destination and fail unless it and HEAD match the approved SHA.
+
+With --before-push, check HEAD and the destination without expecting the commit
+there yet. Prints where the push would go and what the branch holds now.
+"""
 import argparse
 import re
 import subprocess
@@ -11,7 +15,15 @@ def git(*args):
 
 
 def stop(reason):
-    sys.exit(f"Push not confirmed: {reason}. Stop before PR writes.")
+    sys.exit(f"Push not confirmed: {reason}. Stop before {'the push' if '--before-push' in sys.argv else 'PR writes'}.")
+
+
+def without_credentials(url):
+    """Return a destination that is safe to show."""
+    if "://" not in url:
+        return url
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc.rpartition('@')[2]}{parts.path}"
 
 
 def may_hold_credentials(url):
@@ -27,6 +39,7 @@ def main():
     parser.add_argument("remote", help="configured remote name")
     parser.add_argument("branch", help="destination branch without refs/heads/")
     parser.add_argument("sha", help="full approved commit ID")
+    parser.add_argument("--before-push", action="store_true", help="check the destination before asking for approval and before pushing")
     args = parser.parse_args()
     ref = "refs/heads/" + args.branch
     if not re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", args.sha):
@@ -55,6 +68,10 @@ def main():
         result = git("ls-remote", "--refs", "--", destination, ref)
     except (OSError, ValueError, subprocess.SubprocessError):
         stop("Git could not read the branch or destination")
+    if args.before_push:
+        print(f"destination: {without_credentials(urls[0])} {ref}")
+        print(f"holds now: {result.split()[0] if result else 'nothing, the branch is new'}")
+        return
     if not result:
         stop("the branch doesn't exist at the destination")
     if result != f"{args.sha}\t{ref}":

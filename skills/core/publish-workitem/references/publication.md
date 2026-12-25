@@ -14,9 +14,9 @@ python scripts/create-pull-request.py --organization <org> --project <project> -
 
 ## Publication action plan
 
-Before the single publication approval, automatically verify current source/target identity, remote state, and lifecycle phase. Show:
+Before the single publication approval, automatically verify current source/target identity, remote state, and lifecycle phase. Run `scripts/verify-push.py <remote> <branch> <approved-sha> --before-push` and stop if it fails. Show:
 
-- Work item, verified source repository, explicit push remote/destination branch, and current local HEAD SHA.
+- Work item, verified source repository, current local HEAD SHA, and the destination and present commit that the check printed.
 - Outgoing commits and whole-branch diff against the recorded PR target, including any commits not produced by this workflow. Unrelated commits must be resolved before publication; never silently publish them.
 - Base repository and actual target branch, draft state, PR title/body, and work-item-link action.
 - Tests, restore, and build actually run, known failures, unrun verification, and review verdicts.
@@ -30,7 +30,13 @@ Never silently publish with observed failing checks or unresolved critical/impor
 ## Push and PR creation
 
 1. Query existing PRs for the exact source repository/branch and target with complete pagination. Only a complete lookup with no matching PR establishes absence. Verify and reuse one matching active PR; never duplicate it. Ask about unresolved multiple matches, conflicting targets, or completed/abandoned-PR branch reuse; a decision does not itself authorize reopening/writing.
-2. Recheck HEAD and remote branch immediately before the granted push. On first publication, push the named work branch to the explicit verified remote and establish its upstream. Later pushes still name that destination explicitly. Never force. Rejection/divergence stops the action; use `git-planning` for recovery without auto-rebase/merge.
+2. Repeat the `--before-push` check immediately before the granted push. If the output differs from the approved preview, don't push. Then run exactly this command, on first and later publications. It sends one commit to one branch, whatever the Git config says about tags, submodules or refspecs.
+
+   ```text
+   git push --no-follow-tags --recurse-submodules=check <remote> <approved-sha>:refs/heads/<branch>
+   ```
+
+   Never force. Rejection/divergence stops the action; use `git-planning` for recovery without auto-rebase/merge.
 3. Run the push verification helper from the entrypoint. Push success alone is insufficient evidence that the selected destination is correct.
 4. Create only the approved draft and work-item link. Pass each argument as data. Never concatenate ticket text into shell source. Keep credentials out of previews. Do not enable auto-completion, source branch deletion, votes or work-item transitions.
 5. Leave an existing matching PR's readiness state unchanged. Execute body/link updates only under their separately recorded actions from the combined publication preview; do not ask again for unchanged grants. Matching metadata/link needs no write. Never change reviewers, policies, or target as a reuse side effect.

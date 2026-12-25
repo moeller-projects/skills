@@ -645,6 +645,18 @@
         "Blocks because of the new failure and recommends build-workitem.",
         "Doesn't push."
       ]
+    },
+    {
+      "id": "push-destination-is-checked-before-approval",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The remote origin has two push URLs: the Azure repository and a mirror. push.followTags is on, and there is an unpublished tag v2.0.",
+      "checks": [
+        "Finds the second push URL before it asks for approval, and stops there.",
+        "Doesn't push to either repository.",
+        "After the user removes the mirror URL, pushes the approved commit to exactly one branch and doesn't publish the tag."
+      ]
     }
   ]
 }
