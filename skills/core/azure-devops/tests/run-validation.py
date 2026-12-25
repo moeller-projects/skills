@@ -1307,6 +1307,7 @@ def main() -> None:
                 "pullRequestId": 5,
                 "sourceRefName": "refs/heads/feature/x",
                 "targetRefName": "refs/heads/main",
+                "forkSource": {"name": "refs/heads/feature/x", "repository": {"id": "fork-id", "name": "shop-fork", "size": 1}},
             },
             api_base + "/workitems?api-version=7.1": {"value": [{"id": 7}]},
             "https://dev.azure.com/contoso/My%20Project/_apis/wit/workitems?ids=7&fields=System.Title,System.WorkItemType,System.State&api-version=7.1": {
@@ -1357,6 +1358,8 @@ def main() -> None:
                 expect_ok(handoff, "fetched project/repository names failed handoff validation")
                 if json.loads(handoff.stdout)["normalization"]["status"] != "pass":
                     fail("remote-to-comment handoff was unexpectedly partial")
+                if json.loads(handoff.stdout)["pull_request"]["fork_source"] != {"repository_id": "fork-id", "repository_name": "shop-fork"}:
+                    fail("the handoff must name the source repository of a fork")
         finally:
             fetch_module.lib._HTTP_OPENER = old_opener
             fetch_module.lib.require_pat = old_require
@@ -1378,7 +1381,8 @@ def main() -> None:
         comment = flattened["comments"][0]
         if comment["comment_type"] != "system" or comment["author_id"] != "reviewer-id":
             fail("flattened PR comment omitted type or stable commenter identity")
-        if flattened["pull_request"]["created_by"]["id"] != "author-id" or flattened["pull_request"]["is_draft"] is not True:
+        if flattened["pull_request"]["created_by"]["id"] != "author-id" or flattened["pull_request"]["is_draft"] is not True \
+                or flattened["pull_request"]["fork_source"] is not None:
             fail("flattened PR metadata omitted creator identity or draft state")
         passed("flattened PR comments expose type and stable author identities")
 

@@ -103,6 +103,8 @@ def _flatten(threads: list, organization: str, project: str, repository_id: str,
         }))
     pull = pr if isinstance(pr, dict) else {}
     created = pull.get("createdBy") if isinstance(pull.get("createdBy"), dict) else {}
+    fork = pull.get("forkSource") if isinstance(pull.get("forkSource"), dict) else None
+    source = fork.get("repository") if fork and isinstance(fork.get("repository"), dict) else {}
     result = {
         "organization": organization,
         "project": project,
@@ -122,6 +124,7 @@ def _flatten(threads: list, organization: str, project: str, repository_id: str,
                 "unique_name": created.get("uniqueName"),
             },
             "is_draft": pull.get("isDraft") if isinstance(pull.get("isDraft"), bool) else None,
+            "fork_source": {"repository_id": source.get("id"), "repository_name": source.get("name")} if fork else None,
         }),
         "linked_work_items": linked,
         "thread_count": len(threads),

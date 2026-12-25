@@ -23,6 +23,7 @@
 ## PR Metadata Fields
 
 - Include `pull_request.source_branch` and `pull_request.target_branch` from the PR details payload.
+- Include `pull_request.fork_source` from `forkSource.repository` with its ID and name, or `null` for a PR within one repository.
 - Include `linked_work_items` entries with each linked work item `id`, `title`, `type`, `state`, and `url`.
 
 ## Text Handling

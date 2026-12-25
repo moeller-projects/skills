@@ -54,7 +54,8 @@
       "display_name": null,
       "unique_name": null
     },
-    "is_draft": null
+    "is_draft": null,
+    "fork_source": null
   },
   "linked_work_items": []
 }
