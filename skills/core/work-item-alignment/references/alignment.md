@@ -133,9 +133,10 @@ separate permission.
   available: `met` requires evidence for the entire criterion; `unmet` means a
   confirmed contradiction or missing required behavior; `partial` means only
   part is supported; `unavailable` means the needed source or evidence is absent.
-  Overall `met` requires every requirement and criterion to be met, with no
-  unacknowledged scope delta. One that the owner agreed to defer stays in the
-  table as `deferred` with the source, and doesn't count against overall `met`.
+  An overall value is the worst of its rows, in the order `unmet`, `partial`,
+  `unavailable`, `met`. Overall `met` also requires that no scope delta is
+  unacknowledged. A row that the owner agreed to defer is `deferred`, with the
+  source, and doesn't count for the overall value.
   Missing evidence is not itself proof of a defect.
 - Recheck the table and reverse scope mapping after new requirements, code/spec
   changes, final review fixes, or OpenSpec sync/archive diffs. Invalidate affected
