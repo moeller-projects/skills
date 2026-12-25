@@ -35,4 +35,6 @@ Each finding needs an ID, a file location and a concrete example of what would g
 
 Write the result to `.lukas/plan-review-<id>.md` from `assets/templates/plan-review.md` after every round, including a failed one. List every row, never a sample. Replace the previous round's result. The ledger keeps the history.
 
+After the last round, change no file listed under `artifacts`. The build compares their hashes and would refuse the plan. If a change is unavoidable, run another round.
+
 On `fail`, fix the plan and review the changed parts again, for up to three rounds. Never fix a gap by rewording the review or the requirement. If the third round fails, record `phase: blocked` and give the user the open findings.
