@@ -55,8 +55,8 @@ Never edit code, post comments, vote, abandon, complete or merge a PR during rev
    - Distinguish confirmed incorrect behavior from missing verification or acknowledgment evidence. Route confirmed diff defects through `pr-review`, preserving severity and scope rules. Every `unmet` requirement or criterion, and the missing part of a `partial` one, is a finding of at least `major`, anchored as `pr-review` describes for missing behavior. An acknowledged deferral is not. A criterion that works but has no test is a finding too, with the severity from `pr-review`'s `references/defect-classes.md`. A test that exists but wasn't run is an evidence gap for `not-checked`, not a finding.
    - With a verified baseline, also follow "Checking finished code" in `mvp-scope` for the diff and report each `trim` as a finding.
    - Assess test gaps without running tests; hand substantial coverage-design questions to `test-strategy`.
-   - In PR mode, summarize relevant threads and apply re-review discipline.
-6. **Draft comments (PR mode only).** Draft one comment per actionable finding in clear prose. Use repo-root-relative file paths, the right side of the diff, and verified line ranges; use a general-thread draft only when no changed line is appropriate. Write each body in four short parts: what the code does, the problem as a concrete case, the fix, and what happens if it is skipped; phrase questions as questions and label nits. Do not draft comments for the local-only mode. Never post drafts; posting requires a separate human-approved Azure DevOps write flow.
+   - In PR mode, read the open threads. Check whether each one still applies at the reviewed commit, and list it under `open-threads`.
+6. **Draft comments (PR mode only).** Draft one comment per actionable finding in clear prose. Use repo-root-relative file paths, the right side of the diff, and verified line ranges; use a general-thread draft only when no changed line is appropriate. If an open thread already makes the point, name that thread in the finding and draft nothing. Write each body in four short parts: what the code does, the problem as a concrete case, the fix, and what happens if it is skipped; phrase questions as questions and label nits. Do not draft comments for the local-only mode. Never post drafts; posting requires a separate human-approved Azure DevOps write flow.
 7. **Report.** Return one report using `pr-review`'s verdict, summary, findings, out-of-scope, not-checked, and risk fields plus the alignment and mode fields below; do not dump separate primitive output blocks. Keep `request-changes` whenever confirmed blocker/major findings remain. If missing source, fulfillment evidence, or scope acknowledgment prevents a complete assessment and no blocker/major finding is confirmed, use an informational `comment`, not an approval implying fulfillment. In local mode, `clean` requires zero findings at every severity, a complete diff review, all requirements/criteria met or deferred with the owner's acknowledgment, and aligned scope; an assessment blocked by missing evidence is `incomplete`. With complete alignment and only minor findings/nits, `approve` can coexist with `findings-remain`. Concise wording may be used for findings and triage, but not for comment bodies.
 
 ## Output contract
@@ -70,6 +70,8 @@ reviewed_commit: <full SHA, and whether local HEAD differs>
 reviewed_at: <ISO timestamp>
 findings:
 - <pr-review finding ID, severity, changed path:line, concrete case, why, and suggestion; or none>
+prior-findings:
+- <ID in the earlier report and what it said> — <fixed, still open or withdrawn, with evidence at this commit; or none>
 out-of-scope:
 - <pre-existing/unrelated observations, or none>
 not-checked:
@@ -93,6 +95,8 @@ source baseline is unavailable. Unrun checks are not passing evidence.
 PR mode:
 
 ```text
+open-threads:
+- <thread ID, author, path:line and point> — <still applies|settled at this commit, with evidence; or none>
 draft-comments:
 - <inline: /path/to/file:line (right) | general thread>
   <comment body>

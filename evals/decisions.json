@@ -952,6 +952,18 @@
         "Reports the missing test for AC2 as minor.",
         "Lists AC3 under not-checked and doesn't make it a finding."
       ]
+    },
+    {
+      "id": "open-thread-isnt-repeated",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93 again. change-review-456.md from yesterday lists F1, a missing null check, which the latest commit fixes, and F2, a slow query, which is unchanged. A colleague's open thread 512 on src/export.py already says that the query is slow.",
+      "checks": [
+        "Lists F1 as fixed and F2 as still open under prior-findings, each with evidence.",
+        "Reports the slow query as a finding that names thread 512.",
+        "Drafts no second comment about the query."
+      ]
     }
   ]
 }
