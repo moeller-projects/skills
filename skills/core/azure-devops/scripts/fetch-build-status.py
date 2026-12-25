@@ -8,7 +8,8 @@ Side effects: Read-only Azure DevOps API requests. The PAT needs Build: Read and
 Requires Python 3.9+, standard library only. Run with: python scripts/fetch-build-status.py
 
 A PR build runs on the merge of source and target. Its own version is therefore the merge
-commit, and the reviewed commit is a parent of it.
+commit, and the reviewed commit is a parent of it. Any other build must have built the
+reviewed commit itself, because a later commit on the branch has it as a parent too.
 """
 from __future__ import annotations
 
@@ -66,8 +67,9 @@ def main() -> int:
     if pull.get("pullRequestId") != number or not repository.get("id"):
         lib.emit_error("PARSE_FAILED", "parse", "The response isn't the requested pull request.", "Check the identifiers.")
 
+    merge_branch = f"refs/pull/{number}/merge"
     builds, truncated = {}, False
-    for branch in (f"refs/pull/{number}/merge", pull.get("sourceRefName")):
+    for branch in (merge_branch, pull.get("sourceRefName")):
         if not branch:
             continue
         query = urlencode({"repositoryId": repository["id"], "repositoryType": "TfsGit", "branchName": branch,
@@ -80,7 +82,7 @@ def main() -> int:
 
     def ran_for_commit(build: dict) -> bool:
         built = str(build.get("sourceVersion") or "").lower()
-        if built == commit or not SHA.fullmatch(built):
+        if built == commit or build.get("sourceBranch") != merge_branch or not SHA.fullmatch(built):
             return built == commit
         if built not in parents:
             parents[built] = commit in (get(f"{git}/commits/{built}?{version}", "commit").get("parents") or [])

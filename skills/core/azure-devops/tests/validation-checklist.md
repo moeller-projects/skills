@@ -16,7 +16,7 @@
 - [ ] Write actions default to dry-run.
 - [ ] Write execution requires `--confirm`.
 - [ ] A PR description edited since the preview is never overwritten.
-- [ ] A build counts for a PR commit only if it built that commit or its merge into the target.
+- [ ] A build counts for a PR commit only if it built that commit or its merge into the target. A build of a later commit on the source branch doesn't count.
 - [ ] GET retries do not replay writes; ambiguous write failures provide unknown-outcome recovery.
 - [ ] Literal current PAT and supported plain/bearer PAT forms are recursively redacted from emitted fields.
 - [ ] Work-item comments follow continuation tokens and retain all pages.

@@ -242,7 +242,8 @@ def check_build_status() -> None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     sha = {name: name * 40 for name in "abcdef"}
-    merges = {sha["c"]: [sha["f"], sha["a"]], sha["d"]: [sha["f"], sha["b"]]}
+    # c and d merge a and b into the target. b follows a on the source branch, so a is its parent too.
+    merges = {sha["c"]: [sha["f"], sha["a"]], sha["d"]: [sha["f"], sha["b"]], sha["b"]: [sha["a"]]}
 
     def build(number, pipeline, version, result):
         return {"id": number, "definition": {"id": pipeline, "name": f"p{pipeline}"}, "status": "completed", "result": result,
@@ -250,7 +251,10 @@ def check_build_status() -> None:
 
     branches = {"refs/pull/12/merge": [build(1, 1, sha["d"], "failed"), build(2, 1, sha["c"], "failed"), build(4, 1, sha["c"], "succeeded"),
                                        build(5, 3, sha["e"], "succeeded")],
-                "refs/heads/feat/a": [build(3, 2, sha["a"], "partiallySucceeded")]}
+                "refs/heads/feat/a": [build(3, 2, sha["a"], "partiallySucceeded"), build(6, 2, sha["b"], "succeeded")]}
+    for name, found in branches.items():
+        for item in found:
+            item["sourceBranch"] = name
     denied, urls = None, []
 
     def fake_get(url, **_):
