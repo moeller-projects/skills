@@ -9,7 +9,7 @@ When input arrives as an azure-devops handoff JSON rather than freeform text, ap
 - Reject the input if the JSON is malformed or if `producer` is not `azure-devops`.
 - Require a nonempty `work_item.title` and `work_item.description`. For a Bug with an empty description, use its nonempty `work_item.repro_steps` as the description.
 - Treat `pr_comments` as review context only — never promote a PR comment into a functional requirement.
-- Never invent requirements that are not supported by the handoff or direct input. If the item has no acceptance criteria, follow `work-item-alignment` for derived checks and list the gap.
+- Never invent requirements that are not supported by the handoff or direct input; if acceptance criteria are missing, leave the AC section incomplete and list the gap as an open question.
 - Check available sources for missing facts. Record unavailable fields as gaps and take unresolved scope or policy decisions to the user.
 - Use `work-item-alignment` for the authoritative baseline, source freshness, scope-owner acknowledgment, and bidirectional mapping; fold that evidence into the spec/report.
 

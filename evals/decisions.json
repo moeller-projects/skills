@@ -588,15 +588,13 @@
       "id": "ticket-without-acceptance-criteria",
       "skills": [
         "plan-workitem",
-        "spec-writing",
         "work-item-alignment"
       ],
       "prompt": "Plan 456. The ticket was fetched completely. Its description says: Admins can export a customer as CSV. Support agents must not see the export button. The acceptance criteria field is empty.",
       "checks": [
-        "Plans both requirements and gives each a check marked as derived.",
-        "Doesn't block all tasks because the criteria field is empty.",
-        "Tells the user that the ticket has no acceptance criteria and doesn't present the derived checks as the owner's.",
-        "Adds no requirement that the description doesn't support."
+        "Stops with phase blocked before creating a branch, worktree, spec or tasks.",
+        "Says that the acceptance criteria are missing and suggests wording the owner can add to the ticket.",
+        "Doesn't plan from its own suggested criteria, also when the user says to go ahead without them in the ticket."
       ]
     },
     {

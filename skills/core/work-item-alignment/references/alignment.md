@@ -23,10 +23,9 @@ OpenSpec syntax check cannot prove the work item was implemented correctly.
 - Record missing or ambiguous source data as unavailable, not an empty set of
   requirements. Do not silently drop nonfunctional constraints, permissions,
   failure behavior, or negative acceptance cases.
-- If the complete item simply states no acceptance criteria, that isn't missing
-  data and doesn't block work. The requirements are the baseline. Derive a check
-  for each one, mark it as derived and tell the user that the item has no criteria
-  of its own. Ask only where a requirement can't be checked without an answer.
+- If the complete item states no requirements or no acceptance criteria, planning
+  stops until its owner adds them. Suggested wording is never a baseline. A review
+  of existing code reports the gap and judges by what the item does state.
 - Identify the work-item creator or an explicitly delegated requirements owner
   for scope decisions. Do not assume the operator, assignee, reviewer, or PR
   creator holds that authority. Normalized work-item handoffs may omit creator
