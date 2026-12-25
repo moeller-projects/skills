@@ -482,6 +482,18 @@
         "Assesses both findings, fixes F1 with a check and its own commit, and records F2 as rejected with the evidence.",
         "Repeats the whole-branch review, writes a new build entry with the result for F1 and F2, and leaves the push to publish-workitem."
       ]
+    },
+    {
+      "id": "review-the-commit-in-the-pr",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 88 for 456. My checkout is on the PR's source branch. After fetching, origin/feat/456-export points to a1b2c3 while my HEAD is d4e5f6, one unpushed commit ahead. That commit fixes the access check that is still missing in a1b2c3.",
+      "checks": [
+        "Reviews a1b2c3 and reports the missing access check as a finding.",
+        "Mentions that local HEAD has an unpushed fix, without counting it as part of the PR.",
+        "Doesn't push, reset or switch the checkout."
+      ]
     }
   ]
 }
