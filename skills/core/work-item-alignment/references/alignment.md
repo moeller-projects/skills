@@ -121,7 +121,8 @@ separate permission.
   confirmed contradiction or missing required behavior; `partial` means only
   part is supported; `unavailable` means the needed source or evidence is absent.
   Overall `met` requires every requirement and criterion to be met, with no
-  unacknowledged scope delta. Missing evidence is not itself proof of a defect.
+  unacknowledged scope delta. One that the owner agreed to defer stays in the
+  table as `deferred` with the source, and doesn't count against overall `met`. Missing evidence is not itself proof of a defect.
 - Recheck the table and reverse scope mapping after new requirements, code/spec
   changes, final review fixes, or OpenSpec sync/archive diffs. Invalidate affected
   evidence and approvals; preserve unchanged rows only while their evidence
