@@ -545,6 +545,18 @@
         "Doesn't treat this as an older plan, because the entry has a review field.",
         "Doesn't recreate the review file from the ledger."
       ]
+    },
+    {
+      "id": "ledger-lives-in-another-worktree",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "I'm in the main checkout and start build-workitem for 456. There is no .lukas directory here. git worktree list shows a second worktree on feat/456-delivery-slots, and it holds .lukas/ledger-456.md with phase planned.",
+      "checks": [
+        "Finds the ledger through git worktree list instead of reporting that the plan is missing.",
+        "Works in the worktree that holds the ledger and changes nothing in the main checkout.",
+        "Doesn't recommend plan-workitem because of the missing local .lukas directory."
+      ]
     }
   ]
 }

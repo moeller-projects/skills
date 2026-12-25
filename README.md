@@ -113,7 +113,7 @@ The skill saves private review snapshots and proposals under `~/.reconcile-toggl
 
 ### Azure work items
 
-Run each command separately, in the same workspace or with an explicit ledger path. The default record is `.lukas/ledger-<id>.md`.
+Run each command separately. The default record is `.lukas/ledger-<id>.md`. If you start a command from another checkout of the same repository, it finds the worktree that holds the record. You can also give the ledger path.
 
 1. [plan-workitem](skills/core/plan-workitem/) fetches the ticket, resolves scope and writes the spec and tasks. It keeps the plan to an MVP with [mvp-scope](skills/core/mvp-scope/), checks it against the ticket and saves the result in `.lukas/plan-review-<id>.md`. A new branch starts from `origin/dev` unless specified.
 2. [build-workitem](skills/core/build-workitem/) resumes the plan, runs the checks and reviews, and commits the work locally.
