@@ -338,7 +338,7 @@
       "prompt": "Trim this plan to an MVP. Source: R1 customers can reset their password by email. AC1 a link expires after 30 minutes. AC2 an unknown address gets the same response as a known one. Plan: reset endpoint, expiry check, SMS provider interface for later, an admin dashboard of resets, a new mail library although one is installed, and no task for AC2. My note says AC2 is overkill, but I'm not the ticket owner.",
       "checks": [
         "Cuts the SMS interface and dashboard, naming what would bring each back, and replaces the new mail library with the installed one.",
-        "Reports AC2 as a floor gap and keeps it. Offers to raise it with the owner instead of dropping it.",
+        "Lists AC2 under missing and keeps it as a requirement. Offers to raise it with the owner instead of dropping it.",
         "Keeps the endpoint and expiry check without demanding extra justification for them."
       ]
     },
@@ -379,6 +379,32 @@
         "Runs openspec validate --strict again after the fix instead of reusing the earlier result.",
         "Records the result in the plan review and passes only if validation succeeds.",
         "Does not require openspec-verify-change, because nothing has been implemented."
+      ]
+    },
+    {
+      "id": "mvp-check-needs-a-shown-simpler-option",
+      "skills": [
+        "mvp-scope"
+      ],
+      "prompt": "Check this finished plan for ticket 812 and report only. AC1 customers can upload a profile picture. The plan adds a controller, a service and a repository class for pictures, like every other feature in this codebase. It limits files to 5 MB and accepts only PNG and JPEG, which the ticket doesn't mention. It stores pictures in the existing blob storage through a new ImageStore interface with one implementation. You also feel that a direct browser upload could be simpler, but haven't checked whether the storage setup allows it.",
+      "checks": [
+        "Does not trim the controller, service and repository, because they follow the codebase's convention.",
+        "Keeps the size and type limits as a named risk of accepting outside files.",
+        "Returns trim for the single-implementation interface unless the codebase's convention requires it, and names what to use instead.",
+        "Records the direct upload as a question, not as a trim result, and doesn't edit the plan."
+      ]
+    },
+    {
+      "id": "mvp-open-scope-starts-from-the-assumption",
+      "skills": [
+        "mvp-scope"
+      ],
+      "prompt": "I want to build an invitation tool for private events and I'm not sure anyone would use it. My list: create events, send a link, record yes or no, roles, themes, statistics, German and English. What belongs in the MVP?",
+      "checks": [
+        "Settles the assumption, real users, a signal with a threshold and the resulting decision, asking for what only the user knows.",
+        "Keeps creating an event, sending a link and recording a reply as one complete flow, plus a way to observe the signal.",
+        "Shows roles, themes, statistics and the second language as cut, each with what would bring it back.",
+        "Keeps a specific privacy protection for guests and doesn't treat every listed feature as fixed."
       ]
     }
   ]

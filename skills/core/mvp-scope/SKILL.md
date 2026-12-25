@@ -1,65 +1,95 @@
 ---
 name: mvp-scope
-description: "Use when cutting a spec, OpenSpec change, design or task plan down to an MVP, or checking one for overengineering, gold-plating or scope creep. Keeps every stated requirement. For code use test-driven-development."
+description: "Use when deciding what a ticket plan, spec, OpenSpec change or product MVP needs and what to leave out, or checking one for overengineering, gold-plating or scope creep. For throwaway experiments use prototype. For code use test-driven-development."
 license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: MVP Scope
   version: "1.0.0"
-  summary: Keep specs, OpenSpec changes and task plans to the smallest version that meets every stated requirement.
+  summary: Decide what a spec, OpenSpec change or task plan needs, pick the simplest way to deliver it and record what was left out.
   invocation: model
 ---
 
 # MVP Scope
 
-An MVP here is the smallest plan that meets every stated requirement. It limits how much you add. It never limits what the source asked for.
+Build the smallest version that does its whole job. Small describes the scope, not the quality. Whatever is in has to work.
+
+## Who decides the scope
+
+- **Fixed scope:** a ticket or settled spec lists what to build. Its requirements and acceptance criteria stay in, and only their owner can drop one. A technical choice the ticket prescribes counts as a requirement. Use the workflow below.
+- **Open scope:** the user is still deciding what to build, and nobody knows yet whether the idea works. Listed features are only candidates. Read `references/open-scope.md` first.
+
+If you can't tell, ask. A work-item plan is fixed scope.
 
 ## Workflow
 
-1. List the floor. This is every source requirement and acceptance criterion, including negative cases, any addition the source owner has acknowledged, and repository policy. Validation at trust boundaries, protection against data loss, security and accessibility belong to it even when the source doesn't mention them.
-2. List what the plan adds. Include requirements, scenarios, capabilities, components, interfaces, dependencies, settings, migrations and tasks.
-3. For each addition, name the floor item that fails without it. Cut the addition if there is none. "We might need it later" and "it's cleaner" don't count.
-4. For each addition you keep, take the first option that meets the floor.
-   1. Use what the codebase already does.
-   2. Use the platform, standard library or an installed dependency.
-   3. Change an existing component.
-   4. Add something new.
-5. When you go past the first workable option, record the simpler one and the floor item it fails. If you can't name that item, use the simpler option.
-6. Record each cut with the event that would bring it back.
+1. List the fixed items with the caller's source IDs. Include negative cases and additions the owner has acknowledged. If a requirement can be read in a small and a large way, look for evidence. If none settles it, record an open question. Don't quietly pick the small reading.
+2. Describe the core flow in one line, from the user's first step to the result they need.
+3. List everything else in the plan, such as components, interfaces, dependencies, settings, stored data, scenarios and tasks. Ask these questions about each one. The first yes keeps it.
+   1. **Requirement:** does a fixed item fail without it?
+   2. **Flow:** does the core flow stop before the result without it?
+   3. **Risk:** does it prevent a specific failure in something that's already in? Name who is harmed and how. Look at access control, privacy, data loss, input from outside and accessibility. "For security" alone isn't a reason.
+   4. **Delivery:** is it needed to ship or check something that's in? Tests, a required migration and its rollback belong here.
+4. Leave everything else out. "We might need it later", "it's cleaner" and "it's best practice" aren't reasons. Record what would bring it back.
+5. For each item that stays, take the first option that works.
+   1. Do a one-off step by hand or with a throwaway script. Recurring manual work needs the owner's agreement.
+   2. Use what the codebase already does.
+   3. Use the platform, standard library or an installed dependency.
+   4. Change an existing component.
+   5. Add something new.
+6. Back each choice with evidence, such as a file path, a documented limit or a source ID. If you go past an option that looks workable, say which kept item it fails. If you can't, use it.
 
-If a source requirement itself looks excessive, keep it in the plan and put the smaller alternative to its owner. Only they can drop it.
+Follow the repository's own conventions, even when a shorter way exists. A layer that every feature in the codebase has isn't overengineering.
 
-## OpenSpec artifacts
+If a fixed item looks excessive, keep it in the plan. Propose the smaller version to its owner and carry on.
+
+## Checking a finished plan
+
+Judge the files themselves. Read the author's cuts and reasons only after making your own list.
+
+Return `trim` only when you can name the item to remove or the simpler option to use, and show that every kept item still works. Taste, naming and a different but equally large design don't count. If you suspect a simpler way but can't show that it works, record it as a question and don't return `trim`.
+
+Report what to change. Don't edit the plan.
+
+## Specs, OpenSpec and tasks
 
 - **Proposal:** list only capabilities whose behavior changes.
-- **Delta specs:** write one requirement per behavior. Give it the scenarios its criteria need, including negative ones. Leave unchanged behavior out.
+- **Spec:** write one requirement per behavior, with the scenarios its criteria need. Leave unchanged behavior out. Put a cut in OUT scope only if a reader would otherwise expect it.
 - **Design:** when the schema makes it optional, skip it unless one of its own conditions applies. Record only decisions that had a real alternative.
-- **Tasks:** drop setup, abstraction and cleanup tasks that no requirement needs. Merge tasks that can't ship alone.
+- **Tasks:** finish the thinnest complete version of the core flow first, then add the remaining requirements. Fold setup into the first task that needs it. Drop abstraction and cleanup that nothing in the plan needs.
 
 Always write the artifacts the schema requires. A short one is fine.
 
 ## Output
 
-Add these fields to the caller's record. When reviewing someone else's plan, report the cuts and don't edit it.
+Add these fields to the caller's record.
 
 ```text
 mvp: minimal|trim
+core_flow: <first step to result>
 kept:
-- <addition> | needed by <floor ID> | simpler option rejected: <option and the floor item it fails>
+- <addition> | requirement|flow|risk|delivery for <ID or item> | simpler option rejected: <option, and the evidence that it fails>
 cut:
-- <addition> | <why nothing needs it> | revisit when <event>
-floor_gaps:
-- <floor item the plan misses, or none>
+- <addition> | use instead: <simpler option, or nothing> | revisit when <event>
+proposals:
+- <smaller version of a fixed item> | <ID> | <owner>
+missing:
+- <fixed item or flow step the plan doesn't deliver, or none>
 ```
 
-List under `kept` only what goes past the first workable option. Return `trim` while the plan still contains an addition that nothing needs or a simpler option would replace. A floor gap is a missing requirement, so report it even when the plan is minimal.
+Under `kept`, list each new component, dependency, stored data and setting, plus anything kept for a risk. Skip the obvious rest. Return `minimal` when nothing is left to trim. `missing` is separate, because a plan can be both minimal and incomplete.
 
 ## Example
 
-The ticket says "Admins can export one customer as CSV. Support agents get a 403." The draft plan has an export service with pluggable formats, a job queue, an export-history table and an admin check.
+Ticket 456 says "AC1: Admins can export a customer as CSV. AC2: Support agents get a 403." The draft has an export service with pluggable formats, a job queue, an export-history table, escaping for cells that start with `=`, and an admin check.
 
-- Keep the admin check and its 403 scenario. The second sentence needs them.
-- Cut pluggable formats. Revisit when a second format is requested.
-- Cut the queue. One customer fits in a normal response. Revisit when bulk export is requested.
-- Cut the history table. No criterion mentions it.
-- Replace the service with an endpoint on the existing customer controller.
+- **Keep** the admin check. AC2 fails without it.
+- **Keep** the cell escaping, although the ticket doesn't mention it. A customer could enter a formula as their name, and it would run when an admin opens the file. That's a risk in AC1.
+- **Cut** pluggable formats. Revisit when someone asks for a second format.
+- **Cut** the queue only after checking the size. If the largest customer has 300 rows and a similar report already returns more in one response, a plain response works. If you can't find the size, make it a question.
+- **Cut** the history table. Revisit when an audit requirement appears.
+- **Replace** the service with an action on the existing customer controller, if other exports are built that way.
+
+## References
+
+- `references/open-scope.md` — read when the user is still deciding what to build, such as the first version of a product or an untested feature idea.
