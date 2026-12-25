@@ -1,11 +1,34 @@
-# OpenSpec selection and initialization
+# Planning with OpenSpec
 
-Resolve the mode before authoring. OpenSpec is available when the CLI is usable and the selected repository or explicitly selected store has an initialized planning root. Read the installed official OpenSpec skill before lifecycle operations when available; otherwise inspect the installed CLI's help for supported commands. Use the project/store checks (`openspec list --json` and the returned `root`); keep selected-root flags such as `--store <id>` on all applicable subsequent commands. CLI installation or an installed skill alone does not establish project availability.
+Planning ends with a complete, unimplemented change. `build-workitem` applies, verifies and archives it.
 
-Default to OpenSpec whenever those checks succeed. Honor explicit freeform output unless repository policy requires OpenSpec. If the repository has no planning root and OpenSpec was neither explicitly requested nor required, use freeform and record the reason. If it has one, such as `openspec/` with `specs/` or `changes/`, but the CLI is unusable, ask the user. Offer to wait while they make the CLI available (recommended), write the change files with the offline format in `spec-writing`, or use freeform for this item. An explicit OpenSpec request or repository requirement instead requires a user decision about the setup, store-selection, or allowed-fallback decision; setup side effects still need their own applicable grant. Malformed configuration, unresolved declared stores, and ambiguous roots are blockers, not permission to silently fall back. Never install the CLI, run `openspec init`, or create a root as a side effect without consent.
+## Choose the output
 
-Inspect existing specs/active changes in the resolved root. Create a focused kebab-case change including the work-item ID where convention permits with `openspec new change <name>`. Then write every planning artifact the schema requires, in the order `openspec status --change <name> --json` reports. Don't start with `skill://openspec-new-change`. It stops after an empty scaffold and waits for the user, so planning would end without a spec. Use it only when repository policy requires it. In that case append `phase: blocked` with the scaffold path and the first missing artifact, and resume from that change when the user continues. Reuse a pre-existing change only with established work-item association and valid selection/authority; ask about unresolved selection, never bulk-adopt active changes. Record ownership before writing.
+1. Run `openspec list --json` and check the returned `root`. OpenSpec is available when the CLI works and the repository, or a store the user chose, has a planning root. An installed CLI or skill alone proves neither. A root whose `source` is `implicit` is only the current directory, not a planning root.
+2. Use the first row that matches and record the reason in the ledger.
 
-Use `spec-writing` only for authoring/serialization. Inspect `openspec status --change <name> --json` and `openspec instructions <artifact> --change <name> --json` for the selected initialized change. Resolved planning-home, change-root, artifact, schema, and template paths are authoritative; do not assume repo-local paths or handcraft artifacts that contradict them. Preserve official workflow stop points and repository gates; this controller adds no routine spec/task approval checkpoints.
+| Situation | Output |
+| --- | --- |
+| The user asked for freeform and repository policy allows it | Freeform |
+| OpenSpec is available | OpenSpec |
+| Configuration is malformed, a declared store is unresolved or the root is ambiguous | Blocked. Report what you found. |
+| A planning root exists, such as `openspec/` with `specs/` or `changes/`, but the CLI is unusable | Ask. Offer to wait while the user makes the CLI available (recommended), write the files with the offline format in `spec-writing`, or use freeform for this item. |
+| The user or repository policy requires OpenSpec, but there is no planning root | Ask about setup, another store or a permitted fallback. |
+| Anything else | Freeform |
 
-The task graph remains the source for task definitions. Derive `tasks.md` one-way using stable task IDs; this is a real task checklist after planning, not an implementation stub. Apply progress may be reflected in checklist markers without making them a second task-definition source. Preserve completed markers only when commits/evidence support them, and leave unexecuted verification unchecked. Reconcile material scope decisions and owner acknowledgment first, then update the graph and derived checklist; renew only affected grants. Never regenerate away externally recorded apply progress without reconciling it.
+Never install the CLI, run `openspec init` or create a planning root without consent.
+
+## Create or reuse the change
+
+1. Read the active changes and existing specs in the chosen root. Pass the same `--store <id>` to every later command if the change lives in a store.
+2. Reuse a change only when it is already tied to this work item. Ask if that is unclear. Never adopt changes in bulk.
+3. Otherwise run `openspec new change <name>`. Use a short kebab-case name with the work-item ID where convention permits. Record in the ledger that this run created it.
+4. Don't start with `skill://openspec-new-change`. It stops after an empty scaffold and waits for the user, so planning would end without a spec. Use it only when repository policy requires it. In that case append `phase: blocked` with the scaffold path and the first missing artifact, and resume from that change when the user continues.
+
+## Write the artifacts
+
+1. Run `openspec status --change <name> --json` for the artifact order and paths, then `openspec instructions <artifact> --change <name> --json` before writing each one. The returned paths and templates win over any assumed layout.
+2. Use `spec-writing` for the content. Write every artifact the schema requires. Follow repository gates, and add no approval step of your own.
+3. Derive `tasks.md` from the task graph with the same task IDs. The graph stays the source for task definitions, so change the graph first and then the checklist.
+4. When resuming, keep a completed marker only if a commit or check supports it. Leave unexecuted checks unticked. Reconcile progress recorded elsewhere before regenerating the checklist.
+5. Run `openspec validate <name> --strict` and fix what it reports. A valid change can still miss a requirement.
