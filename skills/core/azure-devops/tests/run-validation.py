@@ -227,6 +227,74 @@ def check_pull_request_update() -> None:
     passed("PR update changes only the approved description or link and reports the read-back")
 
 
+def check_build_status() -> None:
+    """Only builds of the reviewed commit count, whether they built it or its merge."""
+    import _ado_lib
+    spec = importlib.util.spec_from_file_location("build_status", SCRIPTS_DIR / "fetch-build-status.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sha = {name: name * 40 for name in "abcdef"}
+    merges = {sha["c"]: [sha["f"], sha["a"]], sha["d"]: [sha["f"], sha["b"]]}
+
+    def build(number, pipeline, version, result):
+        return {"id": number, "definition": {"id": pipeline, "name": f"p{pipeline}"}, "status": "completed", "result": result,
+                "sourceVersion": version, "finishTime": f"2026-10-0{number}T00:00:00Z"}
+
+    branches = {"refs/pull/12/merge": [build(1, 1, sha["d"], "failed"), build(2, 1, sha["c"], "failed"), build(4, 1, sha["c"], "succeeded"),
+                                       build(5, 3, sha["e"], "succeeded")],
+                "refs/heads/feat/a": [build(3, 2, sha["a"], "partiallySucceeded")]}
+    denied, urls = None, []
+
+    def fake_get(url, **_):
+        urls.append(url)
+        if denied and denied in url:
+            raise _ado_lib.AdoRequestError("MISSING_AUTH", "fetch", "denied", http_status=403)
+        path, query = urlsplit(url).path, parse_qs(urlsplit(url).query)
+        if path.endswith("/pullRequests/12"):
+            return {"pullRequestId": 12, "sourceRefName": "refs/heads/feat/a", "repository": {"id": "repo-guid"}}
+        if path.endswith("/_apis/build/builds"):
+            if query["repositoryId"] != ["repo-guid"] or query["repositoryType"] != ["TfsGit"]:
+                fail("builds of other repositories must be excluded")
+            return {"value": branches[query["branchName"][0]]}
+        if "/commits/" in path:
+            version = path.rsplit("/", 1)[1]
+            if version not in merges:
+                raise _ado_lib.AdoRequestError("FETCH_FAILED", "fetch", "gone", http_status=404)
+            return {"parents": merges[version]}
+        return {"records": [{"type": "Job", "name": "job", "result": "succeeded"},
+                            {"type": "Task", "name": "Run tests", "result": "succeededWithIssues", "startTime": "2"},
+                            {"type": "Task", "name": "Checkout", "result": "succeeded", "startTime": "1"}]}
+
+    def run(*argv):
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(sys, "argv", ["fetch-build-status.py", "--pull-request-url",
+                                        "https://dev.azure.com/org/My%20Project/_git/repo/pullrequest/12", *argv]), \
+             patch.object(_ado_lib, "http_get_json", fake_get), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = module.main()
+            except SystemExit as exc:
+                code = exc.code
+        return code, json.loads(out.getvalue()) if out.getvalue() else err.getvalue()
+
+    code, report = run("--commit", sha["a"].upper())
+    seen = [(item["id"], item["pipeline"], item["result"]) for item in report["builds"]]
+    if code != 0 or seen != [(4, "p1", "succeeded"), (3, "p2", "partiallySucceeded")]:
+        fail(f"wrong builds for the reviewed commit: {report}")
+    if report["builds"][0]["steps"] != [{"name": "Checkout", "result": "succeeded"}, {"name": "Run tests", "result": "succeededWithIssues"}]:
+        fail(f"build steps are wrong: {report['builds'][0]['steps']}")
+    if any(" " in url or not url.startswith("https://dev.azure.com/org/My%20Project/_apis/") for url in urls):
+        fail("build lookup left the PR's project or sent an unencoded URL")
+    if run("--commit", "1" * 40)[1]["builds"] != []:
+        fail("a commit without a build must give an empty list")
+    if "PARSE_FAILED" not in run("--commit", "abc123")[1]:
+        fail("a short commit ID must be refused")
+    denied = "/_apis/build/"
+    code, message = run("--commit", sha["a"])
+    if code == 0 or "Build: Read" not in message:
+        fail(f"a PAT without build access must be named: {message}")
+    passed("build lookup returns the newest build per pipeline for exactly one commit")
+
+
 def main() -> None:
     for script in [
         "ensure-env.py",
@@ -248,6 +316,7 @@ def main() -> None:
         "resolve-ado-user.py",
         "fetch-work-item.py",
         "fetch-pr-comments.py",
+        "fetch-build-status.py",
         "generate-handoff.py",
     ]:
         if not (SCRIPTS_DIR / script).is_file():
@@ -257,6 +326,7 @@ def main() -> None:
     check_dry_run_goldens()
     check_pull_request_answer()
     check_pull_request_update()
+    check_build_status()
     expect_fail_with(run_script("ensure-env.py"), "MISSING_AUTH", "missing PAT accepted")
     expect_ok(run_script("ensure-env.py", env={**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}), "PAT rejected")
     explicit_url = "https://dev.azure.com/org/My%20Project/_git/repo%20one/pullrequest/123"

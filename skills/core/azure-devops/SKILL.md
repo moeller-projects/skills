@@ -68,6 +68,7 @@ Return the shared handoff on normal reads or the canonical snapshot on targeted 
 - `scripts/parse-pr-url.py` — run when parsing a PR URL without fetching.
 - `scripts/parse-git-remote.py` — read a remote URL from stdin when mapping an Azure DevOps checkout; never pass a credential-bearing URL as an argument.
 - `scripts/find-pull-request.py` — list PRs whose source branch matches the current local branch (GET only).
+- `scripts/fetch-build-status.py` — run to get the newest build of each pipeline, with its steps, for one commit of a PR (GET only).
 - `scripts/validate-handoff.py` — run when validating a handoff JSON contract.
 - `scripts/ensure-env.py` — run before a network operation to check PAT availability.
 - `scripts/format-work-item-mention.py` and `scripts/resolve-ado-user.py` — run when formatting a mention or resolving an Azure DevOps identity.

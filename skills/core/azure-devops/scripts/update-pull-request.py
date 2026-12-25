@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -23,28 +22,6 @@ import _ado_lib as lib
 
 ACTION = "update-pull-request"
 GUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
-
-
-def positive_id(value: str, name: str) -> int:
-    if not re.fullmatch(r"[1-9][0-9]{0,9}", value or "") or int(value) > 2147483647:
-        lib.emit_error("PARSE_FAILED", "parse", f"Invalid {name}.", "Provide a positive integer.")
-    return int(value)
-
-
-def resolve_target(args: argparse.Namespace) -> dict:
-    flags = {"organization": "ADO_ORGANIZATION", "project": "ADO_PROJECT",
-             "repository_id": "ADO_REPOSITORY_ID", "pull_request_id": "ADO_PULL_REQUEST_ID"}
-    if args.pull_request_url is not None:
-        target = lib.parse_pull_request_url(args.pull_request_url)
-        if target is None or any(getattr(args, key) for key in flags):
-            lib.emit_error("PARSE_FAILED", "parse", "Expected one valid PR URL without other target flags.", f"Use {lib.PR_URL_HINT}")
-        return target
-    target = {key: getattr(args, key) or os.environ.get(env, "") for key, env in flags.items()}
-    missing = [key for key, value in target.items() if not value.strip()]
-    if missing:
-        lib.emit_blocker("MISSING_INPUT", missing, "Provide the PR URL or its complete identifiers.")
-    target["pull_request_id"] = positive_id(target["pull_request_id"], "pull request id")
-    return target
 
 
 def get(url: str, label: str, *, raise_errors: bool = False):
@@ -71,7 +48,7 @@ def main() -> int:
     parser.add_argument("--expected-sha256", help="preconditions.expected_sha256 from the approved preview")
     parser.add_argument("--confirm", action="store_true")
     args = parser.parse_args()
-    target = resolve_target(args)
+    target = lib.pull_request_target(args)
     describe = args.description_file is not None
     if describe:
         new = lib.pr_description("", args.description_file)
@@ -80,7 +57,7 @@ def main() -> int:
         if args.confirm and not args.expected_sha256:
             lib.emit_error("PARSE_FAILED", "parse", "--confirm needs --expected-sha256.", "Copy it from the approved preview.")
     else:
-        work_item = positive_id(args.work_item_id, "work item id")
+        work_item = lib.positive_id(args.work_item_id, "work item id")
 
     org, project, repo = (lib.quote_segment(target[key], name=key) for key in ("organization", "project", "repository_id"))
     number = target["pull_request_id"]

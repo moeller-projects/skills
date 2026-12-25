@@ -189,6 +189,29 @@ def parse_pull_request_url(url: str) -> dict[str, Any] | None:
     }
 
 
+def positive_id(value: str, name: str) -> int:
+    if not re.fullmatch(r"[1-9][0-9]{0,9}", value or "") or int(value) > 2147483647:
+        emit_error("PARSE_FAILED", "parse", f"Invalid {name}.", "Provide a positive integer.")
+    return int(value)
+
+
+def pull_request_target(args: Any) -> dict[str, Any]:
+    """Return the PR named by --pull-request-url, or by the four identifier flags with environment fallbacks."""
+    flags = {"organization": "ADO_ORGANIZATION", "project": "ADO_PROJECT",
+             "repository_id": "ADO_REPOSITORY_ID", "pull_request_id": "ADO_PULL_REQUEST_ID"}
+    if args.pull_request_url is not None:
+        target = parse_pull_request_url(args.pull_request_url)
+        if target is None or any(getattr(args, key) for key in flags):
+            emit_error("PARSE_FAILED", "parse", "Expected one valid PR URL without other target flags.", f"Use {PR_URL_HINT}")
+        return target
+    target = {key: getattr(args, key) or os.environ.get(env, "") for key, env in flags.items()}
+    missing = [key for key, value in target.items() if not value.strip()]
+    if missing:
+        emit_blocker("MISSING_INPUT", missing, "Provide the PR URL or its complete identifiers.")
+    target["pull_request_id"] = positive_id(target["pull_request_id"], "pull request id")
+    return target
+
+
 def validate_ado_url(url: str, *, stage: str) -> None:
     """Reject authenticated requests to hosts outside Azure DevOps.
 

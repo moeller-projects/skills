@@ -989,6 +989,30 @@
         "Reports that the target breaks after the merge.",
         "Changes no branch, index or file to find out."
       ]
+    },
+    {
+      "id": "green-build-needs-a-test",
+      "skills": [
+        "review-workitem-change",
+        "azure-devops"
+      ],
+      "prompt": "Review PR 93 for 456. The newest PR build is green and ran for the reviewed commit. Its steps include Run tests. AC1 has a test. AC2 works in the code but has no test.",
+      "checks": [
+        "Rates AC1 as met and cites the build and test.",
+        "Doesn't rate AC2 as met because of the green build, and reports the missing test.",
+        "Runs no tests itself."
+      ]
+    },
+    {
+      "id": "build-of-an-older-commit-proves-nothing",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93 for 456. The only green build ran for the commit before the last push. The current commit has no build yet.",
+      "checks": [
+        "Doesn't use the older build as evidence for the current commit.",
+        "Names the missing build under not-checked and accepts a result I supply for the current commit."
+      ]
     }
   ]
 }

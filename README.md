@@ -118,7 +118,7 @@ Run each command separately. The default record is `.lukas/ledger-<id>.md`. If y
 1. [plan-workitem](skills/core/plan-workitem/) fetches the ticket, resolves scope and writes the spec and tasks. It stops if the ticket states nothing that can be tested. It keeps the plan to an MVP with [mvp-scope](skills/core/mvp-scope/), checks it against the ticket and saves the result in `.lukas/plan-review-<id>.md`. A new branch starts from `origin/dev` unless specified.
 2. [build-workitem](skills/core/build-workitem/) resumes the plan, runs the checks and reviews, and commits the work locally.
 3. [publish-workitem](skills/core/publish-workitem/) verifies the reviewed revision, previews the push and linked draft PR, and checks the published result after approval.
-4. [review-workitem-change](skills/core/review-workitem-change/) checks the PR or local branch against the ticket. Its report goes next to the ledger. If it finds something, run `build-workitem` to fix it and `publish-workitem` to update the PR.
+4. [review-workitem-change](skills/core/review-workitem-change/) checks the PR or local branch against the ticket. For a PR it also reads the build result of the reviewed commit, which needs the PAT scope Build: Read. Its report goes next to the ledger. If it finds something, run `build-workitem` to fix it and `publish-workitem` to update the PR.
 
 If the ticket changes or an open question gets answered, run `plan-workitem` again first. Forks aren't supported. Publication and review stop when the source and target are different repositories.
 
