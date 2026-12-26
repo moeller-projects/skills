@@ -146,19 +146,23 @@ def _code_lines(lines):
     items = []  # text column of each open list item
     paragraph = quoted = False
     for index, raw_line in enumerate(lines):
-        quote = BLOCKQUOTE_PREFIX.match(raw_line)
+        if fence and raw_line.strip() and _leading_spaces(raw_line.expandtabs(4)) < fence[3] and not fence[2]:
+            fence = None  # the line is outside the list item that holds the fence
+        # ">" inside an ordinary fence is code, not a blockquote
+        quote = None if fence and not fence[2] else BLOCKQUOTE_PREFIX.match(raw_line)
         content = (raw_line[quote.end():] if quote else raw_line).expandtabs(4)
         stripped = content.strip()
         if bool(quote) != quoted:
             quoted = bool(quote)
-            items, paragraph = [], False
+            items = []
+            paragraph = paragraph and not quoted  # a quoted paragraph can continue without ">"
             if fence and fence[2] and not quoted:
                 fence = None
         indent = _leading_spaces(content)
         item = NESTED_LIST_ITEM.match(content)
         marker = CODE_FENCE.match(stripped)
         if fence and stripped and indent < fence[3]:
-            fence = None  # the line is outside the list item that holds the fence
+            fence = None  # the same inside a blockquote
         if fence:
             code.add(index)
             if (marker and indent < fence[3] + 4 and marker.group(1)[0] == fence[0]
@@ -168,7 +172,8 @@ def _code_lines(lines):
         if not stripped:
             paragraph = False
             continue
-        if item or marker or not paragraph:
+        heading = re.match(r"#{1,6}(?:\s|$)|(?:[-*_=] *){3,}$", stripped)
+        if item or marker or heading or not paragraph:
             while items and indent < items[-1]:
                 items.pop()
         deep = indent >= (items[-1] if items else 0) + 4
@@ -185,7 +190,7 @@ def _code_lines(lines):
             paragraph = False
             continue
         # a heading or a rule cannot be continued; prose and HTML lines can
-        paragraph = not re.match(r"#{1,6}(?:\s|$)|(?:[-*_=] *){3,}$", stripped)
+        paragraph = not heading
     return code
 
 
@@ -547,6 +552,13 @@ def selftest():
                  "- ```\n  a; b\n- The text; here.", "- Item\n  - ```\n    a; b\n  The text; here."):
         findings, _ = lint(text)
         assert [(f["rule"], f["line"]) for f in findings] == [("semicolon", len(text.splitlines()))], (text, findings)
+    # a quote marker inside a fence is code, and a quoted paragraph can wrap without one
+    findings, _ = lint("```\n> ```\na; b\n```")
+    assert findings == [], findings
+    findings, _ = lint("- Item\n# Title\n    a; b")
+    assert findings == [], findings
+    findings, _ = lint("> Some text\n    wrapped; here.")
+    assert [f["rule"] for f in findings] == ["semicolon"], findings
     findings, _ = lint("```\na; b\n    ```\nc; d\n```")
     assert findings == [], findings
     # indented code is code, but wrapped and nested list text is prose
