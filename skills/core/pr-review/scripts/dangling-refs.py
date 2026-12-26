@@ -7,18 +7,23 @@ them. Adapted from the "callers open" signal in DietrichGebert/ponytail
 (hooks/band, MIT).
 Inputs: --base <ref> (required): the branch or commit the change starts from.
 --head <ref> (default HEAD), or --worktree to include uncommitted edits.
+--after-merge searches the result of merging the change into the base, so it
+also finds callers that the base gained meanwhile. Needs Git 2.38 or newer.
 Outputs: JSON on stdout with removed definitions and remaining references.
+With --after-merge also "merge" (clean, conflict or not checked) and "conflicts".
+After a conflict, or without the check, the search covers the change alone.
 "breaking" holds calls and imports; "mentions" holds other whole-word hits
 (comments, strings, docs) for a human to judge.
 Exit codes: 0 nothing breaking, 1 breaking references found, 2 usage or git error.
-Side effects: None. Runs read-only git commands only.
+Side effects: None on files, branches or index. --after-merge lets Git store
+the merge result as unreferenced objects.
 
 shortcut: regex definitions, not a parser. Misses nested, dynamic and
 overloaded definitions, fields, routes, config keys and moved modules; upgrade to a language
 server or tree-sitter when misses or noise start to matter.
 
 Requires Python 3.9+, standard library only.
-Usage: python scripts/dangling-refs.py --base origin/dev [--worktree]
+Usage: python scripts/dangling-refs.py --base origin/dev [--worktree | --after-merge]
 """
 
 import argparse
@@ -121,13 +126,28 @@ def find_hits(names, head):
     return hits
 
 
+def merge_result(base, head):
+    """Merge without touching the checkout. Return the merged tree, the state and the conflicting files."""
+    try:
+        parts = git("merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", base, head).split("\0")
+    except RuntimeError:
+        parts = [""]  # Git before 2.38
+    if not re.fullmatch(r"[0-9a-f]{40,64}", parts[0]):
+        return None, "not checked", []
+    conflicts = sorted({path for path in parts[1:] if path})
+    return (None, "conflict", conflicts) if conflicts else (parts[0], "clean", [])
+
+
 def main():
     parser = argparse.ArgumentParser(description="List references to definitions a change removed or renamed.")
     parser.add_argument("--base", required=True, help="ref the change starts from, e.g. origin/dev")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--head", default="HEAD", help="ref with the change (default HEAD)")
     group.add_argument("--worktree", action="store_true", help="compare against the working tree")
+    parser.add_argument("--after-merge", action="store_true", help="search the merge of the change into the base")
     args = parser.parse_args()
+    if args.after_merge and args.worktree:
+        parser.error("--after-merge needs a commit, not --worktree")
 
     head = None if args.worktree else args.head
     try:
@@ -141,9 +161,10 @@ def main():
             for name in gone:
                 removed.setdefault(name, old)
 
+        tree, merge, conflicts = merge_result(args.base, head) if args.after_merge else (None, None, [])
         dangling = []
         searched = sorted(name for name in removed if name not in GENERIC and len(name) >= 3)
-        for name, hits in find_hits(searched, head).items():
+        for name, hits in find_hits(searched, tree or head).items():
             if any(name in defs_in(path, text) for path, _, text in hits):
                 continue  # still defined somewhere: moved, not removed
             call = re.compile(rf"(?<![\w$]){re.escape(name)}\s*(?:<[^>]*>)?\s*\(")
@@ -158,8 +179,10 @@ def main():
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    print(json.dumps({"base": args.base, "head": "WORKTREE" if head is None else head,
-                      "removed": sorted(removed), "dangling": dangling}, indent=2))
+    report = {"base": args.base, "head": "WORKTREE" if head is None else head, "removed": sorted(removed), "dangling": dangling}
+    if args.after_merge:
+        report.update(merge=merge, conflicts=conflicts)
+    print(json.dumps(report, indent=2))
     return 1 if any(item["breaking"] for item in dangling) else 0
 
 

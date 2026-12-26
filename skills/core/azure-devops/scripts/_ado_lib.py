@@ -32,6 +32,9 @@ REQUEST_TIMEOUT_SECONDS = 30
 MAX_PR_DESCRIPTION = 4000
 
 _BEARER_PATTERN = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+")
+# "token", "JWT", "OAuth2.0", "TokenHandler", "authentication/authorization", also a Markdown underline
+_WORD = r"(?:[Oo][Aa]uth2(?:\.0)?|[A-Z]{0,32}[a-z]{0,32}(?:[A-Z][a-z]{2,32}){0,4})"
+_PLAIN_WORDS = re.compile(rf"{_WORD}(?:[-/_]{_WORD})*\.*|=+")
 _TOKEN_PATTERN = re.compile(
     r"\b(?:ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|"
     r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|"
@@ -147,6 +150,17 @@ def normalize_repo_root_path(path: str | None) -> str | None:
     return "/" + "/".join(segments)
 
 
+def holds_credential(text: str) -> bool:
+    """Tell a credential from text that only mentions one, such as "uses a Bearer token".
+
+    A value after "Bearer" passes if it is shorter than six characters or consists of plain words.
+    A secret made of letters only can look like a word and passes too.
+    """
+    values = (match.group(0)[len(match.group(1)):] for match in _BEARER_PATTERN.finditer(text))
+    return (any(secret in text for secret in _current_secret_patterns()) or bool(_TOKEN_PATTERN.search(text))
+            or any(len(value) >= 6 and not _PLAIN_WORDS.fullmatch(value) for value in values))
+
+
 def pr_description(text: str, file: str | None) -> str:
     """Return the PR text from a UTF-8 file or an argument, within the Azure DevOps limit."""
     if file is not None:
@@ -155,6 +169,9 @@ def pr_description(text: str, file: str | None) -> str:
                 text = handle.read().rstrip("\n")
         except (OSError, UnicodeError):
             emit_error("PARSE_FAILED", "parse", "The description file can't be read as UTF-8.", "Check --description-file.")
+    if holds_credential(text):
+        emit_error("PARSE_FAILED", "parse", "The description seems to contain a credential. It was neither shown nor sent.",
+                   "Remove the credential from the text and revoke it if it is real.")
     # Azure DevOps counts UTF-16 code units, as .NET does.
     length = len(text.encode("utf-16-le")) // 2
     if length > MAX_PR_DESCRIPTION:
@@ -187,6 +204,29 @@ def parse_pull_request_url(url: str) -> dict[str, Any] | None:
         "repository_id": repository_id,
         "pull_request_id": pull_request_id,
     }
+
+
+def positive_id(value: str, name: str) -> int:
+    if not re.fullmatch(r"[1-9][0-9]{0,9}", value or "") or int(value) > 2147483647:
+        emit_error("PARSE_FAILED", "parse", f"Invalid {name}.", "Provide a positive integer.")
+    return int(value)
+
+
+def pull_request_target(args: Any) -> dict[str, Any]:
+    """Return the PR named by --pull-request-url, or by the four identifier flags with environment fallbacks."""
+    flags = {"organization": "ADO_ORGANIZATION", "project": "ADO_PROJECT",
+             "repository_id": "ADO_REPOSITORY_ID", "pull_request_id": "ADO_PULL_REQUEST_ID"}
+    if args.pull_request_url is not None:
+        target = parse_pull_request_url(args.pull_request_url)
+        if target is None or any(getattr(args, key) for key in flags):
+            emit_error("PARSE_FAILED", "parse", "Expected one valid PR URL without other target flags.", f"Use {PR_URL_HINT}")
+        return target
+    target = {key: getattr(args, key) or os.environ.get(env, "") for key, env in flags.items()}
+    missing = [key for key, value in target.items() if not value.strip()]
+    if missing:
+        emit_blocker("MISSING_INPUT", missing, "Provide the PR URL or its complete identifiers.")
+    target["pull_request_id"] = positive_id(target["pull_request_id"], "pull request id")
+    return target
 
 
 def validate_ado_url(url: str, *, stage: str) -> None:
@@ -282,10 +322,11 @@ def http_request(
                     outcome="rejected" if rejected else "unknown", http_status=exc.code,
                 ) from None
             if exc.code in (401, 403):
+                reason = "" if method == "GET" else f"Azure DevOps rejected {label} (HTTP {exc.code}). {_server_message(exc)} Nothing was written. "
                 emit_blocker(
                     "MISSING_AUTH",
                     ["AZURE_DEVOPS_PAT permissions"],
-                    "Provide a PAT with the required Azure DevOps scope and retry.",
+                    reason + "Provide a PAT with the required Azure DevOps scope and retry.",
                 )
             if method != "GET" and 400 <= exc.code < 500 and not retryable:
                 emit_error(
@@ -371,7 +412,11 @@ def http_write_json(
     label: str,
     raise_errors: bool = False,
 ) -> str:
-    """Execute once; opt-in typed failures allow a caller to reconcile uncertain outcomes."""
+    """Execute once and return the JSON object Azure DevOps answers with.
+
+    Any other answer, such as a sign-in page, leaves the outcome unknown. Opt-in
+    typed failures allow a caller to reconcile uncertain outcomes.
+    """
     raw = http_request(
         method,
         url,
@@ -384,5 +429,19 @@ def http_write_json(
         error_recovery="Check Azure DevOps for the resulting artifact before retrying manually.",
         raise_errors=raise_errors,
     )
-    redacted = redact_text(raw.decode("utf-8", errors="replace"))
-    return redacted if redacted is not None else ""
+    text = raw.decode("utf-8", errors="replace")
+    try:
+        answered = isinstance(json.loads(text), dict)
+    except ValueError:
+        answered = False
+    if not answered:
+        unknown_write(label, raise_errors=raise_errors)
+    return redact_text(text) or ""
+
+
+def unknown_write(label: str, *, raise_errors: bool = False) -> None:
+    """Report an answer that doesn't show what the write did."""
+    message = f"Azure DevOps answered {label} without a usable result. Outcome is unknown; the request may have been accepted."
+    if raise_errors:
+        raise AdoRequestError("WRITE_FAILED", "write", message)
+    emit_error("WRITE_FAILED", "write", message, "Check Azure DevOps for the resulting artifact, and the PAT, before retrying manually.")

@@ -61,7 +61,7 @@ Endpoint: `POST /{organization}/{project}/_apis/git/repositories/{repositoryId}/
 python scripts/create-pull-request.py --organization example-org --project example-project --repository-id example-repo --source-branch feature/my-change --target-branch dev --draft --work-item-id 42 --title "Add checkout validation" --description "Adds validation and tests."
 ```
 
-Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted. Use `--description-file <path>` instead of `--description` for text that you didn't write yourself or that holds backticks, quotes or `$`. The shell would change or run it as an argument. The preview stops at a description over 4,000 characters, the [limit Azure DevOps documents](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1).
+Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted. Use `--description-file <path>` instead of `--description` for text that you didn't write yourself or that holds backticks, quotes or `$`. The shell would change or run it as an argument. The preview stops at a description that seems to contain a credential, without showing it. It also stops over 4,000 characters, the [limit Azure DevOps documents](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1).
 
 ## Update Pull Request
 
@@ -72,7 +72,7 @@ python scripts/update-pull-request.py --pull-request-url <url> --description-fil
 python scripts/update-pull-request.py --pull-request-url <url> --work-item-id 42
 ```
 
-Unlike the other previews, this one reads the PR, so it needs `AZURE_DEVOPS_PAT`. It prints the present description or links under `current`. A new description replaces the whole text, so carry over what people added by hand.
+Unlike the other previews, this one reads the PR, so it needs `AZURE_DEVOPS_PAT`. It prints the present description or links under `current`. A new description replaces the whole text, so carry over what people added by hand. The preview shows any value after `Bearer` in the present text as `[REDACTED]`. Don't copy that placeholder. Ask the user for the original words.
 
 After approval, repeat the call with `--confirm`. For a description also pass `--expected-sha256` with `preconditions.expected_sha256` from the approved preview. The script stops if someone changed the text since then. It writes once and reads the PR again. `result` is `updated`, `unchanged`, `present-after-uncertain-write`, `rejected` or `uncertain`. Never repeat an `uncertain` write without checking the PR.
 

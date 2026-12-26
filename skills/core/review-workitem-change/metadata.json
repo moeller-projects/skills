@@ -1,7 +1,7 @@
 {
   "name": "review-workitem-change",
   "title": "Review Work Item Change",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "summary": "Review an Azure DevOps PR or pre-PR branch with complete requirement/acceptance-criterion alignment, spec/OpenSpec scope checks, verified diff scope, and unposted comment drafts.",
   "invocation": "user",
   "compatibility": [

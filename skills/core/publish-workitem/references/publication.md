@@ -4,10 +4,10 @@
 
 Use `azure-devops` for the normalized handoff consumed by `spec-writing`; do not manufacture its producer envelope from ad-hoc CLI output. Prefer the CLI for supplementary ADO reads and approved draft-PR/link operations. Keep local branch creation, commits, and pushes in Git.
 
-For same-repository creation without the CLI, run this preview from the installed `azure-devops` directory. Add `--confirm` only for the approved payload. For an existing PR use `scripts/update-pull-request.py` from the same directory, once with `--description-file` and, only if the link is missing, once with `--work-item-id`.
+For same-repository creation without the CLI, run this preview from the installed `azure-devops` directory. Take the target from `pr_target` in the ledger, not from `base`, which can be a remote-tracking ref. Add `--confirm` only for the approved payload. For an existing PR use `scripts/update-pull-request.py` from the same directory, once with `--description-file` and, only if the link is missing, once with `--work-item-id`.
 
 ```text
-python scripts/create-pull-request.py --organization <org> --project <project> --repository-id <repo-id> --source-branch <work-branch> --target-branch <recorded-base-branch> --title '<title>' --description-file <body-file> --draft --work-item-id <id>
+python scripts/create-pull-request.py --organization <org> --project <project> --repository-id <repo-id> --source-branch <work-branch> --target-branch <branch in pr_target> --title '<title>' --description-file <body-file> --draft --work-item-id <id>
 ```
 
 The title and body can hold text from the ticket, and a shell runs backticks and `$(...)` inside double quotes. Write the approved body to `pr-body-<id>.md` in the ledger's directory with your file tool, not with `echo` or a heredoc, and leave it unchanged until the next publication. Put the title in single quotes and use no apostrophe in it.
@@ -16,22 +16,23 @@ The title and body can hold text from the ticket, and a shell runs backticks and
 
 ## Publication action plan
 
-Before the single publication approval, automatically verify current source/target identity, remote state, and lifecycle phase. Run `scripts/verify-push.py <remote> <branch> <approved-sha> --before-push` and stop if it fails. Show:
+Before the single publication approval, automatically verify current source/target identity, remote state, and lifecycle phase. Run `scripts/verify-push.py <remote> <branch> <approved-sha> --before-push` and stop if it fails. Stop too if its destination and `pr_target` name different repositories. That is a fork, and this workflow doesn't support forks. Tell the user to push to the main repository or to publish by hand. Otherwise show:
 
 - Work item, verified source repository, current local HEAD SHA, and the destination and present commit that the check printed.
 - Outgoing commits and whole-branch diff against the recorded PR target, including any commits not produced by this workflow. Unrelated commits must be resolved before publication; never silently publish them.
+- Whether the branch still merges cleanly. Fetch the target and run `git merge-tree --write-tree --name-only --no-messages <target ref> <approved-sha>`. Exit code 0 means that it does. After a conflict the files follow the tree ID in the first line. With only an error, or a Git version before 2.38, say that this wasn't checked. A conflict doesn't block a draft, but the user should know it before they approve.
 - Base repository and actual target branch, draft state, PR title/body, and work-item-link action.
 - Tests, restore, and build actually run, known failures, unrun verification, and review verdicts.
 - Requirement/criterion fulfillment, current source freshness, and owner-acknowledgment evidence from `work-item-alignment`.
 - Finalization commits included in the outgoing range, or the official gate requiring a later lifecycle/publication phase.
 
-Reuse exact matching grants or collect missing push, draft-PR create/update, and link actions together in ONE approval request. Record each action separately, including declined/excluded operations. CLI PR creation has no assumed dry-run: show a non-executed command/action preview. For `azure-devops` fallback scripts use the actual dry-run envelope and confirmation gate. Prose approval alone is not write permission. If HEAD/destination or PR body/metadata/link changes materially, renew only the affected action, not unchanged independent grants.
+Reuse exact matching grants or collect missing push, draft-PR create/update, and link actions together in ONE approval request. Record each action separately, including declined/excluded operations. CLI PR creation has no assumed dry-run: show a non-executed command/action preview. For `azure-devops` fallback scripts use the actual dry-run envelope and confirmation gate. If HEAD/destination or PR body/metadata/link changes materially, renew only the affected action, not unchanged independent grants.
 
-Never silently publish with observed failing checks or unresolved critical/important review findings. Unrun verification is a reported gap; it does not imply passing checks. A draft PR with unrun verification is allowed only when the publication approval explicitly includes those gaps.
+Step 2 of the workflow says which failed checks and findings block publication. Unrun verification is a reported gap; it does not imply passing checks. A draft PR with unrun verification is allowed only when the publication approval explicitly includes those gaps.
 
 ## Push and PR creation
 
-1. Query existing PRs for the exact source repository/branch and target with complete pagination. Only a complete lookup with no matching PR establishes absence. Verify and reuse one matching active PR; never duplicate it. Ask about unresolved multiple matches, conflicting targets, or completed/abandoned-PR branch reuse; a decision does not itself authorize reopening/writing.
+1. Look for existing PRs with `scripts/find-pull-request.py --source-branch <work-branch> --status all --top 100` from the `azure-devops` directory. Its default finds only active ones. Only a result with `truncated: false` and no match proves that there is none. Verify and reuse one matching active PR; never duplicate it. Ask about several matches or a conflicting target. For an abandoned PR, ask whether the user reopens it or wants a new one. For a completed one, ask whether this is follow-up work that needs a new PR.
 2. Repeat the `--before-push` check immediately before the granted push. If the output differs from the approved preview, don't push. Then run exactly this command, on first and later publications. It sends one commit to one branch, whatever the Git config says about tags, submodules or refspecs.
 
    ```text

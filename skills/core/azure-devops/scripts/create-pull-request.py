@@ -48,6 +48,8 @@ def main():
     description = lib.pr_description(args.description, args.description_file)
 
     def ref(branch):
+        if branch.startswith("refs/") and not branch.startswith("refs/heads/"):
+            lib.emit_error("PARSE_FAILED", "parse", f"{branch} is not a branch on the server.", "Use the branch name, such as dev, without refs/remotes or the remote's name.")
         return branch if branch.startswith("refs/heads/") else "refs/heads/" + branch
 
     org = lib.quote_segment(args.organization, name="organization")
@@ -71,7 +73,10 @@ def main():
                           "required_scopes": ["Code: Read & write", "OAuth: vso.code_write"], "body": body}))
         return 0
     lib.require_pat()
-    print(lib.http_write_json("POST", "application/json", url, json.dumps(body).encode(), label="create pull request"))
+    created = lib.http_write_json("POST", "application/json", url, json.dumps(body).encode(), label="create pull request")
+    if not isinstance(json.loads(created).get("pullRequestId"), int):
+        lib.unknown_write("create pull request")
+    print(created)
     return 0
 
 

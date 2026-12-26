@@ -16,7 +16,7 @@ Leave the derived OpenSpec `tasks.md` out of `artifacts`, because the build tick
 
 ## Requirements and acceptance criteria
 
-One row for each requirement and criterion in the work item.
+One row for each requirement and criterion in the work item, and for each limit that a linked item sets for it.
 
 | ID | The work item asks for | Spec clause | Task | Planned check | Result |
 | --- | --- | --- | --- | --- | --- |

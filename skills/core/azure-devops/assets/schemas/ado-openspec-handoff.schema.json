@@ -137,6 +137,12 @@
             "null"
           ]
         },
+        "revision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "type": {
           "type": "string"
         },
@@ -450,6 +456,27 @@
             "boolean",
             "null"
           ]
+        },
+        "fork_source": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "repository_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "repository_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
         }
       }
     },

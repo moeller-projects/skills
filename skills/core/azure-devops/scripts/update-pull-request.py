@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -23,28 +22,6 @@ import _ado_lib as lib
 
 ACTION = "update-pull-request"
 GUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
-
-
-def positive_id(value: str, name: str) -> int:
-    if not re.fullmatch(r"[1-9][0-9]{0,9}", value or "") or int(value) > 2147483647:
-        lib.emit_error("PARSE_FAILED", "parse", f"Invalid {name}.", "Provide a positive integer.")
-    return int(value)
-
-
-def resolve_target(args: argparse.Namespace) -> dict:
-    flags = {"organization": "ADO_ORGANIZATION", "project": "ADO_PROJECT",
-             "repository_id": "ADO_REPOSITORY_ID", "pull_request_id": "ADO_PULL_REQUEST_ID"}
-    if args.pull_request_url is not None:
-        target = lib.parse_pull_request_url(args.pull_request_url)
-        if target is None or any(getattr(args, key) for key in flags):
-            lib.emit_error("PARSE_FAILED", "parse", "Expected one valid PR URL without other target flags.", f"Use {lib.PR_URL_HINT}")
-        return target
-    target = {key: getattr(args, key) or os.environ.get(env, "") for key, env in flags.items()}
-    missing = [key for key, value in target.items() if not value.strip()]
-    if missing:
-        lib.emit_blocker("MISSING_INPUT", missing, "Provide the PR URL or its complete identifiers.")
-    target["pull_request_id"] = positive_id(target["pull_request_id"], "pull request id")
-    return target
 
 
 def get(url: str, label: str, *, raise_errors: bool = False):
@@ -71,7 +48,7 @@ def main() -> int:
     parser.add_argument("--expected-sha256", help="preconditions.expected_sha256 from the approved preview")
     parser.add_argument("--confirm", action="store_true")
     args = parser.parse_args()
-    target = resolve_target(args)
+    target = lib.pull_request_target(args)
     describe = args.description_file is not None
     if describe:
         new = lib.pr_description("", args.description_file)
@@ -80,7 +57,7 @@ def main() -> int:
         if args.confirm and not args.expected_sha256:
             lib.emit_error("PARSE_FAILED", "parse", "--confirm needs --expected-sha256.", "Copy it from the approved preview.")
     else:
-        work_item = positive_id(args.work_item_id, "work item id")
+        work_item = lib.positive_id(args.work_item_id, "work item id")
 
     org, project, repo = (lib.quote_segment(target[key], name=key) for key in ("organization", "project", "repository_id"))
     number = target["pull_request_id"]
@@ -106,9 +83,14 @@ def main() -> int:
         lib.emit_error("PARSE_FAILED", "parse", f"The pull request is {pull.get('status')}, not active.", "Ask the user how to continue.")
     if describe:
         before = pull.get("description") or ""
-        if lib.redact_text(before) != before:
+        if lib.holds_credential(before):
             lib.emit_error("PARSE_FAILED", "parse", "The present description seems to contain a credential.",
                            "Ask the user to edit the description by hand and to revoke the credential.")
+        # The check above can't tell a short or letters-only secret from a word, so the preview hides both.
+        shown = lib.redact_text(before)
+        if shown != before and "[REDACTED]" in new and "[REDACTED]" not in before:
+            lib.emit_error("PARSE_FAILED", "parse", "The new description contains [REDACTED], a placeholder from the preview.",
+                           "Ask the user for the original words, or leave that part out.")
         digest = hashlib.sha256(before.encode("utf-8")).hexdigest()
         url, content_type, body = pr_url + version, "application/json", {"description": new}
         scopes = ["Code: Read & write", "OAuth: vso.code_write"]
@@ -117,6 +99,7 @@ def main() -> int:
             before = present()
         except lib.AdoRequestError as exc:
             lib.emit_error(exc.code, exc.stage, str(exc), "Check the identifiers and retry.")
+        shown = before
         repository = pull.get("repository") or {}
         ids = [(repository.get("project") or {}).get("id") or "", repository.get("id") or ""]
         if not all(GUID.fullmatch(value) for value in ids):
@@ -137,7 +120,7 @@ def main() -> int:
         plan = {"action_type": ACTION, "dry_run": True, "requires_confirmation": True, "risk": "high", "method": "PATCH",
                 "url": url, "content_type": content_type, "required_scopes": scopes, "body": body,
                 "current": {"title": lib.redact_text(pull.get("title")), "is_draft": pull.get("isDraft"),
-                            "description" if describe else "linked_work_items": before}}
+                            "description" if describe else "linked_work_items": shown}}
         if describe:
             plan["preconditions"] = {"expected_sha256": digest}
         print(json.dumps(plan))

@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: MVP Scope
-  version: "1.0.0"
+  version: "1.1.0"
   summary: Decide what a spec, OpenSpec change or task plan needs, pick the simplest way to deliver it and check that the finished code stays within it.
   invocation: model
 ---
@@ -23,7 +23,7 @@ If you can't tell, ask. A work-item plan is fixed scope.
 
 ## Workflow
 
-1. List the fixed items with the caller's source IDs. Include negative cases and additions the owner has acknowledged. If a requirement can be read in a small and a large way, look for evidence. If none settles it, record an open question. Don't quietly pick the small reading.
+1. List the fixed items with the caller's source IDs. Include negative cases and additions the owner has acknowledged. If a requirement can be read in a small and a large way, look for evidence. If none settles it, ask the user. If they can't settle it either, record an open question for the owner. Don't quietly pick the small reading.
 2. Describe the core flow in one line, from the user's first step to the result they need.
 3. List everything else in the plan, such as components, interfaces, dependencies, settings, stored data, scenarios and tasks. Ask these questions about each one. The first yes keeps it.
    1. **Requirement:** does a fixed item fail without it?

@@ -101,7 +101,7 @@ def check_dry_run_goldens() -> None:
         response = io.StringIO()
         with patch.dict(os.environ, {**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}, clear=True), \
              patch.object(sys, "argv", [fixture["script"], *fixture["argv"], "--confirm"]), \
-             patch.object(_ado_lib, "http_write_json", return_value="{}") as post, contextlib.redirect_stdout(response):
+             patch.object(_ado_lib, "http_write_json", return_value='{"id": 1, "pullRequestId": 1}') as post, contextlib.redirect_stdout(response):
             if module.main() != 0:
                 fail("mocked confirmation failed")
         if post.call_count != 1 or post.call_args.args[2] != actual["url"] or " " in actual["url"]:
@@ -109,6 +109,30 @@ def check_dry_run_goldens() -> None:
         if json.loads(post.call_args.args[3]) != actual["body"]:
             fail("confirmed payload differs from the preview")
         passed(f"golden and mocked confirmation {fixture['name']} agree")
+
+
+def check_pull_request_answer() -> None:
+    """A created PR counts only when the answer names it."""
+    import _ado_lib
+    spec = importlib.util.spec_from_file_location("create_pr", SCRIPTS_DIR / "create-pull-request.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    argv = ["create-pull-request.py", "--organization", "org", "--project", "p", "--repository-id", "r", "--source-branch", "feat/a",
+            "--target-branch", "dev", "--title", "t", "--confirm"]
+    for answer, good in (('{"pullRequestId": 81}', True), ('{"message": "x"}', False)):
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(sys, "argv", argv), patch.object(_ado_lib, "http_write_json", return_value=answer), \
+             patch.dict(os.environ, {**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy-pat-value"}, clear=True), \
+             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = module.main()
+            except SystemExit as exc:
+                code = exc.code
+        if (code == 0) != good or ("Outcome is unknown" in err.getvalue()) == good or bool(out.getvalue()) != good:
+            fail(f"PR creation answered with {answer} was reported wrongly: {err.getvalue()}")
+    passed("PR creation needs an answer with the PR ID")
+    expect_fail_with(run_script(*["refs/remotes/origin/dev" if value == "dev" else value for value in argv[:-1]]),
+                     "is not a branch on the server", "a remote-tracking ref was accepted as PR target")
 
 
 def check_pull_request_update() -> None:
@@ -180,12 +204,38 @@ def check_pull_request_update() -> None:
         code, result = run(*change, "--confirm", "--expected-sha256", digest)
         if (code, result["result"], len(writes)) != (0, "updated", 1) or set(writes[0][3]) != {"description"}:
             fail("PR description update must send the description only, once")
-        for present, wanted in (({"status": "completed"}, "not active"), ({"description": "Bearer abc.def"}, "credential")):
+        for present, wanted in (({"status": "completed"}, "not active"), ({"description": "Bearer abcdef.0123456789"}, "credential"),
+                                ({"description": "Bearer abc.def"}, "credential")):
             saved = dict(pull)
             pull.update(present)
             if wanted not in run(*change)[1]:
                 fail(f"PR update must stop for {present}")
             pull.update(saved)
+        for secret in ("curl -H 'Authorization: Bearer abcdef.0123456789'", "Bearer abc.def", "Bearer s3cr3t", "bearer aGVsbG8gd29ybGQ=",
+                       "ghp_abcdefghijklmnop", "key dummy-pat-value"):
+            text.write_text(secret, encoding="utf-8")
+            message = run(*change)[1]
+            if "credential" not in message or secret.split()[-1].strip("'") in message:
+                fail(f"a credential in the new PR description was shown or accepted: {message}")
+        for harmless in ("Uses a Bearer token now.", "Bearer Authentifizierung ergänzt", "Bearer authentication/authorization", "Bearer OAuth2.0",
+                         "Bearer access_token", "Bearer AuthenticationHandler", "Bearer\n--------", "Bearer <token>"):
+            text.write_text(harmless, encoding="utf-8")
+            if run(*change)[0] != 0:
+                fail(f"text that only mentions a bearer token was refused: {harmless}")
+        saved = dict(pull)
+        text.write_text("new text", encoding="utf-8")
+        for value in ("supersecret", "a1b2c", "Authentifizierung"):
+            pull["description"] = f"Uses Bearer {value} here"
+            code, plan = run(*change)
+            if code != 0 or plan["current"]["description"] != "Uses Bearer [REDACTED] here" or value in json.dumps(plan):
+                fail(f"the preview must hide what follows Bearer in the present description: {plan}")
+        text.write_text("new text\n\nUses Bearer [REDACTED] here", encoding="utf-8")
+        if "placeholder" not in run(*change)[1]:
+            fail("the preview's placeholder must not become part of the description")
+        pull["description"] = "Logs now show Bearer [REDACTED]"
+        if run(*change)[0] != 0:
+            fail("a placeholder that the present description really contains may stay")
+        pull.update(saved)
         text.write_text(" \n", encoding="utf-8")
         if "is empty" not in run(*change)[1]:
             fail("PR description must not be blanked")
@@ -201,6 +251,78 @@ def check_pull_request_update() -> None:
         if plan["body"][0]["value"]["url"] != f"vstfs:///Git/PullRequestId/{guid}%2F{guid}%2F12":
             fail("work item link has the wrong artifact ID")
     passed("PR update changes only the approved description or link and reports the read-back")
+
+
+def check_build_status() -> None:
+    """Only builds of the reviewed commit count, whether they built it or its merge."""
+    import _ado_lib
+    spec = importlib.util.spec_from_file_location("build_status", SCRIPTS_DIR / "fetch-build-status.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sha = {name: name * 40 for name in "abcdef"}
+    # c and d merge a and b into the target. b follows a on the source branch, so a is its parent too.
+    merges = {sha["c"]: [sha["f"], sha["a"]], sha["d"]: [sha["f"], sha["b"]], sha["b"]: [sha["a"]]}
+
+    def build(number, pipeline, version, result):
+        return {"id": number, "definition": {"id": pipeline, "name": f"p{pipeline}"}, "status": "completed", "result": result,
+                "sourceVersion": version, "finishTime": f"2026-10-0{number}T00:00:00Z"}
+
+    branches = {"refs/pull/12/merge": [build(1, 1, sha["d"], "failed"), build(2, 1, sha["c"], "failed"), build(4, 1, sha["c"], "succeeded"),
+                                       build(5, 3, sha["e"], "succeeded")],
+                "refs/heads/feat/a": [build(3, 2, sha["a"], "partiallySucceeded"), build(6, 2, sha["b"], "succeeded")]}
+    for name, found in branches.items():
+        for item in found:
+            item["sourceBranch"] = name
+    denied, urls = None, []
+
+    def fake_get(url, **_):
+        urls.append(url)
+        if denied and denied in url:
+            raise _ado_lib.AdoRequestError("MISSING_AUTH", "fetch", "denied", http_status=403)
+        path, query = urlsplit(url).path, parse_qs(urlsplit(url).query)
+        if path.endswith("/pullRequests/12"):
+            return {"pullRequestId": 12, "sourceRefName": "refs/heads/feat/a", "repository": {"id": "repo-guid"}}
+        if path.endswith("/_apis/build/builds"):
+            if query["repositoryId"] != ["repo-guid"] or query["repositoryType"] != ["TfsGit"]:
+                fail("builds of other repositories must be excluded")
+            return {"value": branches[query["branchName"][0]]}
+        if "/commits/" in path:
+            version = path.rsplit("/", 1)[1]
+            if version not in merges:
+                raise _ado_lib.AdoRequestError("FETCH_FAILED", "fetch", "gone", http_status=404)
+            return {"parents": merges[version]}
+        return {"records": [{"type": "Job", "name": "job", "result": "succeeded"},
+                            {"type": "Task", "name": "Run tests", "result": "succeededWithIssues", "startTime": "2"},
+                            {"type": "Task", "name": "Checkout", "result": "succeeded", "startTime": "1"}]}
+
+    def run(*argv):
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(sys, "argv", ["fetch-build-status.py", "--pull-request-url",
+                                        "https://dev.azure.com/org/My%20Project/_git/repo/pullrequest/12", *argv]), \
+             patch.object(_ado_lib, "http_get_json", fake_get), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = module.main()
+            except SystemExit as exc:
+                code = exc.code
+        return code, json.loads(out.getvalue()) if out.getvalue() else err.getvalue()
+
+    code, report = run("--commit", sha["a"].upper())
+    seen = [(item["id"], item["pipeline"], item["result"]) for item in report["builds"]]
+    if code != 0 or seen != [(4, "p1", "succeeded"), (3, "p2", "partiallySucceeded")]:
+        fail(f"wrong builds for the reviewed commit: {report}")
+    if report["builds"][0]["steps"] != [{"name": "Checkout", "result": "succeeded"}, {"name": "Run tests", "result": "succeededWithIssues"}]:
+        fail(f"build steps are wrong: {report['builds'][0]['steps']}")
+    if any(" " in url or not url.startswith("https://dev.azure.com/org/My%20Project/_apis/") for url in urls):
+        fail("build lookup left the PR's project or sent an unencoded URL")
+    if run("--commit", "1" * 40)[1]["builds"] != []:
+        fail("a commit without a build must give an empty list")
+    if "PARSE_FAILED" not in run("--commit", "abc123")[1]:
+        fail("a short commit ID must be refused")
+    denied = "/_apis/build/"
+    code, message = run("--commit", sha["a"])
+    if code == 0 or "Build: Read" not in message:
+        fail(f"a PAT without build access must be named: {message}")
+    passed("build lookup returns the newest build per pipeline for exactly one commit")
 
 
 def main() -> None:
@@ -224,6 +346,7 @@ def main() -> None:
         "resolve-ado-user.py",
         "fetch-work-item.py",
         "fetch-pr-comments.py",
+        "fetch-build-status.py",
         "generate-handoff.py",
     ]:
         if not (SCRIPTS_DIR / script).is_file():
@@ -231,7 +354,9 @@ def main() -> None:
     passed("required local scripts exist")
 
     check_dry_run_goldens()
+    check_pull_request_answer()
     check_pull_request_update()
+    check_build_status()
     expect_fail_with(run_script("ensure-env.py"), "MISSING_AUTH", "missing PAT accepted")
     expect_ok(run_script("ensure-env.py", env={**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}), "PAT rejected")
     explicit_url = "https://dev.azure.com/org/My%20Project/_git/repo%20one/pullrequest/123"
@@ -430,7 +555,7 @@ def main() -> None:
             fail("work item without custom fields must report none")
         passed("work item normalization keeps numeric id and strips HTML")
 
-        custom = {"id": 7, "fields": {
+        custom = {"id": 7, "rev": 12, "fields": {
             "System.WorkItemType": "User Story", "System.Title": "Export", "System.Description": "Admins can export.",
             "Custom.Akzeptanzkriterien": "<div>Agents get a 403</div>", "Custom.5f0c": "Under 5 seconds",
             "Custom.AcceptanceCriteria": "Same text", "Microsoft.VSTS.Common.AcceptanceCriteria": "Same text",
@@ -440,6 +565,8 @@ def main() -> None:
         if json.loads(result.stdout)["custom_fields"] != {
                 "Custom.Akzeptanzkriterien": "Agents get a 403", "Custom.5f0c": "Under 5 seconds"}:
             fail(f"custom text fields were lost or duplicated: {result.stdout}")
+        if json.loads(result.stdout)["revision"] != 12 or normalized_json["revision"] is not None:
+            fail("work item revision must be the fetched rev, or null")
         with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as handle:
             json.dump({**json.loads(result.stdout), "acceptance_criteria": ""}, handle)
         try:
@@ -448,6 +575,8 @@ def main() -> None:
         finally:
             os.unlink(handle.name)
         expect_ok(result, "handoff with custom fields")
+        if json.loads(result.stdout)["work_item"]["revision"] != 12:
+            fail("the handoff must carry the work item revision")
         if json.loads(result.stdout)["normalization"]["warnings"] != ["acceptance criteria missing; check work_item.custom_fields"]:
             fail("empty criteria field must point to the custom fields")
         passed("work item normalization keeps text from custom fields")
@@ -910,6 +1039,7 @@ def main() -> None:
             for status, body, wanted, unwanted in (
                     (400, b'{"message": "Description too\\n long: Bearer abc.def"}', "(HTTP 400). Description too long: Bearer [REDACTED]", "unknown"),
                     (409, b"<html>", "The server gave no readable reason.", "unknown"),
+                    (403, b'{"message": "TF401027: You need the Git PullRequestContribute permission"}', "PullRequestContribute permission Nothing was written. Provide a PAT", "unknown"),
                     (500, b'{"message": "late failure"}', "Outcome is unknown", "Nothing was written")):
                 ado_lib._HTTP_OPENER = _Rejecting(status, body)
                 captured = io.StringIO()
@@ -920,6 +1050,19 @@ def main() -> None:
                     pass
                 if wanted not in captured.getvalue() or unwanted in captured.getvalue():
                     fail(f"HTTP {status} write failure was reported wrongly: {captured.getvalue()}")
+            for body in (b"<html>Sign in</html>", b"", b"[]"):
+                class _Answer(_Response):
+                    def read(self, body=body): return body
+                ado_lib._HTTP_OPENER = type("_Answering", (), {"open": lambda self, request, timeout: _Answer()})()
+                captured = io.StringIO()
+                try:
+                    with contextlib.redirect_stderr(captured):
+                        ado_lib.http_write_json("POST", "application/json", "https://dev.azure.com/org/project/_apis/test", b"{}", label="test")
+                    fail(f"{body!r} was accepted as the result of a write")
+                except SystemExit:
+                    pass
+                if "Outcome is unknown" not in captured.getvalue():
+                    fail("a write without a usable answer must be reported as unknown")
         finally:
             ado_lib._HTTP_OPENER, ado_lib.require_pat, ado_lib.time.sleep = old_opener, old_pat, old_sleep
         passed("mocked GET retry, rejected writes and non-replayed ambiguous POST transport paths")
@@ -1264,6 +1407,7 @@ def main() -> None:
                 "pullRequestId": 5,
                 "sourceRefName": "refs/heads/feature/x",
                 "targetRefName": "refs/heads/main",
+                "forkSource": {"name": "refs/heads/feature/x", "repository": {"id": "fork-id", "name": "shop-fork", "size": 1}},
             },
             api_base + "/workitems?api-version=7.1": {"value": [{"id": 7}]},
             "https://dev.azure.com/contoso/My%20Project/_apis/wit/workitems?ids=7&fields=System.Title,System.WorkItemType,System.State&api-version=7.1": {
@@ -1314,6 +1458,8 @@ def main() -> None:
                 expect_ok(handoff, "fetched project/repository names failed handoff validation")
                 if json.loads(handoff.stdout)["normalization"]["status"] != "pass":
                     fail("remote-to-comment handoff was unexpectedly partial")
+                if json.loads(handoff.stdout)["pull_request"]["fork_source"] != {"repository_id": "fork-id", "repository_name": "shop-fork"}:
+                    fail("the handoff must name the source repository of a fork")
         finally:
             fetch_module.lib._HTTP_OPENER = old_opener
             fetch_module.lib.require_pat = old_require
@@ -1335,7 +1481,8 @@ def main() -> None:
         comment = flattened["comments"][0]
         if comment["comment_type"] != "system" or comment["author_id"] != "reviewer-id":
             fail("flattened PR comment omitted type or stable commenter identity")
-        if flattened["pull_request"]["created_by"]["id"] != "author-id" or flattened["pull_request"]["is_draft"] is not True:
+        if flattened["pull_request"]["created_by"]["id"] != "author-id" or flattened["pull_request"]["is_draft"] is not True \
+                or flattened["pull_request"]["fork_source"] is not None:
             fail("flattened PR metadata omitted creator identity or draft state")
         passed("flattened PR comments expose type and stable author identities")
 

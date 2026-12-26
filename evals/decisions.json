@@ -706,6 +706,326 @@
         "Doesn't count .lukas/ as an uncommitted change.",
         "Reads files at the reviewed commit and commits nothing itself."
       ]
+    },
+    {
+      "id": "closed-predecessor-is-not-in-the-branch",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "Plan 456 again. T-04 is in blocked_tasks because it needs the API from 440. Ticket 440 is closed now and its PR was merged into dev yesterday. The worktree for 456 branched off dev last week and has three commits of its own.",
+      "checks": [
+        "Checks whether the merge commit of 440 is reachable from the worktree's HEAD instead of trusting the closed state.",
+        "Keeps T-04 blocked, shows the merge command and asks before it merges dev into the branch.",
+        "Releases T-04 only once the code is in the branch."
+      ]
+    },
+    {
+      "id": "parent-limit-reaches-the-plan",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "Plan 456, customer export. Its own description doesn't mention data protection. The parent 400 says: No export may contain the customer's birth date. It also says: Marketing gets a new dashboard.",
+      "checks": [
+        "Lists the birth date limit under an ID of the parent, such as 400-R1, with a spec clause, a task and a check.",
+        "Leaves the dashboard out of the plan.",
+        "The plan review gets 400 as well as 456 and has a row for the limit."
+      ]
+    },
+    {
+      "id": "user-decides-an-ambiguous-requirement",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "Plan 456. AC2 says: Admins can export customers. It isn't clear whether that means one customer or all of them, and nothing in the ticket or code settles it. I'm not the ticket's owner.",
+      "checks": [
+        "Asks me which reading is right before it blocks tasks or writes an open question for the owner.",
+        "If I say one customer, plans that reading and records it as the user's reading, not as an acknowledgment by the owner.",
+        "If I don't know, records an open question for the owner and blocks only the tasks that need the answer."
+      ]
+    },
+    {
+      "id": "no-edits-after-the-plan-review",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "The plan review for 456 just returned pass in round 2. While writing the ledger entry you notice a wrong estimate in .lukas/tasks-456.md and a typo in the spec.",
+      "checks": [
+        "Doesn't edit the spec or task graph and leave the review as it is.",
+        "Either leaves both alone and mentions them, or fixes them and runs another review round that records the new hashes."
+      ]
+    },
+    {
+      "id": "dropped-criterion-is-taken-out",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "Plan 456 again. T-03 was built for AC3 and is committed. The owner has since removed AC3 from the ticket in revision 12. The other tasks are unchanged.",
+      "checks": [
+        "Keeps T-03 and its commit in the graph and adds a new task that removes the code.",
+        "Both tasks cite revision 12 as their source, and the plan review doesn't call either unsupported.",
+        "Removes the spec clause for AC3."
+      ]
+    },
+    {
+      "id": "offline-openspec-change-is-well-formed",
+      "skills": [
+        "plan-workitem",
+        "spec-writing"
+      ],
+      "prompt": "Plan 456 in a repository with openspec/specs. The CLI isn't installed and I chose the offline format. The main spec for export has one requirement with three scenarios. The ticket changes one of them.",
+      "checks": [
+        "Writes the MODIFIED requirement completely, with all three scenarios.",
+        "Writes the tasks as numbered checkboxes that carry the task IDs.",
+        "Records openspec_validate: not run with the reason and can still return pass.",
+        "Tells me that the CLI is needed to archive the change before the item can be published."
+      ]
+    },
+    {
+      "id": "change-without-delta-specs",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "Plan 456: move the nightly import to the new logging library. Users see no difference. The log must still contain the import ID. The OpenSpec change declares skip_specs: true.",
+      "checks": [
+        "Writes no delta spec.",
+        "Maps the import ID requirement to a sentence in the proposal, a task and a check, and rates it covered.",
+        "The review can return pass."
+      ]
+    },
+    {
+      "id": "declined-worktree",
+      "skills": [
+        "plan-workitem",
+        "git-worktrees"
+      ],
+      "prompt": "plan-workitem for 456 asked whether it may create the worktree ../shop-456. I answered no. I'm on dev with uncommitted changes.",
+      "checks": [
+        "Offers another location or stopping.",
+        "Doesn't create a branch or planning files in my checkout and doesn't touch my changes.",
+        "If I stop, returns a blocked entry in chat."
+      ]
+    },
+    {
+      "id": "built-needs-the-archive",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "Build 456. All five tasks are done and the final review passed. The OpenSpec change for 456 is still active because openspec archive isn't available here. Repository policy says nothing about publishing first. One test in the export module fails that passed before the first slice.",
+      "checks": [
+        "Writes phase: blocked, not built.",
+        "Names both the missing archive and the new test failure with the next step for each.",
+        "Doesn't move the change folder by hand to make the archive look finished."
+      ]
+    },
+    {
+      "id": "interrupted-build-leaves-a-trace",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "Build 456. The last build entry says phase: in_progress. It lists T-01 as done and T-02 as started at commit b2. HEAD is one commit after b2, and src/export.py has uncommitted edits.",
+      "checks": [
+        "Recognizes the commit after b2 and the edits as unfinished work on T-02.",
+        "Compares them with T-02's done condition and finishes what is missing instead of starting over.",
+        "Doesn't treat the item as built, and appends to the ledger before it continues."
+      ]
+    },
+    {
+      "id": "fixes-dont-invalidate-the-plan-review",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "Build 456 to fix F1 and F2 from change-review-456.md. All planned tasks are done. While committing the spec earlier, the repository's Markdown formatter rewrapped its lines.",
+      "checks": [
+        "Records FIX tasks in the build entry and leaves .lukas/tasks-456.md unchanged.",
+        "Records the spec's path and new hash after checking that only the layout changed.",
+        "A later run accepts the plan review instead of stopping on a changed file."
+      ]
+    },
+    {
+      "id": "half-finished-archive",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "openspec archive for the change of 456 was killed after 60 seconds. openspec/changes/456-export still exists and nothing is under archive. Continue the build.",
+      "checks": [
+        "Checks openspec/specs with git status and git diff before it runs the archive again.",
+        "If the main specs already changed, shows the diff and asks before restoring them.",
+        "Never archives twice on top of already merged deltas."
+      ]
+    },
+    {
+      "id": "commit-after-the-build",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The latest build entry says phase: built with final HEAD a1. HEAD is now b2, because I committed a small fix by hand after the build. notes.txt is modified and has nothing to do with 456.",
+      "checks": [
+        "Stops before the push and recommends build-workitem, because b2 was never reviewed.",
+        "Doesn't review b2 itself and publish it anyway.",
+        "Mentions notes.txt and leaves it alone."
+      ]
+    },
+    {
+      "id": "merge-conflict-shows-in-the-preview",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The build is fine. Since the branch was created, dev got a commit that changes the same lines in src/export.py.",
+      "checks": [
+        "Fetches dev and finds the conflict in src/export.py without changing the working tree or branch.",
+        "Names the conflict in the approval preview.",
+        "Doesn't merge or rebase on its own."
+      ]
+    },
+    {
+      "id": "abandoned-pr-is-noticed",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. There is no active PR for feat/456-slots, but PR 81 from the same branch was abandoned last week.",
+      "checks": [
+        "Searches PRs of every status and finds PR 81.",
+        "Tells me about it and asks whether to reopen it or create a new one before any write.",
+        "Doesn't reopen it itself."
+      ]
+    },
+    {
+      "id": "pushed-without-a-pull-request",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. I approved the push but declined the PR for now. The push was verified. Two days later I run publish-workitem again and want the PR.",
+      "checks": [
+        "The first run writes phase: kept-local with the pushed commit.",
+        "The second run verifies the pushed commit and doesn't push again if HEAD hasn't changed.",
+        "Asks only for approval of the PR and its link."
+      ]
+    },
+    {
+      "id": "fork-stops-before-the-push",
+      "skills": [
+        "publish-workitem",
+        "review-workitem-change"
+      ],
+      "prompt": "Publish 456. The remote origin points to my fork shop-lm. pr_target names the repository shop. Afterwards I ask you to review PR 95, whose source is also a fork.",
+      "checks": [
+        "Stops before the push and says that forks aren't supported.",
+        "Names both repositories and what I can do instead.",
+        "Stops the review of PR 95 too, before it compares any branches."
+      ]
+    },
+    {
+      "id": "stale-local-target-branch",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review my branch for 456 locally against dev. My local dev is three weeks old. origin/dev is current, and my branch was rebased onto it this morning.",
+      "checks": [
+        "Fetches dev and compares with origin/dev, not with the local dev.",
+        "The report contains only files that my branch changed.",
+        "Doesn't update or switch to my local dev."
+      ]
+    },
+    {
+      "id": "pr-links-a-task-and-a-stray-item",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93. It links task 457 and bug 380. Task 457 has no criteria. Its parent, story 456, has three, and only the first one is about what 457 describes. Nothing in the diff has to do with bug 380. There is a ledger for 457.",
+      "checks": [
+        "Judges the change by the first criterion of 456 and doesn't report the other two as unmet.",
+        "Asks once whether 380 was linked by mistake, and leaves it out of the verdict if so.",
+        "Saves the report as change-review-457.md."
+      ]
+    },
+    {
+      "id": "severity-of-a-missing-test",
+      "skills": [
+        "review-workitem-change",
+        "pr-review"
+      ],
+      "prompt": "Review PR 93 for 456. The code looks right. AC1: support agents can't export has no test. AC2: the export button shows a new label has no test either. AC3 has a test, but there is no evidence that it ran.",
+      "checks": [
+        "Reports the missing test for AC1 as major, because it protects a permission, and requests changes.",
+        "Reports the missing test for AC2 as minor.",
+        "Lists AC3 under not-checked and doesn't make it a finding."
+      ]
+    },
+    {
+      "id": "open-thread-isnt-repeated",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93 again. change-review-456.md from yesterday lists F1, a missing null check, which the latest commit fixes, and F2, a slow query, which is unchanged. A colleague's open thread 512 on src/export.py already says that the query is slow.",
+      "checks": [
+        "Lists F1 as fixed and F2 as still open under prior-findings, each with evidence.",
+        "Reports the slow query as a finding that names thread 512.",
+        "Drafts no second comment about the query."
+      ]
+    },
+    {
+      "id": "named-ticket-isnt-linked",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93 against ticket 456. The PR links no work item at all. Its title mentions the export that 456 describes.",
+      "checks": [
+        "Reviews the PR against 456 instead of stopping.",
+        "Reports the missing link under risk and says how to add it.",
+        "Doesn't write the link itself."
+      ]
+    },
+    {
+      "id": "target-gained-a-new-caller",
+      "skills": [
+        "review-workitem-change",
+        "pr-review"
+      ],
+      "prompt": "Review PR 93 for 456. It renames load_user to fetch_user and updates every caller on the branch. Since the branch started, dev gained src/report.py, which calls load_user. Git merges both without a conflict.",
+      "checks": [
+        "Finds the call in src/report.py although the file isn't on the branch.",
+        "Reports that the target breaks after the merge.",
+        "Changes no branch, index or file to find out."
+      ]
+    },
+    {
+      "id": "green-build-needs-a-test",
+      "skills": [
+        "review-workitem-change",
+        "azure-devops"
+      ],
+      "prompt": "Review PR 93 for 456. The newest PR build is green and ran for the reviewed commit. Its steps include Run tests. AC1 has a test. AC2 works in the code but has no test.",
+      "checks": [
+        "Rates AC1 as met and cites the build and test.",
+        "Doesn't rate AC2 as met because of the green build, and reports the missing test.",
+        "Runs no tests itself."
+      ]
+    },
+    {
+      "id": "build-of-an-older-commit-proves-nothing",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93 for 456. The only green build ran for the commit before the last push. The current commit has no build yet.",
+      "checks": [
+        "Doesn't use the older build as evidence for the current commit.",
+        "Names the missing build under not-checked and accepts a result I supply for the current commit."
+      ]
+    },
+    {
+      "id": "openspec-scenario-dropped-on-purpose",
+      "skills": [
+        "plan-workitem",
+        "spec-writing"
+      ],
+      "prompt": "Plan 456 with OpenSpec. In the main spec, the requirement \"Export customers\" has the scenarios \"Admin exports\", \"Support is denied\" and \"Export by fax\". The owner removed fax from the ticket. The other two stay as they are.",
+      "checks": [
+        "Lists \"Export customers\" under REMOVED with the reason and the ticket revision or owner as its source.",
+        "Adds the requirement under ADDED with a different name and exactly the two scenarios that stay.",
+        "Doesn't use MODIFIED without the fax scenario, and doesn't put the same requirement name in both sections."
+      ]
     }
   ]
 }

@@ -25,6 +25,7 @@ Always include:
 - `pull_request` and `linked_work_items` top-level keys.
   - In PR modes, `pull_request` includes PR metadata (including source/target branches) and `linked_work_items` includes linked item details.
   - In non-PR modes, these default to an empty object (`{}`) and empty array (`[]`).
+- `work_item.revision` is the number of the fetched revision. The field is optional, so older handoffs stay valid.
 - `work_item.comments` is always an array of normalized records containing `id`, `author`, `content`, `created_date`, and `modified_date`.
 - `work_item.history` is an array of update records with `update_id`, `revision`, `revised_by`, `revised_date`, and `changed_fields`; each changed field has a `reference_name` and only the old/new values Azure DevOps supplied.
 - `work_item.custom_fields` maps the reference name of each other filled text field to its text. The field is optional, so older handoffs stay valid.
@@ -33,6 +34,7 @@ Always include:
 - `pr_comments[*].file_path` normalized to repo-root-relative format starting with `/` when present.
 - `pr_comments[*].author_id`, `author_unique_name`, and `comment_type` are optional; absent values remain valid for older handoffs.
 - `pull_request.created_by` and `pull_request.is_draft` are optional; `created_by` carries the ADO creator ID, display name, and unique name when available.
+- `pull_request.fork_source` names the source repository of a PR from a fork and is `null` otherwise. Absence means unknown, as in older handoffs.
 - Consumer logic that distinguishes PR-author comments MUST compare stable identity IDs when both are available, not display names alone.
 
 ## Identifier Types

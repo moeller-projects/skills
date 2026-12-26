@@ -19,6 +19,8 @@ When `output_format=openspec`, serialize the existing spec into an OpenSpec-comp
 - Delta specs use OpenSpec section headers: `## ADDED Requirements`, `## MODIFIED Requirements`, `## REMOVED Requirements`, or `## RENAMED Requirements`.
 - Every ADDED/MODIFIED requirement uses `### Requirement:` and includes at least one `#### Scenario:` block.
 - Every ADDED/MODIFIED requirement body MUST include SHALL or MUST normative language.
+- Every MODIFIED requirement carries the complete new text, with every scenario that the main spec has. A scenario that should go needs REMOVED and ADDED, as described in the format reference.
+- Every task in `tasks.md` is a numbered checkbox, such as `- [ ] 1.1 <task>`.
 - Use `.openspec.yaml` metadata (`schema`, `created`) and do not emit `change.yaml`.
 - Do not create delta spec files when the change declares `skip_specs: true`.
 

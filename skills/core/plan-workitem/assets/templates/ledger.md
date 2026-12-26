@@ -7,6 +7,7 @@ Append a new entry for each run. Never edit an earlier one. The latest `plan` en
 ```text
 phase: planned|blocked
 work_item: <id, revision, fetch time>
+linked_sources: <ID and revision of each linked item that sets a limit for this one, or none>
 source: <organization, project, repository and how each was resolved>
 normalization: <pass or partial, with missing fields>
 workspace: <absolute path, branch, origin, owner and creation time>
