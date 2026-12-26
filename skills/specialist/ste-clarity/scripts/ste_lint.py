@@ -138,10 +138,10 @@ def _code_lines(lines):
     A fence closes only with the same character and at least the same length, so
     a four-backtick fence can hold a three-backtick example. Four spaces of
     indentation mean code only outside a paragraph, and in a list item they count
-    from the text of the item.
+    from the text of the item. Backticks that far in never open or close a fence.
     """
     code = set()
-    fence = None  # (character, length, inside a blockquote)
+    fence = None  # (character, length, inside a blockquote, text column of its list item)
     items = []  # text column of each open list item
     paragraph = quoted = False
     for index, raw_line in enumerate(lines):
@@ -153,31 +153,34 @@ def _code_lines(lines):
             items, paragraph = [], False
             if fence and fence[2] and not quoted:
                 fence = None
+        indent = _leading_spaces(content)
+        item = NESTED_LIST_ITEM.match(content)
         marker = CODE_FENCE.match(stripped)
         if fence:
             code.add(index)
-            if (marker and marker.group(1)[0] == fence[0]
+            if (marker and indent < fence[3] + 4 and marker.group(1)[0] == fence[0]
                     and len(marker.group(1)) >= fence[1] and not marker.group(2).strip()):
                 fence = None
-            continue
-        if marker and not (marker.group(1)[0] == "`" and "`" in marker.group(2)):
-            fence = (marker.group(1)[0], len(marker.group(1)), quoted)
-            code.add(index)
-            paragraph = False
             continue
         if not stripped:
             paragraph = False
             continue
-        indent = _leading_spaces(content)
-        item = NESTED_LIST_ITEM.match(content)
-        if item or not paragraph:
+        if item or marker or not paragraph:
             while items and indent < items[-1]:
                 items.pop()
-        if not paragraph and indent >= (items[-1] if items else 0) + 4:
+        deep = indent >= (items[-1] if items else 0) + 4
+        if deep and not paragraph:
             code.add(index)
             continue
         if item:
             items.append(item.end() if len(item.group(3)) < 5 else item.end(2) + 1)
+            # a fence can start on the line of its list item
+            marker = CODE_FENCE.match(content[item.end():].rstrip()) if len(item.group(3)) < 5 else None
+        if marker and (item or not deep) and not (marker.group(1)[0] == "`" and "`" in marker.group(2)):
+            fence = (marker.group(1)[0], len(marker.group(1)), quoted, items[-1] if items else 0)
+            code.add(index)
+            paragraph = False
+            continue
         # a heading or a rule cannot be continued; prose and HTML lines can
         paragraph = not re.match(r"#{1,6}(?:\s|$)|(?:[-*_=] *){3,}$", stripped)
     return code
@@ -529,6 +532,15 @@ def selftest():
                  "```inline``` code\nThe text; here."):
         findings, _ = lint(text)
         assert [f["rule"] for f in findings] == ["semicolon"], (text, findings)
+    # backticks inside indented code or a wrapped paragraph are not a fence
+    for text in ("Example:\n\n    ```\n\nThe text; here.", "Some text\n    ```\nThe text; here.",
+                 "- Item\n\n      ```\n\nThe text; here.", "- ```sh\n  a; b\n  ```\n\nThe text; here.",
+                 "1. Item\n   ```\n   a; b\n   ```\n   The text; here."):
+        findings, _ = lint(text)
+        assert [(f["rule"], f["match"]) for f in findings] == [("semicolon", ";")], (text, findings)
+        assert "text; here" in text.splitlines()[findings[0]["line"] - 1], (text, findings)
+    findings, _ = lint("```\na; b\n    ```\nc; d\n```")
+    assert findings == [], findings
     # indented code is code, but wrapped and nested list text is prose
     for text in ("    a; b", "Run this:\n\n    a; b\n\n    c; d", "# Title\n    a; b", "\ta; b",
                  "- Item\n\n      a; b", "1. Item\n   - Nested\n\n         a; b"):
