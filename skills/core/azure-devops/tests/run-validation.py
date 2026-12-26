@@ -166,6 +166,11 @@ def check_outgoing_text() -> None:
     item = [*target, "--type", "Task", "--title"]
     for extra in ([secret], ["t", "--fields-json", json.dumps({"System.Tags": secret})]):
         expect_fail_with(run_script("create-work-item.py", *item, *extra, env=NO_PAT_ENV), "credential", "a work-item field held a credential")
+    result = run_script("create-pull-request.py", *target, "--repository-id", "r", "--source-branch", "s", "--target-branch", "dev",
+                        "--title", f"Fix {secret}", env=NO_PAT_ENV)
+    expect_fail_with(result, "credential", "a PR title held a credential")
+    if secret in result.stdout + result.stderr:
+        fail("the PR preview showed a credential from the title")
     passed("published text refuses credentials and survives the shell through a file")
 
 
