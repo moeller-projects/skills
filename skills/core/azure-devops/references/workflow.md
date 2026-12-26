@@ -3,7 +3,7 @@
 ## Read Flow
 
 1. Determine whether the request targets a work item, PR comments, or both.
-2. Resolve the required identifiers using the policy below. For a short PR link such as `https://dev.azure.com/acme/_git/shop-api/pullrequest/12`, use `shop-api` for both project and repository.
+2. Resolve the required identifiers using the policy below. For a short PR link such as `https://dev.azure.com/acme/_git/shop-api/pullrequest/12`, use `shop-api` for both project and repository. Links on `https://<org>.visualstudio.com/` work too, also with a user name, a trailing slash, a query or a fragment.
 3. Require `AZURE_DEVOPS_PAT` for network calls.
 4. Fetch Azure DevOps work-item comments, paged update history, and current relations with GET-only scripts, alongside PR threads and metadata.
 5. Normalize the work item payload, including comments, changed fields per update, related-work links and all other links, with `scripts/normalize-work-item.py`.
@@ -32,7 +32,7 @@ menu. Keep read requests scoped to the verified target.
 
 1. Prefer an explicit pull request URL or ID. Parse a URL with `scripts/parse-pr-url.py`. For an ID, resolve its organization, project, and repository using the read-identity policy above, then use the supplied ID without a branch lookup. An explicit local-review request does not need PR discovery.
 2. Use `git branch --show-current` for the local branch. On detached HEAD, ask the user for the PR URL or ID. The configured branch remote helps select a repository, never a different source branch.
-3. Search active PRs with `scripts/find-pull-request.py` using that local branch and resolved repository. If `truncated` is true, increase `--top` within the script's bound; a still-truncated result cannot establish uniqueness or absence.
+3. Search active PRs with `scripts/find-pull-request.py` using that local branch and resolved repository. If `truncated` is true, increase `--top` within the script's bound; a still-truncated result cannot establish uniqueness or absence. A fork can use the same branch name. If a candidate has a `fork_source`, it is your PR only if you work in that fork, so compare the repository with your push remote.
 4. Automatically select a single active candidate only from a complete result matching the resolved repository and exact local source ref. Fetch its metadata and cross-check identity; report which PR was selected, without asking for confirmation. Investigate truncation/mismatches before routing a remaining material choice to the user; never select arbitrarily.
 5. If none match, search completed PRs with `--status completed --top 3` for context only and report those results. Do not adopt a completed PR as the active target.
 

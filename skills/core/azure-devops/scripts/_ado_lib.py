@@ -56,8 +56,12 @@ _HTTP_OPENER = urllib.request.build_opener(_NoRedirectHandler())
 
 
 
+# Copied links can carry a user name, as clone URLs do, a trailing slash, a query or a fragment.
+# A user name with a password doesn't match, so a credential never gets further than this.
 _PR_URL_PATTERN = re.compile(
-    r"https://dev\.azure\.com/([^/]+)/(?:([^/]+)/)?_git/([^/]+)/pullrequest/([0-9]+)(?:\?.*)?"
+    r"https://(?:[^/@:?#\s]+@)?(?:dev\.azure\.com/(?P<org>[^/]+)|(?P<legacy>[a-z0-9][a-z0-9-]*)\.visualstudio\.com(?:/DefaultCollection)?)"
+    r"/(?:(?P<project>[^/]+)/)?_git/(?P<repo>[^/]+)/pullrequest/(?P<id>[0-9]+)/?(?:\?[^#\n]*)?(?:#.*)?",
+    re.IGNORECASE,
 )
 PR_URL_HINT = "https://dev.azure.com/<org>/[<project>/]_git/<repo>/pullrequest/<id>"
 
@@ -202,12 +206,13 @@ def parse_pull_request_url(url: str) -> dict[str, Any] | None:
     if not match:
         return None
     try:
-        organization, project, repository_id = match.group(1, 2, 3)
+        organization = match["org"] or match["legacy"]
+        project, repository_id = match["project"], match["repo"]
         organization, project, repository_id = (
             urllib.parse.unquote(part, errors="strict")
             for part in (organization, project or repository_id, repository_id)
         )
-        pull_request_id = int(match.group(4))
+        pull_request_id = int(match["id"])
     except ValueError:
         return None
     if not 0 < pull_request_id <= 2147483647:
@@ -220,6 +225,15 @@ def parse_pull_request_url(url: str) -> dict[str, Any] | None:
         "repository_id": repository_id,
         "pull_request_id": pull_request_id,
     }
+
+
+def fork_source(pull: dict[str, Any]) -> dict[str, Any] | None:
+    """Name the source repository of a PR from a fork; None for a PR within one repository."""
+    fork = pull.get("forkSource")
+    if not isinstance(fork, dict) or not fork:
+        return None
+    source = fork.get("repository") if isinstance(fork.get("repository"), dict) else {}
+    return {"repository_id": source.get("id"), "repository_name": source.get("name")}
 
 
 def positive_id(value: str, name: str) -> int:

@@ -417,6 +417,43 @@ def main() -> None:
         if run_script("parse-pr-url.py", short.replace("shop%20api", bad)).returncode == 0:
             fail("unsafe short URL accepted")
     passed("short PR links preserve identity, encoding and path validation")
+    full = dict(organization="acme", project="My Project", repository_id="shop", pull_request_id=12)
+    for url, identity in (
+        ("https://dev.azure.com/acme/My%20Project/_git/shop/pullrequest/12/", full),
+        ("https://dev.azure.com/acme/My%20Project/_git/shop/pullrequest/12#1700000000", full),
+        ("https://dev.azure.com/acme/My%20Project/_git/shop/pullRequest/12/?_a=files#note", full),
+        ("https://ada@dev.azure.com/acme/My%20Project/_git/shop/pullrequest/12", full),
+        ("https://acme.visualstudio.com/My%20Project/_git/shop/pullrequest/12?_a=overview", full),
+        ("https://acme.visualstudio.com/DefaultCollection/My%20Project/_git/shop/pullrequest/12", full),
+        ("https://acme.visualstudio.com/_git/shop/pullrequest/12", {**full, "project": "shop"}),
+        ("https://acme.visualstudio.com/DefaultCollection/_git/shop/pullrequest/12", {**full, "project": "shop"}),
+    ):
+        parsed = run_script("parse-pr-url.py", url)
+        expect_ok(parsed, f"PR URL form rejected: {url}")
+        if json.loads(parsed.stdout) != identity:
+            fail(f"PR URL parsed to the wrong target: {url} {parsed.stdout}")
+    for url in (
+        "https://ada:hunter2secret@dev.azure.com/acme/p/_git/shop/pullrequest/12",
+        "https://dev.azure.com@evil.example/acme/p/_git/shop/pullrequest/12",
+        "https://acme.visualstudio.com.evil.example/p/_git/shop/pullrequest/12",
+        "https://a.b.visualstudio.com/p/_git/shop/pullrequest/12",
+        "http://dev.azure.com/acme/p/_git/shop/pullrequest/12",
+        "https://dev.azure.com/acme/p/_git/shop/pullrequest/12/files",
+        "https://dev.azure.com/acme/p/_git/shop/pullrequest/12x",
+    ):
+        rejected = run_script("parse-pr-url.py", url)
+        expect_fail_with(rejected, "INVALID_PR_URL", f"PR URL form accepted: {url}")
+        if "hunter2secret" in rejected.stdout + rejected.stderr:
+            fail("the PR URL parser echoed a password")
+    passed("PR URLs with a legacy host, user name, trailing slash or fragment name the same target")
+    reply = ["create-pr-comment.py", "--pull-request-url", explicit_url, "--content", "ok"]
+    expect_ok(run_script(*reply, "--mode", "reply", "--thread-id", "3", env=stale), "plain reply rejected")
+    for extra in (["--file-path", "/src/a.ts"], ["--line", "4"], ["--side", "right"]):
+        expect_fail_with(run_script(*reply, "--mode", "reply", "--thread-id", "3", *extra, env=stale),
+                         "only valid with --mode thread", f"reply accepted {extra[0]}")
+    expect_fail_with(run_script(*reply, "--line", "4", env=stale), "--line requires --file-path",
+                     "a line without a file became a general comment")
+    passed("position options are refused where they would be ignored")
     expect_fail_with(run_script("create-pr-comment.py", "--repository-id", "repo/../other", "--content", "ok",
                                 env=stale), "MISSING_INPUT", "path traversal accepted")
     expect_fail_with(run_script("create-pr-comment.py", "--content", "ok", "--pull-request-url", "", env=stale),
@@ -1349,7 +1386,7 @@ def main() -> None:
         find_module.lib.http_get_json = lambda url, **kwargs: (
             requested_urls.append(url)
             or {"value": [
-                {"pullRequestId": 9, "title": "late", "status": "active", "sourceRefName": "refs/heads/feature/x", "targetRefName": "refs/heads/main"},
+                {"pullRequestId": 9, "title": "late", "status": "active", "forkSource": {"repository": {"id": "fork-id", "name": "shop-fork"}}, "sourceRefName": "refs/heads/feature/x", "targetRefName": "refs/heads/main"},
                 {"pullRequestId": 4, "title": "FAKE_TEST_PAT_SENTINEL", "status": "active", "sourceRefName": "refs/heads/feature/x", "targetRefName": "refs/heads/main"},
             ]}
         )
@@ -1371,6 +1408,8 @@ def main() -> None:
         search_result = json.loads(captured.getvalue())
         if [candidate["pull_request_id"] for candidate in search_result["candidates"]] != [4, 9]:
             fail("pull request candidates were not sorted by id")
+        if [candidate["fork_source"] for candidate in search_result["candidates"]] != [None, {"repository_id": "fork-id", "repository_name": "shop-fork"}]:
+            fail("pull request candidates must tell a fork from the same repository")
         if search_result["candidates"][0]["title"] != "[REDACTED]":
             fail("pull request search did not redact the current PAT from a title")
         if "refs%2Fheads%2Ffeature%2Fx" not in requested_urls[0] or "My%20Project" not in requested_urls[0]:

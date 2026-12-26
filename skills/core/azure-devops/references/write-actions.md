@@ -128,7 +128,7 @@ python scripts/create-pr-comment.py --mode thread --organization example-org --p
 
 Add `--end-line` to anchor across a line range. It must be an integer greater than or equal to `--line`.
 
-`--file-path` must be repository-root-relative (for example, `src/order.ts` or `/src/order.ts`). Filesystem absolute paths and traversal segments are rejected.
+`--file-path` must be repository-root-relative (for example, `src/order.ts` or `/src/order.ts`). Filesystem absolute paths and traversal segments are rejected. `--file-path`, `--line` and `--side` work only with `--mode thread`, because a reply appears at the position of its thread.
 
 ## Reply to Existing PR Thread
 
