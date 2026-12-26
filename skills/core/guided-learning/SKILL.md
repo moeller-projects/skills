@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Guided Learning
-  version: "3.1.0"
+  version: "4.0.0"
   summary: Teach a topic across sessions with a stateful workspace of lessons, references, practice, and learning records.
   invocation: user
 ---
@@ -19,7 +19,13 @@ Teach for retention, not fluency. Deep learning needs three things: **knowledge*
 
 ## The Workspace
 
-State lives in the directory the skill was started in:
+Choose the workspace before you write a file:
+
+1. Use the folder the user names.
+2. Use the current folder if it already holds a learning workspace, which means `MISSION.md` next to `lessons/` or `learning-records/`.
+3. Otherwise use `~/learning/<topic>/` with a short dash-case topic. List `~/learning/` first and continue a workspace for the same topic instead of starting a second one.
+
+Say the absolute path when you create or resume a workspace. Never start one inside a code repository unless the user asks for it. The workspace holds:
 
 - `MISSION.md` — why the user is learning this; grounds every lesson. If it is missing or vague, interviewing for the mission is the first job — ungrounded lessons feel abstract and unmotivated.
 - `lessons/NNNN-<dash-case>.html` — the primary unit: one self-contained, short, printable HTML lesson per tightly-scoped outcome.
@@ -50,6 +56,7 @@ When a question needs real-world judgment, answer what you can, then point at a 
 ## Output Contract
 
 ```text
+workspace: <absolute path, or not created — discussion only>
 lesson:
   path: <lessons/NNNN-title.html when written, or not written — discussion only>
   teaches: <the single outcome>
