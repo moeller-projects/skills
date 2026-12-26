@@ -18,6 +18,7 @@ Options:
     --strict  Treat warnings as errors (exit 1 if any warning exists).
 """
 
+import argparse
 import json
 import re
 import sys
@@ -39,7 +40,7 @@ ALLOWED_FIELDS = {
     "compatibility",
 }
 
-RESOURCE_DIRS = ("references", "reference", "scripts", "assets", "rules", "tests", "evals")
+RESOURCE_DIRS = ("references", "reference", "scripts", "assets", "examples", "rules", "tests", "evals")
 
 # Files that add clutter without helping the agent at runtime.
 FORBIDDEN_FILES = {
@@ -442,16 +443,14 @@ def validate_skill(skill_dir):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    flags = {a for a in sys.argv[1:] if a.startswith("--")}
-    if "--help" in flags or "-h" in sys.argv:
-        print("Usage: python scripts/validate_skill.py <skill-dir> [--json] [--strict]")
-        sys.exit(0)
-    if not args:
-        print(__doc__, file=sys.stderr)
-        sys.exit(2)
-    result = validate_skill(args[0])
-    if "--json" in flags:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("skill_dir")
+    parser.add_argument("--json", action="store_true", help="print a JSON report")
+    parser.add_argument("--strict", action="store_true", help="treat warnings as errors")
+    args = parser.parse_args()
+    result = validate_skill(args.skill_dir)
+    if args.json:
         result["valid"] = not result["errors"]
         print(json.dumps(result, indent=2))
     else:
@@ -465,7 +464,7 @@ def main():
             print(f"VALID with {len(result['warnings'])} warning(s)")
         else:
             print(f"INVALID: {len(result['errors'])} error(s)", file=sys.stderr)
-    sys.exit(1 if result["errors"] or ("--strict" in flags and result["warnings"]) else 0)
+    sys.exit(1 if result["errors"] or (args.strict and result["warnings"]) else 0)
 
 
 if __name__ == "__main__":

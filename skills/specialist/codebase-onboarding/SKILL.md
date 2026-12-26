@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Codebase Onboarding
-  version: "4.1.0"
+  version: "4.1.1"
   summary: Map repository architecture, entry points, conventions, hotspots, and onboarding artifacts for fast execution.
 ---
 
@@ -42,7 +42,7 @@ agent_artifacts:
 - artifact — how to use it
 ```
 
-Every section MUST contain substantive entries. If a section genuinely has no applicable content, use exactly `- none`; do not use empty lists or infer absence from omitted sections. Each section is validated independently, and entries MUST describe observed repository content rather than generic advice.
+Every section MUST contain substantive entries. If a section genuinely has no applicable content, use exactly `- none`; do not use empty lists or infer absence from omitted sections. For a quick overview, keep all sections and write fewer entries. List inaccessible paths instead of skipping them. Each section is validated independently, and entries MUST describe observed repository content rather than generic advice.
 
 ## Handoffs
 
@@ -55,13 +55,8 @@ Mark inaccessible paths with a reason. Qualify churn inferred from shallow histo
 
 ## Assets
 
-- `assets/templates/output.md` — read when formatting the onboarding artifact.
 - `assets/examples/happy-path.md` — read for a monorepo onboarding example.
 - `assets/examples/edge-case.md` — read when access is partial or paths are restricted.
-
-## References
-
-- `references/artifact-schema.md` — read when producing or checking the output schema.
 
 ## Rules
 

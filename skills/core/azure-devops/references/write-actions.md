@@ -10,7 +10,9 @@ All write scripts are dry-run by default. A write executes only when `--confirm`
 python scripts/create-work-item.py --organization example-org --project example-project --type Bug --title "Example dry-run"
 ```
 
-Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata. Apply the working agreement to the plan before execution: `--confirm` and `requires_confirmation` are script safeguards, not new user consent or a reason to repeat an unchanged exact-action approval. Route only unresolved material input/target choices to the user.
+Pass text that you didn't write yourself, or that holds backticks, quotes or `$`, from a UTF-8 file with `--content-file`, `--text-file` or `--description-file`. As an argument, the shell would change or run it. A preview stops at text that seems to contain a credential, without showing it. This covers comments, titles, descriptions and extra fields.
+
+Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata. Apply the working agreement to the plan before execution: `--confirm` and `requires_confirmation` are script safeguards, not new user consent or a reason to ask again for an approved kind of action on the same target. Route only unresolved material input/target choices to the user.
 
 ## Supported Write Actions
 
@@ -61,11 +63,11 @@ Endpoint: `POST /{organization}/{project}/_apis/git/repositories/{repositoryId}/
 python scripts/create-pull-request.py --organization example-org --project example-project --repository-id example-repo --source-branch feature/my-change --target-branch dev --draft --work-item-id 42 --title "Add checkout validation" --description "Adds validation and tests."
 ```
 
-Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted. Use `--description-file <path>` instead of `--description` for text that you didn't write yourself or that holds backticks, quotes or `$`. The shell would change or run it as an argument. The preview stops at a description that seems to contain a credential, without showing it. It also stops over 4,000 characters, the [limit Azure DevOps documents](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1).
+Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted. The preview also stops at a description over 4,000 characters, the [limit Azure DevOps documents](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1).
 
 ## Update Pull Request
 
-Changes the description of one active PR or links one work item to it. One change per call, so each can be approved separately. It can't change the title, target, reviewers or draft state.
+Changes the description of one active PR or links one work item to it. One change per call, so the user can approve or decline each kind. It can't change the title, target, reviewers or draft state.
 
 ```text
 python scripts/update-pull-request.py --pull-request-url <url> --description-file <file>
@@ -83,7 +85,7 @@ The description uses [Pull Requests - Update](https://learn.microsoft.com/en-us/
 Endpoint: `POST /{organization}/{project}/_apis/wit/workItems/{workItemId}/comments?api-version=7.1-preview.4` with content type `application/json`.
 
 ```text
-python scripts/create-work-item-comment.py --organization example-org --project example-project --work-item-id 456 --text "<p>Ready for validation.</p>"
+python scripts/create-work-item-comment.py --organization example-org --project example-project --work-item-id 456 --text-file "<OS-temp>/comment.html"
 ```
 
 Required scopes: Work Items: Read & write; OAuth `vso.work_write`.
@@ -115,23 +117,23 @@ The resolver uses Azure DevOps Identity API (`vssps.dev.azure.com/_apis/identiti
 General thread:
 
 ```text
-python scripts/create-pr-comment.py --mode thread --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --content "Please consider extracting this validation."
+python scripts/create-pr-comment.py --mode thread --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --content-file "<OS-temp>/comment.md"
 ```
 
 Inline thread:
 
 ```text
-python scripts/create-pr-comment.py --mode thread --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --content "This branch needs a null guard." --file-path src/order.ts --side right --line 42
+python scripts/create-pr-comment.py --mode thread --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --content-file "<OS-temp>/comment.md" --file-path src/order.ts --side right --line 42
 ```
 
 Add `--end-line` to anchor across a line range. It must be an integer greater than or equal to `--line`.
 
-`--file-path` must be repository-root-relative (for example, `src/order.ts` or `/src/order.ts`). Filesystem absolute paths and traversal segments are rejected.
+`--file-path` must be repository-root-relative (for example, `src/order.ts` or `/src/order.ts`). Filesystem absolute paths and traversal segments are rejected. `--file-path`, `--line` and `--side` work only with `--mode thread`, because a reply appears at the position of its thread.
 
 ## Reply to Existing PR Thread
 
 ```text
-python scripts/create-pr-comment.py --mode reply --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --thread-id 99 --content "Fixed in the latest push."
+python scripts/create-pr-comment.py --mode reply --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --thread-id 99 --content-file "<OS-temp>/reply-99.md"
 ```
 
 ## Read One Thread and Set Its Status
@@ -143,9 +145,9 @@ python scripts/fetch-pr-comments.py --pull-request-url https://dev.azure.com/exa
 python scripts/set-pr-thread-status.py --pull-request-url https://dev.azure.com/example-org/example-project/_git/example-repo/pullrequest/123 --thread-id 99 --status fixed --expected-snapshot "<OS-temp>/thread-99.json"
 ```
 
-The first command captures the GET result. Use the unedited output for the second command, which runs offline. Save its `preconditions.snapshot_fingerprint` separately with the reviewed target, thread and proposed status. After exact authorization, repeat the second command with `--expected-fingerprint <saved-digest> --confirm`. Use the value retained from the approved preview. Never generate a replacement digest from the file at confirmation time.
+The first command captures the GET result. Use the unedited output for the second command, which runs offline. Save its `preconditions.snapshot_fingerprint` separately with the reviewed target, thread and proposed status. Once an approval covers status changes on this PR, repeat the second command with `--expected-fingerprint <saved-digest> --confirm`. Use the value retained from that preview. Never generate a replacement digest from the file at confirmation time.
 
-The writer checks the fingerprint against the canonical snapshot before authentication or HTTP. A missing fingerprint on confirmation or a mismatch blocks execution. Supplying `--expected-fingerprint` without `--confirm` checks the saved baseline offline. If the file changed, recover the original snapshot or review the change and obtain any affected approval. A fingerprint identifies the conversation. The caller must still check the exact requested transition against its grant.
+The writer checks the fingerprint against the canonical snapshot before authentication or HTTP. A missing fingerprint on confirmation or a mismatch blocks execution. Supplying `--expected-fingerprint` without `--confirm` checks the saved baseline offline. If the file changed, recover the original snapshot or review the change before you preview it again. A fingerprint identifies the conversation. The caller must still check that the evidence supports the requested transition.
 
 Both targeted commands accept either a URL or `--organization`, `--project`, `--repository-id`, and `--pull-request-id`. A URL cannot be mixed with explicit target flags and ignores target environment defaults. Without a URL, flags override `ADO_ORGANIZATION`, `ADO_PROJECT`, `ADO_REPOSITORY_ID`, and `ADO_PULL_REQUEST_ID`. Resolve name/GUID aliases upstream, not during offline dry-run. IDs are positive int32 values; duplicate/unknown flags and unsafe path segments fail closed. These rules do not change the default PR-wide fetch contract.
 

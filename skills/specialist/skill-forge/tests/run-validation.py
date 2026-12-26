@@ -109,10 +109,10 @@ class ForgeValidationTests(unittest.TestCase):
             validator.parse_frontmatter("---\ndescription: Plan coverage: select levels\n---\n")
 
     def test_valid_manifest_and_conditional_resources(self):
-        for folder in ("rules", "tests", "evals"):
+        for folder in ("rules", "tests", "evals", "examples"):
             (self.skill / folder).mkdir()
             (self.skill / folder / "resource.txt").write_text("resource", encoding="utf-8")
-        self.save("\n".join(f"- `{folder}/resource.txt` — read when checking {folder}." for folder in ("rules", "tests", "evals")))
+        self.save("\n".join(f"- `{folder}/resource.txt` — read when checking {folder}." for folder in ("rules", "tests", "evals", "examples")))
         self.assertEqual(self.report(), {"errors": [], "warnings": []})
 
     def test_each_manifest_identity_field_must_match(self):
@@ -146,7 +146,7 @@ class ForgeValidationTests(unittest.TestCase):
         self.assertFalse(self.report()["errors"])
 
     def test_rules_tests_and_evals_are_not_hidden_from_discovery(self):
-        for folder in ("rules", "tests", "evals"):
+        for folder in ("rules", "tests", "evals", "examples"):
             with self.subTest(folder=folder):
                 directory = self.skill / folder
                 directory.mkdir()
@@ -157,7 +157,7 @@ class ForgeValidationTests(unittest.TestCase):
                 directory.rmdir()
 
     def test_missing_rule_and_test_links_are_reported(self):
-        for folder in ("rules", "tests", "evals"):
+        for folder in ("rules", "tests", "evals", "examples"):
             with self.subTest(folder=folder):
                 self.save(f"Read [{folder}]({folder}/absent.txt) when checking it.")
                 self.assertTrue(self.report()["warnings"])
@@ -175,10 +175,55 @@ class ForgeValidationTests(unittest.TestCase):
                 (self.skill / "metadata.json").write_text(content, encoding="utf-8")
                 self.assertTrue(self.report()["errors"])
 
+    def run_script(self, name, *args):
+        return subprocess.run([sys.executable, "-B", str(SCRIPTS / name), str(self.skill), *args],
+                              capture_output=True, text=True, encoding="utf-8", timeout=30)
+
+    def test_unknown_flags_are_usage_errors(self):
+        for name in ("validate_skill.py", "package_skill.py"):
+            with self.subTest(script=name):
+                result = self.run_script(name, "--stric")
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("--stric", result.stderr)
+
+    def test_packaging_refuses_secret_files_and_outside_links(self):
+        out = Path(self.temp.name) / "out"
+        outside = Path(self.temp.name) / "outside.txt"
+        outside.write_text("private", encoding="utf-8")
+        (self.skill / "scripts").mkdir()
+
+        def refused():
+            result = self.run_script("package_skill.py", str(out))
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertFalse(out.exists())
+            return result.stderr
+
+        for name in (".env", ".env.local", ".ENV", "server.key", "id_ed25519", ".npmrc"):
+            with self.subTest(file=name):
+                path = self.skill / "scripts" / name
+                path.write_text("x", encoding="utf-8")
+                self.assertIn(f"REFUSED 'scripts/{name}' usually holds secrets", refused())
+                path.unlink()
+        for target, message in ((outside, "leaves the skill"), (Path(self.temp.name), "leaves the skill"),
+                                (self.skill / "scripts", "to a folder"), (self.skill / "absent", "missing file")):
+            with self.subTest(target=target.name):
+                link = self.skill / "link.txt"
+                try:
+                    link.symlink_to(target)
+                except OSError:
+                    self.skipTest("symbolic links aren't available")
+                self.assertIn(message, refused())
+                link.unlink()
+        link.symlink_to(link.name)
+        stderr = refused()
+        self.assertIn("REFUSED 'link.txt' is a symbolic link", stderr)
+        self.assertNotIn("Traceback", stderr)
+
     @unittest.skipUnless(INCLUDE_PACKAGING, "requires separate packaging authorization")
     def test_first_and_repeat_packages_exclude_generated_archives(self):
         artifact = self.skill / "example-skill.skill"
         (self.skill / "old.skill").write_bytes(b"previous package")
+        (self.skill / ".env.example").write_text("TOKEN=", encoding="utf-8")
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
         for attempt in range(2):
             result = subprocess.run([sys.executable, "-B", str(SCRIPTS / "package_skill.py"), str(self.skill), str(self.skill), "--strict"], capture_output=True, text=True, encoding="utf-8", env=env, timeout=30)
@@ -186,9 +231,9 @@ class ForgeValidationTests(unittest.TestCase):
             report = json.loads(result.stdout)
             self.assertEqual(report["status"], "packaged")
             with zipfile.ZipFile(artifact) as archive:
-                self.assertEqual(set(archive.namelist()), {"example-skill/SKILL.md", "example-skill/metadata.json"})
+                self.assertEqual(set(archive.namelist()), {"example-skill/SKILL.md", "example-skill/metadata.json", "example-skill/.env.example"})
                 self.assertEqual(json.loads(archive.read("example-skill/metadata.json")), self.manifest)
-            self.assertEqual(report["file_count"], 2)
+            self.assertEqual(report["file_count"], 3)
 
 
 class ExplicitDependencyTests(unittest.TestCase):
@@ -290,6 +335,15 @@ class ExplicitDependencyTests(unittest.TestCase):
         del block["requires"]
         with self.assertRaises(ValueError):
             manifests.build_manifest(directory, block, self.invocations)
+
+    def test_repo_lint_finds_stale_skill_names_in_nested_files(self):
+        example = self.root / "skills/consumer-skill/assets/examples/case.md"
+        example.parent.mkdir(parents=True)
+        example.write_text("Hand off to `needed-skill`.\n", encoding="utf-8")
+        self.assertFalse(repo_lint.lint(self.root, {"dangling-skill"}).findings)
+        example.write_text("Hand off to `retired-skill`.\n", encoding="utf-8")
+        findings = repo_lint.lint(self.root, {"dangling-skill"}).findings
+        self.assertEqual([f["file"] for f in findings], ["skills/consumer-skill/assets/examples/case.md"])
 
     def test_repo_lint_detects_dependency_drift(self):
         self.assertFalse(repo_lint.lint(self.root, {"dependency-manifest"}).findings)

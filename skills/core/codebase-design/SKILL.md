@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Codebase Design
-  version: "3.0.0"
+  version: "3.0.1"
   summary: Design deep modules — small interfaces over real behavior, at clean seams, testable through the interface.
 ---
 
@@ -32,7 +32,7 @@ Design **deep modules**: a lot of behavior behind a small interface, placed at a
 - Depth is a property of the interface, not the implementation. A deep module may be internally composed of small swappable parts; they are not part of the interface. Modules can have internal seams (private, for their own tests) as well as the external seam callers use.
 - **The deletion test.** Imagine deleting the module. If complexity vanishes, it was a pass-through. If complexity reappears across N callers, it was earning its keep.
 - **The interface is the test surface.** Callers and tests cross the same seam. If you want to test *past* the interface, the module is probably the wrong shape.
-- **One adapter means a hypothetical seam; two adapters means a real one.** Do not introduce a seam unless something actually varies across it.
+- **One adapter means a hypothetical seam; two adapters means a real one.** Do not introduce a seam unless something actually varies across it. A test double counts as the second adapter only where the real one is slow, external or nondeterministic.
 
 ## Designing for testability
 
@@ -59,6 +59,6 @@ Design **deep modules**: a lot of behavior behind a small interface, placed at a
 
 - [ ] The interface is smaller than the behavior it exposes (depth).
 - [ ] The module survives the deletion test.
-- [ ] Every seam has at least the prospect of two adapters.
+- [ ] Something actually varies across every seam today, such as a second adapter or a test double at an external boundary.
 - [ ] Tests can reach all behavior through the interface alone.
 - [ ] Precise module terms are defined when findings rely on them.

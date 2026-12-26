@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Git Worktrees
-  version: "3.2.0"
+  version: "3.2.1"
   summary: Establish an isolated, verified-clean workspace before starting implementation work.
 ---
 
@@ -20,12 +20,15 @@ Ensure implementation happens in an isolated workspace, protecting the user's cu
 1. Detect existing isolation — run the checks, never assume:
 
 ```bash
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
-GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
-git rev-parse --show-superproject-working-tree 2>/dev/null   # submodule guard
+worktree_gitdir=$(p=$(git rev-parse --git-dir) && cd "$p" && pwd -P)
+shared_gitdir=$(p=$(git rev-parse --git-common-dir) && cd "$p" && pwd -P)
+if [ -z "$worktree_gitdir" ] || [ -z "$shared_gitdir" ]; then echo "unknown: not a Git repository or Git failed"
+elif [ "$worktree_gitdir" != "$shared_gitdir" ]; then echo "isolated: linked worktree"
+elif [ -n "$(git rev-parse --show-superproject-working-tree)" ]; then echo "not isolated: submodule checkout"
+else echo "not isolated: main checkout"; fi
 ```
 
-   If `GIT_DIR != GIT_COMMON` and not inside a submodule, you are already in a linked worktree — do not nest another. Verify its repository/branch matches the caller's intended workspace, preserve existing provenance, then skip to step 4. Resolve conflicts before adopting it. A submodule checkout is a normal repo, not isolation.
+   Don't name a variable `GIT_DIR` or `GIT_COMMON_DIR`. Git reads both from the environment and would use them for later commands. On `isolated`, you are already in a linked worktree, so do not nest another. On `unknown`, find the cause before you create anything. Verify its repository/branch matches the caller's intended workspace, preserve existing provenance, then skip to step 4. Resolve conflicts before adopting it. A submodule checkout is a normal repo, not isolation.
 2. Only when isolation is missing, read `rules/creation.md`. Require explicit permission to create the worktree. Prefer native tooling if it can create the requested branch from the requested base. Preserve the checkout on denial and obtain explicit direction before working in place.
 3. Verify the created workspace. Immediately record the provenance fields below. Preserve original ownership and provenance on reuse.
 4. Before any implementation or setup, run `git status --short` and inspect staged, modified, and untracked paths. Distinguish the caller's known work from unrelated/user-owned changes. Preserve all user work; block overlapping edits or unsafe setup.

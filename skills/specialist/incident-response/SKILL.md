@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Incident Response
-  version: "4.1.1"
+  version: "4.2.0"
   summary: Respond to live production incidents with mitigation-first triage, disciplined timelines, clear comms, and durable follow-ups.
 ---
 
@@ -18,7 +18,7 @@ Respond to live production incidents: stabilize first, capture a trustworthy tim
 ## Workflow
 
 1. Declare impact, affected users, lead, channel and severity. Choose the higher severity when uncertain.
-2. Mitigate before root-cause work. Attempt or explicitly rule out rollback, flags, failover or rate limits. Change one variable at a time. If no safe approved action exists, escalate.
+2. Mitigate before root-cause work. Attempt or explicitly rule out rollback, flags, failover or rate limits. Change one variable at a time. If no safe approved action exists, escalate. For a suspected breach, read `rules/suspected-breach.md` first, because a rollback or restart can destroy the evidence.
 3. Log each action and observation in UTC with its actor. Mark reconstructed times as estimates. Give factual updates with impact, action and next update time.
 4. Verify recovery against the baseline. Separate trigger, cause and contributing factors. Assign an owner to every follow-up.
 
@@ -85,12 +85,13 @@ Before each production or destructive mitigation, verify approval for the target
 
 ## References
 
-- `references/examples.md` — read for sample incident artifacts.
+- `references/examples.md` — read when an incident ends in `monitoring` because the cause is unknown.
 
 ## Rules
 
 - `rules/comms-discipline.md` — read when drafting or publishing an incident update.
 - `rules/mitigate-first.md` — read when impact is ongoing.
+- `rules/suspected-breach.md` — read when someone may have gained access, leaked data or tampered with a system.
 - `rules/timeline-capture.md` — read when logging or reconstructing events.
 - `rules/postmortem-handoff.md` — read during resolution and handoff.
 

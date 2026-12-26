@@ -45,6 +45,7 @@ def main():
     except ValueError:
         lib.emit_error("PARSE_FAILED", "parse", "Expected a reviewers array.", "Check --reviewers-json.")
 
+    lib.refuse_credential(args.title, "title")
     description = lib.pr_description(args.description, args.description_file)
 
     def ref(branch):

@@ -8,6 +8,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -29,6 +30,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+# Toggl returns the account token in /me and a deprecated one in workspaces.
+TOKEN_FIELD = re.compile(rb'("api_token"\s*:\s*")[^"]*"')
 OPENER = urllib.request.build_opener(NoRedirect())
 
 
@@ -46,6 +49,11 @@ def parse_args():
                         help="Required for POST, PUT, PATCH, and DELETE requests")
     parser.add_argument("--timeout", type=float, default=30, help="Request timeout in seconds (default: 30)")
     return parser.parse_args()
+
+
+def redact(payload, token):
+    """Hide the token in use and every api_token field; keep other bytes as received."""
+    return TOKEN_FIELD.sub(rb'\1[REDACTED]"', payload.replace(token.encode("utf-8"), b"[REDACTED]"))
 
 
 def report_quota(headers):
@@ -77,6 +85,9 @@ def main():
     if ".." in path.split("/") or "#" in path:
         print("error: path must be a relative API path without traversal or fragments", file=sys.stderr)
         return 2
+    if "?" in path:
+        print("error: path must not contain a query; pass each parameter as --query KEY=VALUE", file=sys.stderr)
+        return 2
     query = urllib.parse.urlencode([parse_query(item) for item in args.query])
     url = SERVICES[args.service] + "/" + path
     if query:
@@ -101,7 +112,7 @@ def main():
         with OPENER.open(request, timeout=args.timeout) as response:
             if args.quota:
                 report_quota(response.headers)
-            payload = response.read()
+            payload = redact(response.read(), token)
             if payload:
                 sys.stdout.buffer.write(payload)
                 if not payload.endswith(b"\n"):
@@ -111,7 +122,7 @@ def main():
         if args.quota:
             report_quota(exc.headers)
         # Do not echo request headers or credentials; response text is bounded.
-        detail = exc.read(2000).decode("utf-8", errors="replace").replace(token, "[REDACTED]")
+        detail = redact(exc.read(2000), token).decode("utf-8", errors="replace")
         print(f"error: Toggl returned HTTP {exc.code}: {detail}", file=sys.stderr)
         return 1
     except (urllib.error.URLError, TimeoutError, OSError) as exc:

@@ -24,6 +24,7 @@ Always include:
 
 - `pull_request` and `linked_work_items` top-level keys.
   - In PR modes, `pull_request` includes PR metadata (including source/target branches) and `linked_work_items` includes linked item details.
+  - A linked item that is deleted or that the PAT can't read doesn't stop the fetch. The handoff is then `partial`, lists `linked_work_items` as missing and names the IDs in a warning.
   - In non-PR modes, these default to an empty object (`{}`) and empty array (`[]`).
 - `work_item.revision` is the number of the fetched revision. The field is optional, so older handoffs stay valid.
 - `work_item.comments` is always an array of normalized records containing `id`, `author`, `content`, `created_date`, and `modified_date`.

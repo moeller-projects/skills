@@ -71,11 +71,15 @@ def main() -> None:
     if validate(VALID):
         fail("valid output unexpectedly rejected")
     print("PASS: valid contract")
-    for subject in ("upgrade to .NET 10", "bump Serilog to 4.2.0", "JWT expiry check"):
+    for subject in ("upgrade to .NET 10", "bump Serilog to 4.2.0", "JWT expiry check", "2 bugs in the lexer", "`parse` handles tabs"):
         if validate(VALID.replace("add quoted token support", subject)):
             fail(f"valid commit subject rejected: {subject}")
     for command in ("git restore --staged -- .", "git restore -S file", "git restore --staged",
-                    "git reflog expire --dry-run --all", "git worktree list", "git gc --auto"):
+                    "git reflog expire --dry-run --all", "git worktree list", "git gc --auto",
+                    "git clean -fdn", "git clean -nfd", "git checkout main", "git checkout release/1.2",
+                    "git checkout -b feat/x origin/main", "git switch -c feat/x", "git branch -m old new", "git tag v1.0",
+                    "git rm --cached -f file", "git reset HEAD file", "bash -c 'git status'", "/usr/bin/git log",
+                    "git commit -m 'undo git reset --hard'"):
         if validate(VALID.replace("git status --short", command)):
             fail(f"ordinary operation rejected: {command}")
     if not validate(VALID.replace("add quoted token support", "add support.")):
@@ -90,6 +94,12 @@ def main() -> None:
                     "git restore --staged --worktree -- .", "git restore -SW file", "git restore -- file",
                     "git restore --staged file && git filter-repo", "git restore -- --staged",
                     'git update-ref -d refs/heads/rescue/parser-before-rewrite "$original_tip"',
+                    "git checkout src/a.py", "git checkout HEAD~1 src", "git checkout -B main origin/main",
+                    "git switch -C main", "git switch --force-create main", "git branch -M new", "git branch -C old new",
+                    "git tag -d v1", "git tag --delete v1", "git tag -f v1", "git reset --merge", "git reset --keep HEAD~1",
+                    "git rm -rf src", "git push --prune origin", "git clean -fd -e notes", "git clean -fd -enotes",
+                    "bash -c 'git push --force'", "sh -lc 'git status && git reset --hard'", "eval 'git stash clear'",
+                    "/usr/bin/git push --force", "'C:/Program Files/Git/bin/git.exe' reset --hard",
                     "git clean -fdx && git checkout -- . && git stash clear"):
         if not validate(VALID.replace("git status --short", command)):
             fail(f"dangerous operation marked safe: {command}")

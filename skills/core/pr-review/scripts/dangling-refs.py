@@ -13,8 +13,11 @@ Outputs: JSON on stdout with removed definitions and remaining references.
 With --after-merge also "merge" (clean, conflict or not checked) and "conflicts".
 After a conflict, or without the check, the search covers the change alone.
 "breaking" holds calls and imports; "mentions" holds other whole-word hits
-(comments, strings, docs) for a human to judge.
-Exit codes: 0 nothing breaking, 1 breaking references found, 2 usage or git error.
+(comments, strings, docs) for a human to judge. "still_defined" lists removed
+names that another definition still has: moved, or a namesake whose callers this
+script can't tell apart. "not_searched" lists names too common or short to search.
+Check the callers of both yourself.
+Exit codes: 0 nothing breaking found among the searched names, 1 breaking references found, 2 usage or git error.
 Side effects: None on files, branches or index. --after-merge lets Git store
 the merge result as unreferenced objects.
 
@@ -162,11 +165,13 @@ def main():
                 removed.setdefault(name, old)
 
         tree, merge, conflicts = merge_result(args.base, head) if args.after_merge else (None, None, [])
-        dangling = []
+        dangling, still_defined = [], []
         searched = sorted(name for name in removed if name not in GENERIC and len(name) >= 3)
         for name, hits in find_hits(searched, tree or head).items():
-            if any(name in defs_in(path, text) for path, _, text in hits):
-                continue  # still defined somewhere: moved, not removed
+            places = [f"{path}:{lineno}" for path, lineno, text in hits if name in defs_in(path, text)]
+            if places:  # moved, or a namesake: only a reader can tell whose callers remain
+                still_defined.append({"name": name, "removed_from": removed[name], "defined_at": places})
+                continue
             call = re.compile(rf"(?<![\w$]){re.escape(name)}\s*(?:<[^>]*>)?\s*\(")
             breaking, mentions = [], []
             for path, lineno, text in hits:
@@ -179,7 +184,8 @@ def main():
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
-    report = {"base": args.base, "head": "WORKTREE" if head is None else head, "removed": sorted(removed), "dangling": dangling}
+    report = {"base": args.base, "head": "WORKTREE" if head is None else head, "removed": sorted(removed), "dangling": dangling,
+              "still_defined": still_defined, "not_searched": sorted(removed.keys() - set(searched))}
     if args.after_merge:
         report.update(merge=merge, conflicts=conflicts)
     print(json.dumps(report, indent=2))

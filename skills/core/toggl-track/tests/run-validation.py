@@ -47,8 +47,42 @@ def check_quota():
     print("PASS: optional quota metadata is bounded and keeps response bodies intact")
 
 
+def check_redaction():
+    body = b'{"api_token":"secret-1", "email":"a@example.com", "workspaces":[{"api_token" : "secret-2","id":7}]}'
+    for code in (200, 403):
+        stdout, stderr = io.TextIOWrapper(io.BytesIO()), io.StringIO()
+        with patch.dict(os.environ, TOGGL_API_TOKEN="secret-1"), \
+                patch.object(sys, "argv", ["toggl_api.py", "core", "GET", "me"]), \
+                patch.object(sys, "stdout", stdout), patch.object(sys, "stderr", stderr), \
+                patch.object(toggl_api.OPENER, "open") as transport:
+            if code == 200:
+                transport.return_value = urllib.response.addinfourl(io.BytesIO(body), Message(), "unused", code)
+            else:
+                transport.side_effect = urllib.error.HTTPError("unused", code, "", Message(), io.BytesIO(body))
+            assert toggl_api.main() == (0 if code == 200 else 1)
+        shown = stdout.buffer.getvalue().decode() + stderr.getvalue()
+        assert "secret-" not in shown and shown.count("[REDACTED]") == 2, shown
+        if code == 200:
+            assert json.loads(shown)["workspaces"] == [{"api_token": "[REDACTED]", "id": 7}]
+    print("PASS: account tokens stay out of response bodies and errors")
+
+
+def check_path():
+    for path in ("me/time_entries?start_date=2026-01-01", "me?", "me/../x", "me#x"):
+        stderr = io.StringIO()
+        with patch.dict(os.environ, TOGGL_API_TOKEN="dummy"), patch.object(sys, "stderr", stderr), \
+                patch.object(sys, "argv", ["toggl_api.py", "core", "GET", path, "--query", "end_date=2026-01-02"]), \
+                patch.object(toggl_api.OPENER, "open") as transport:
+            assert toggl_api.main() == 2, path
+            transport.assert_not_called()
+        assert ("--query" in stderr.getvalue()) == ("?" in path), path
+    print("PASS: query strings, traversal and fragments in the path are refused before a request")
+
+
 def main():
     check_quota()
+    check_redaction()
+    check_path()
     request = urllib.request.Request("https://api.track.toggl.com/api/v9/me", headers={"Authorization": "Basic dummy"})
     for code in (301, 302, 303, 307, 308):
         response = urllib.response.addinfourl(io.BytesIO(), {"location": "https://example.invalid/other"},

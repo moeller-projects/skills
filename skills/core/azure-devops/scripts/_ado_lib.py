@@ -56,8 +56,12 @@ _HTTP_OPENER = urllib.request.build_opener(_NoRedirectHandler())
 
 
 
+# Copied links can carry a user name, as clone URLs do, a trailing slash, a query or a fragment.
+# A user name with a password doesn't match, so a credential never gets further than this.
 _PR_URL_PATTERN = re.compile(
-    r"https://dev\.azure\.com/([^/]+)/(?:([^/]+)/)?_git/([^/]+)/pullrequest/([0-9]+)(?:\?.*)?"
+    r"https://(?:[^/@:?#\s]+@)?(?:dev\.azure\.com/(?P<org>[^/]+)|(?P<legacy>[a-z0-9][a-z0-9-]*)\.visualstudio\.com(?:/DefaultCollection)?)"
+    r"/(?:(?P<project>[^/]+)/)?_git/(?P<repo>[^/]+)/pullrequest/(?P<id>[0-9]+)/?(?:\?[^#\n]*)?(?:#.*)?",
+    re.IGNORECASE,
 )
 PR_URL_HINT = "https://dev.azure.com/<org>/[<project>/]_git/<repo>/pullrequest/<id>"
 
@@ -161,17 +165,33 @@ def holds_credential(text: str) -> bool:
             or any(len(value) >= 6 and not _PLAIN_WORDS.fullmatch(value) for value in values))
 
 
-def pr_description(text: str, file: str | None) -> str:
-    """Return the PR text from a UTF-8 file or an argument, within the Azure DevOps limit."""
+def refuse_credential(text: str, name: str) -> None:
+    """Stop before a preview or write that would show or send a credential."""
+    if holds_credential(text):
+        emit_error("PARSE_FAILED", "parse", f"The {name} seems to contain a credential. It was neither shown nor sent.",
+                   "Remove the credential from the text and revoke it if it is real.")
+
+
+def outgoing_text(text: str, file: str | None, name: str) -> str:
+    """Return text to publish from an argument or a UTF-8 file, without credentials.
+
+    name is the option without dashes, such as "description" for --description and --description-file.
+    """
     if file is not None:
+        if text:
+            emit_error("PARSE_FAILED", "parse", f"--{name} and --{name}-file can't be combined.", f"Use only --{name}-file.")
         try:
             with open(file, encoding="utf-8-sig") as handle:
                 text = handle.read().rstrip("\n")
         except (OSError, UnicodeError):
-            emit_error("PARSE_FAILED", "parse", "The description file can't be read as UTF-8.", "Check --description-file.")
-    if holds_credential(text):
-        emit_error("PARSE_FAILED", "parse", "The description seems to contain a credential. It was neither shown nor sent.",
-                   "Remove the credential from the text and revoke it if it is real.")
+            emit_error("PARSE_FAILED", "parse", f"The {name} file can't be read as UTF-8.", f"Check --{name}-file.")
+    refuse_credential(text, name)
+    return text
+
+
+def pr_description(text: str, file: str | None) -> str:
+    """Return the PR text from a UTF-8 file or an argument, within the Azure DevOps limit."""
+    text = outgoing_text(text, file, "description")
     # Azure DevOps counts UTF-16 code units, as .NET does.
     length = len(text.encode("utf-16-le")) // 2
     if length > MAX_PR_DESCRIPTION:
@@ -186,12 +206,13 @@ def parse_pull_request_url(url: str) -> dict[str, Any] | None:
     if not match:
         return None
     try:
-        organization, project, repository_id = match.group(1, 2, 3)
+        organization = match["org"] or match["legacy"]
+        project, repository_id = match["project"], match["repo"]
         organization, project, repository_id = (
             urllib.parse.unquote(part, errors="strict")
             for part in (organization, project or repository_id, repository_id)
         )
-        pull_request_id = int(match.group(4))
+        pull_request_id = int(match["id"])
     except ValueError:
         return None
     if not 0 < pull_request_id <= 2147483647:
@@ -204,6 +225,15 @@ def parse_pull_request_url(url: str) -> dict[str, Any] | None:
         "repository_id": repository_id,
         "pull_request_id": pull_request_id,
     }
+
+
+def fork_source(pull: dict[str, Any]) -> dict[str, Any] | None:
+    """Name the source repository of a PR from a fork; None for a PR within one repository."""
+    fork = pull.get("forkSource")
+    if not isinstance(fork, dict) or not fork:
+        return None
+    source = fork.get("repository") if isinstance(fork.get("repository"), dict) else {}
+    return {"repository_id": source.get("id"), "repository_name": source.get("name")}
 
 
 def positive_id(value: str, name: str) -> int:

@@ -19,6 +19,7 @@ Write-mode support is limited to a fixed set of dry-run-first Azure DevOps scrip
 - Dry-runs emit a JSON action plan before any mutation.
 - Scripts use fixed Azure DevOps endpoint templates only.
 - Scripts do not accept arbitrary URLs, arbitrary HTTP methods, DELETE, or PR vote/merge/abandon operations.
+- Text to publish passes the credential check before the preview, and can come from a file.
 - Scripts never echo PATs and require least-privilege PAT scopes.
 
 ## Anti-Pattern

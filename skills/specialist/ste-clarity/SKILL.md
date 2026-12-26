@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires Python 3.8+ to run scripts/ste_lint.py (stdlib only). The rewriting guidance works without it.
 metadata:
   title: STE Clarity
-  version: "2.0.0"
+  version: "2.1.0"
   summary: Rewrite and lint technical English with ASD-STE100-inspired clarity rules.
   origin: Synthesized from danyuchn/asd-ste100-skill and prithivrajmu/asd-ste100 (both MIT)
 ---
@@ -103,8 +103,11 @@ tense and safety-text details, or source citations.
    echo "$REWRITTEN_TEXT" | python3 scripts/ste_lint.py
    ```
 
-   Fix every advisory-free finding and re-run until
-   clean (exit 0). Review
+   Fix every advisory-free finding and re-run. The only findings that may
+   stay are in text that a guard rail protects, such as a quoted error message
+   or a phrase whose precision a rewrite would lose. Never change a quotation to
+   reach exit 0. Check each kept finding, pass the count with `--baseline N`, and
+   name the phrases in the `Kept as-is:` line. Review
    advisory findings (passive voice, compound tenses) one by one: fix them
    unless a guard rail says to keep them. The linter checks structure only —
    it cannot verify that meaning survived, which is what step 4 is for. Use
@@ -147,6 +150,10 @@ parts and a diagram would obviously beat prose — read
 formats (labels, captions, narration) follows the same STE rules and guard
 rails. Do not build HTML or video unless asked; offering it in one line is
 allowed.
+
+## Tests
+
+- `tests/run-validation.py` — run when changing `scripts/ste_lint.py` or the fixture. CI runs it too.
 
 ## Boundaries
 

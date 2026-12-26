@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Azure DevOps
-  version: "4.4.0"
+  version: "5.0.0"
   summary: Resolve and fetch Azure DevOps artifacts; create approved artifacts, update a PR's description or work-item link and change PR thread status through guarded, dry-run-first writes.
 ---
 
@@ -30,9 +30,10 @@ A supplied PR URL fixes the whole PR identity ahead of environment defaults. Pre
 ## Write Workflow
 
 1. Verify the exact target. For a PR comment or thread action, use a PR URL alone or a complete set of identifiers. Use only the fixed scripts and endpoints in the write reference.
-2. Preview the method, encoded URL, scopes, payload and consequences. Thread resolution can unblock merge automation. For inline threads use a repository-relative `/path`. Pass a PR body with `--description-file`.
-3. Execute only an approved preview with `--confirm`. Status changes also require the complete expected snapshot and approved fingerprint. Never retry an uncertain write without checking the outcome.
-4. Keep deletes, votes, merge, completion and abandonment outside this skill. Never add a generic API writer.
+2. Preview the method, encoded URL, scopes, payload and consequences. Thread resolution can unblock merge automation. For inline threads use a repository-relative `/path`. Pass published text from a file with `--description-file`, `--content-file` or `--text-file`.
+3. If no working agreement is loaded, show the planned external writes once and ask. The approval covers the same workflow on the same target for this session, including new commits and text. Ask again for another target, a new kind of action or anything destructive.
+4. Preview every write, then execute it with `--confirm` once an approval covers it. Afterwards report the exact text you published. Status changes also require the complete expected snapshot and approved fingerprint. Never retry an uncertain write without checking the outcome.
+5. Keep deletes, votes, merge, completion and abandonment outside this skill. Never add a generic API writer.
 
 ## Handoffs
 

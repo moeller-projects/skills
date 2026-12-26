@@ -20,6 +20,12 @@ Use the sections relevant to the artifact under review. Record any unmet check w
 - [ ] One variable changed at a time; each attempt and effect recorded.
 - [ ] "No safe mitigation exists" was stated explicitly when applicable, not skipped.
 
+## Suspected Breach Check
+
+- [ ] Access logs and a snapshot were saved before a rollback, restart or rebuild, or the timeline says what evidence was lost and why.
+- [ ] Exposed credentials were revoked, not only removed from the code.
+- [ ] The security contact was told, and the legal or privacy contact when personal data may be affected.
+
 ## Timeline Check
 
 - [ ] Every entry has a UTC timestamp, an actor, and an action or observation.

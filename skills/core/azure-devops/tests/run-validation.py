@@ -135,6 +135,45 @@ def check_pull_request_answer() -> None:
                      "is not a branch on the server", "a remote-tracking ref was accepted as PR target")
 
 
+def check_outgoing_text() -> None:
+    """Every creating script refuses credentials and reads text from a file unchanged."""
+    target = ["--organization", "o", "--project", "p"]
+    pr = [*target, "--repository-id", "r", "--pull-request-id", "5"]
+    secret = "ghp_" + "a1B2" * 9
+    text = "Use `rm -rf x`, $(id) and \"quotes\"\nBearer tokens are fine"
+    cases = (("create-pr-comment.py", pr, "--content", lambda body: body["comments"][0]["content"]),
+             ("create-pr-comment.py", [*pr, "--mode", "reply", "--thread-id", "3"], "--content", lambda body: body["content"]),
+             ("create-work-item-comment.py", [*target, "--work-item-id", "7"], "--text", lambda body: body["text"]),
+             ("create-work-item.py", [*target, "--type", "Task", "--title", "t"], "--description", lambda body: body[1]["value"]))
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "text.md"
+        for script, args, option, published in cases:
+            file.write_text(text + "\n", encoding="utf-8")
+            result = run_script(script, *args, option + "-file", str(file), env=NO_PAT_ENV)
+            expect_ok(result, f"{script} {option}-file failed")
+            if published(json.loads(result.stdout)["body"]) != text:
+                fail(f"{script} changed the text of {option}-file")
+            expect_fail_with(run_script(script, *args, option, "x", option + "-file", str(file), env=NO_PAT_ENV),
+                             "can't be combined", f"{script} accepted two texts")
+            expect_fail_with(run_script(script, *args, option + "-file", str(file) + ".missing", env=NO_PAT_ENV),
+                             "can't be read", f"{script} accepted a missing file")
+            file.write_text(secret, encoding="utf-8")
+            for source in ((option, secret), (option + "-file", str(file))):
+                result = run_script(script, *args, *source, env=NO_PAT_ENV)
+                expect_fail_with(result, "credential", f"{script} accepted a credential")
+                if secret in result.stdout + result.stderr:
+                    fail(f"{script} showed a credential")
+    item = [*target, "--type", "Task", "--title"]
+    for extra in ([secret], ["t", "--fields-json", json.dumps({"System.Tags": secret})]):
+        expect_fail_with(run_script("create-work-item.py", *item, *extra, env=NO_PAT_ENV), "credential", "a work-item field held a credential")
+    result = run_script("create-pull-request.py", *target, "--repository-id", "r", "--source-branch", "s", "--target-branch", "dev",
+                        "--title", f"Fix {secret}", env=NO_PAT_ENV)
+    expect_fail_with(result, "credential", "a PR title held a credential")
+    if secret in result.stdout + result.stderr:
+        fail("the PR preview showed a credential from the title")
+    passed("published text refuses credentials and survives the shell through a file")
+
+
 def check_pull_request_update() -> None:
     """Drive the PR update script against a small fake of the three endpoints it uses."""
     import _ado_lib
@@ -355,6 +394,7 @@ def main() -> None:
 
     check_dry_run_goldens()
     check_pull_request_answer()
+    check_outgoing_text()
     check_pull_request_update()
     check_build_status()
     expect_fail_with(run_script("ensure-env.py"), "MISSING_AUTH", "missing PAT accepted")
@@ -382,6 +422,43 @@ def main() -> None:
         if run_script("parse-pr-url.py", short.replace("shop%20api", bad)).returncode == 0:
             fail("unsafe short URL accepted")
     passed("short PR links preserve identity, encoding and path validation")
+    full = dict(organization="acme", project="My Project", repository_id="shop", pull_request_id=12)
+    for url, identity in (
+        ("https://dev.azure.com/acme/My%20Project/_git/shop/pullrequest/12/", full),
+        ("https://dev.azure.com/acme/My%20Project/_git/shop/pullrequest/12#1700000000", full),
+        ("https://dev.azure.com/acme/My%20Project/_git/shop/pullRequest/12/?_a=files#note", full),
+        ("https://ada@dev.azure.com/acme/My%20Project/_git/shop/pullrequest/12", full),
+        ("https://acme.visualstudio.com/My%20Project/_git/shop/pullrequest/12?_a=overview", full),
+        ("https://acme.visualstudio.com/DefaultCollection/My%20Project/_git/shop/pullrequest/12", full),
+        ("https://acme.visualstudio.com/_git/shop/pullrequest/12", {**full, "project": "shop"}),
+        ("https://acme.visualstudio.com/DefaultCollection/_git/shop/pullrequest/12", {**full, "project": "shop"}),
+    ):
+        parsed = run_script("parse-pr-url.py", url)
+        expect_ok(parsed, f"PR URL form rejected: {url}")
+        if json.loads(parsed.stdout) != identity:
+            fail(f"PR URL parsed to the wrong target: {url} {parsed.stdout}")
+    for url in (
+        "https://ada:hunter2secret@dev.azure.com/acme/p/_git/shop/pullrequest/12",
+        "https://dev.azure.com@evil.example/acme/p/_git/shop/pullrequest/12",
+        "https://acme.visualstudio.com.evil.example/p/_git/shop/pullrequest/12",
+        "https://a.b.visualstudio.com/p/_git/shop/pullrequest/12",
+        "http://dev.azure.com/acme/p/_git/shop/pullrequest/12",
+        "https://dev.azure.com/acme/p/_git/shop/pullrequest/12/files",
+        "https://dev.azure.com/acme/p/_git/shop/pullrequest/12x",
+    ):
+        rejected = run_script("parse-pr-url.py", url)
+        expect_fail_with(rejected, "INVALID_PR_URL", f"PR URL form accepted: {url}")
+        if "hunter2secret" in rejected.stdout + rejected.stderr:
+            fail("the PR URL parser echoed a password")
+    passed("PR URLs with a legacy host, user name, trailing slash or fragment name the same target")
+    reply = ["create-pr-comment.py", "--pull-request-url", explicit_url, "--content", "ok"]
+    expect_ok(run_script(*reply, "--mode", "reply", "--thread-id", "3", env=stale), "plain reply rejected")
+    for extra in (["--file-path", "/src/a.ts"], ["--line", "4"], ["--side", "right"]):
+        expect_fail_with(run_script(*reply, "--mode", "reply", "--thread-id", "3", *extra, env=stale),
+                         "only valid with --mode thread", f"reply accepted {extra[0]}")
+    expect_fail_with(run_script(*reply, "--line", "4", env=stale), "--line requires --file-path",
+                     "a line without a file became a general comment")
+    passed("position options are refused where they would be ignored")
     expect_fail_with(run_script("create-pr-comment.py", "--repository-id", "repo/../other", "--content", "ok",
                                 env=stale), "MISSING_INPUT", "path traversal accepted")
     expect_fail_with(run_script("create-pr-comment.py", "--content", "ok", "--pull-request-url", "", env=stale),
@@ -1314,7 +1391,7 @@ def main() -> None:
         find_module.lib.http_get_json = lambda url, **kwargs: (
             requested_urls.append(url)
             or {"value": [
-                {"pullRequestId": 9, "title": "late", "status": "active", "sourceRefName": "refs/heads/feature/x", "targetRefName": "refs/heads/main"},
+                {"pullRequestId": 9, "title": "late", "status": "active", "forkSource": {"repository": {"id": "fork-id", "name": "shop-fork"}}, "sourceRefName": "refs/heads/feature/x", "targetRefName": "refs/heads/main"},
                 {"pullRequestId": 4, "title": "FAKE_TEST_PAT_SENTINEL", "status": "active", "sourceRefName": "refs/heads/feature/x", "targetRefName": "refs/heads/main"},
             ]}
         )
@@ -1336,6 +1413,8 @@ def main() -> None:
         search_result = json.loads(captured.getvalue())
         if [candidate["pull_request_id"] for candidate in search_result["candidates"]] != [4, 9]:
             fail("pull request candidates were not sorted by id")
+        if [candidate["fork_source"] for candidate in search_result["candidates"]] != [None, {"repository_id": "fork-id", "repository_name": "shop-fork"}]:
+            fail("pull request candidates must tell a fork from the same repository")
         if search_result["candidates"][0]["title"] != "[REDACTED]":
             fail("pull request search did not redact the current PAT from a title")
         if "refs%2Fheads%2Ffeature%2Fx" not in requested_urls[0] or "My%20Project" not in requested_urls[0]:
@@ -1409,9 +1488,9 @@ def main() -> None:
                 "targetRefName": "refs/heads/main",
                 "forkSource": {"name": "refs/heads/feature/x", "repository": {"id": "fork-id", "name": "shop-fork", "size": 1}},
             },
-            api_base + "/workitems?api-version=7.1": {"value": [{"id": 7}]},
-            "https://dev.azure.com/contoso/My%20Project/_apis/wit/workitems?ids=7&fields=System.Title,System.WorkItemType,System.State&api-version=7.1": {
-                "value": [{"id": 7, "fields": {"System.Title": "Linked item"}}],
+            api_base + "/workitems?api-version=7.1": {"value": [{"id": 7}, {"id": 8}, {"id": 9}]},
+            "https://dev.azure.com/contoso/My%20Project/_apis/wit/workitems?ids=7%2C8%2C9&fields=System.Title,System.WorkItemType,System.State&errorPolicy=omit&api-version=7.1": {
+                "value": [{"id": 7, "fields": {"System.Title": "Linked item"}}, None],
             },
         }
         class _CommentResponse:
@@ -1443,6 +1522,8 @@ def main() -> None:
                     fail("remote-to-comment fetch lost reviewer feedback")
                 if fetched["linked_work_items"][0]["title"] != "Linked item":
                     fail("remote-to-comment fetch lost linked work-item details")
+                if len(fetched["linked_work_items"]) != 1 or fetched["unavailable_work_items"] != [8, 9]:
+                    fail("a null or omitted linked item must be reported as unavailable")
                 comments_file = tmp_dir / "encoded-pr-comments.json"
                 comments_file.write_text(captured.getvalue(), encoding="utf-8")
                 handoff = run_script(
@@ -1456,7 +1537,15 @@ def main() -> None:
                     "--pr-comments-file", str(comments_file),
                 )
                 expect_ok(handoff, "fetched project/repository names failed handoff validation")
-                if json.loads(handoff.stdout)["normalization"]["status"] != "pass":
+                state = json.loads(handoff.stdout)["normalization"]
+                if state["status"] != "partial" or state["missing_fields"] != ["linked_work_items"] or "8, 9" not in state["warnings"][0]:
+                    fail("the handoff must name unavailable linked items")
+                comments_file.write_text(json.dumps({**fetched, "unavailable_work_items": []}), encoding="utf-8")
+                complete = run_script("emit-handoff.py", "--mode", "pr-comments", "--organization", "contoso", "--project", "p",
+                                      "--repository-id", "r", "--pull-request-id", "5", "--work-item-id", "null",
+                                      "--pr-comments-file", str(comments_file))
+                expect_ok(complete, "complete comment handoff failed")
+                if json.loads(complete.stdout)["normalization"]["status"] != "pass":
                     fail("remote-to-comment handoff was unexpectedly partial")
                 if json.loads(handoff.stdout)["pull_request"]["fork_source"] != {"repository_id": "fork-id", "repository_name": "shop-fork"}:
                     fail("the handoff must name the source repository of a fork")

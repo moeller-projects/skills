@@ -15,10 +15,10 @@ import _ado_lib as lib
 def err(msg,recovery): lib.emit_error('PARSE_FAILED','parse',msg,recovery)
 def main():
     if "--help" in sys.argv[1:]:
-        print("usage: create-pr-comment.py [--mode thread|reply] [--pull-request-url URL] [--organization ORG] [--project PROJECT] [--repository-id ID] [--pull-request-id ID] --content TEXT [--confirm]")
+        print("usage: create-pr-comment.py [--mode thread|reply] [--pull-request-url URL] [--organization ORG] [--project PROJECT] [--repository-id ID] [--pull-request-id ID] (--content TEXT | --content-file FILE) [--confirm]")
         return 0
-    mode='thread'; pr_url=None; org=os.environ.get('ADO_ORGANIZATION',''); project=os.environ.get('ADO_PROJECT',''); repo=os.environ.get('ADO_REPOSITORY_ID',''); pr=os.environ.get('ADO_PULL_REQUEST_ID',''); thread=''; content=''; path=''; side='right'; line=''; end=''; confirm=False
-    args=sys.argv[1:]; i=0; mapping={'--mode':'mode','--pull-request-url':'pr_url','--organization':'org','--project':'project','--repository-id':'repo','--pull-request-id':'pr','--thread-id':'thread','--content':'content','--file-path':'path','--side':'side','--line':'line','--end-line':'end'}
+    mode='thread'; pr_url=None; org=os.environ.get('ADO_ORGANIZATION',''); project=os.environ.get('ADO_PROJECT',''); repo=os.environ.get('ADO_REPOSITORY_ID',''); pr=os.environ.get('ADO_PULL_REQUEST_ID',''); thread=''; content=''; content_file=None; path=''; side=''; line=''; end=''; confirm=False
+    args=sys.argv[1:]; i=0; mapping={'--mode':'mode','--pull-request-url':'pr_url','--organization':'org','--project':'project','--repository-id':'repo','--pull-request-id':'pr','--thread-id':'thread','--content':'content','--content-file':'content_file','--file-path':'path','--side':'side','--line':'line','--end-line':'end'}
     while i<len(args):
         a=args[i]
         if a=='--confirm': confirm=True; i+=1; continue
@@ -34,6 +34,7 @@ def main():
             elif k=='pr': pr=v
             elif k=='thread': thread=v
             elif k=='content': content=v
+            elif k=='content_file': content_file=v
             elif k=='path': path=v
             elif k=='side': side=v
             elif k=='line': line=v
@@ -48,6 +49,8 @@ def main():
         repo=parsed['repository_id']
         pr=parsed['pull_request_id']
     if mode not in ('thread','reply'): err("--mode must be 'thread' or 'reply'.",'Use --mode thread for a new thread or --mode reply for an existing thread.')
+    if mode=='reply' and (path or line or side): err('--file-path, --line and --side are only valid with --mode thread.','A reply appears at the position of its thread. Remove these options, or use --mode thread for a new inline comment.')
+    side=side or 'right'
     if side not in ('left','right'): err("--side must be 'left' or 'right'.",'Omit --side for right-side comments or pass left/right.')
     if mode=='reply' and thread and not re.fullmatch(r'[0-9]+',thread): err('--thread-id must be an integer.','Provide a numeric thread id for --mode reply.')
     if path:
@@ -60,6 +63,8 @@ def main():
         if not path or path=='/': err('--file-path must include a file path under the repository root.','Provide a repository path such as /src/order.ts.')
     if end and mode!='thread': err('--end-line is only valid with --mode thread.','Remove --end-line or switch to --mode thread.')
     if end and not path: err('--end-line requires --file-path.','Supply --file-path to create an inline thread, or remove --end-line.')
+    if line and not path: err('--line requires --file-path.','Supply --file-path to create an inline thread, or remove --line.')
+    content=lib.outgoing_text(content, content_file, 'content')
     missing=[n for n,v in [('organization',org),('project',project),('repository_id',repo),('pull_request_id',pr),('content',content)] if not v]
     if mode=='reply' and not thread: missing.append('thread_id')
     if missing: lib.emit_blocker('MISSING_INPUT',missing,'Provide the missing values before creating the PR comment.')

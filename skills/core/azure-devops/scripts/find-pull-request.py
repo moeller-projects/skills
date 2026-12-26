@@ -64,6 +64,7 @@ def _candidate(pr: dict, web_base: str) -> dict:
         "is_draft": pr.get("isDraft") if isinstance(pr.get("isDraft"), bool) else None,
         "source_branch": pr.get("sourceRefName") or "",
         "target_branch": pr.get("targetRefName") or "",
+        "fork_source": lib.fork_source(pr),
         "created_by": {
             "id": created.get("id"),
             "display_name": created.get("displayName"),

@@ -27,7 +27,7 @@
 - [ ] A single active PR from a complete, exact repository/source-branch match is selected and cross-checked without a confirmation round.
 - [ ] Ambiguous remotes/candidates, conflicting explicit inputs, shorthand project inference, truncated results, and access failures retain targeted resolution/blocker handling; no arbitrary target or authentication switching occurs.
 
-- [ ] Supported writes reuse matching exact-action grants under the working agreement while retaining dry-run and `--confirm` safeguards.
+- [ ] Supported writes reuse a session approval for the same kind of action and target while retaining dry-run and `--confirm` safeguards.
 - [ ] Automatic read identity resolution does not authorize writes, pushes, or remote execution.
 - [ ] Credential-bearing remotes are piped to the parser, never passed in argv, and never echoed.
 - [ ] Supported HTTPS, shorthand, SSH, and legacy remote shapes parse to decoded identifiers.

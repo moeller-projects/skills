@@ -50,7 +50,7 @@ import sync_manifests  # noqa: E402  (canonical catalog dependency validation)
 DEFAULT_ROOT = validate_skill.repo_root()
 DEFAULT_BASELINE = DEFAULT_ROOT / "repo_lint_baseline.json"
 
-RESOURCE_DIRS = ("references", "reference", "scripts", "assets", "rules", "tests", "evals")
+RESOURCE_DIRS = ("references", "reference", "scripts", "assets", "examples", "rules", "tests", "evals")
 SKIP_DIRS = {"__pycache__", ".git", "node_modules", ".baseline"}
 
 # A resource bullet is placed correctly when the nearest heading above it is
@@ -249,7 +249,9 @@ def check_resource_sections(report: Report, root: Path, skill_dir: Path,
 
 
 def check_dangling_skills(report: Report, root: Path, skill_dir: Path, skills: dict[str, Path]) -> None:
-    for path in sorted(skill_dir.glob("*.md")) + sorted(skill_dir.glob("*/*.md")):
+    for path in sorted(skill_dir.rglob("*.md")):
+        if SKIP_DIRS.intersection(path.relative_to(skill_dir).parts):
+            continue
         rel = posix(path.relative_to(root))
         lines = path.read_text(encoding="utf-8").splitlines()
         in_handoffs = False

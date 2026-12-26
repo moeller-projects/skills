@@ -6,7 +6,7 @@ license: MIT
 compatibility: "Requires authenticated Toggl Track API access and Azure DevOps CLI access to the approved organization."
 metadata:
   title: Daily Work Review
-  version: "3.1.0"
+  version: "3.1.1"
   summary: "Review a selected Toggl/Azure activity window and safely propose updates to existing Toggl descriptions."
   invocation: user
 ---
@@ -29,7 +29,7 @@ Prepare a concise, evidence-backed stand-up overview from Toggl entries and Azur
 ## Workflow
 
 1. **Set the identity and time window.** Read Toggl `/me` only to obtain the timezone and workspace. Use the repository-local Git email, falling back to the global value, and yesterday in the Toggl timezone: local midnight yesterday through local midnight today. Honor supplied email/time overrides instead. State the selected identity, source, exact bounds, and timezone, then query without waiting when unambiguous. Accept one or more email addresses and natural-language or explicit date/time ranges. Date-only custom start/end dates are inclusive local calendar dates; timestamp windows are half-open `[start, end)`. Resolve accessible facts first; ask the user only for missing identity/timezone/workspace choices or ambiguous overrides. Convert the selected bounds to UTC for Azure filters. Never change Git configuration.
-2. **Read Toggl entries.** Query the verified endpoint `GET https://track.toggl.com/api/v9/me/time_entries?start_date=<first-local-date>&end_date=<day-after-last-local-date>&meta=true&include_sharing=true&include_expenses=true`, using the selected window's encompassing local dates. Use the day after the final date as `end_date`; do not set it equal to `start_date`. Filter returned entries by overlap with the selected exact time window. Retain each existing entry ID, description, interval, duration, project, task, billability, and tags for review. If the response is empty or the date boundary is ambiguous, verify the date range before concluding that no entries exist.
+2. **Read Toggl entries.** Call the `toggl-track` helper with `core GET me/time_entries`, `--query start_date=<date>`, `--query end_date=<date>` and `--query meta=true`. The dates filter on when an entry **started**, so an entry that began before the window and ran into it is missing from a query that starts with the window. Set `start_date` two local days before the window and `end_date` to the day after its last date. Then keep the entries that overlap the exact window. An entry that ran for more than two days can still be missing, so say so if the day has an unexplained gap. Also call `core GET me/time_entries/current`, because a running entry can overlap the window. Retain each existing entry ID, description, interval, duration, project, task, billability, and tags for review. If the response is empty or the date boundary is ambiguous, verify the date range before concluding that no entries exist.
 3. **Inventory Azure coverage.** List all accessible organization projects and all repositories in each project, including disabled repositories in the inventory. Refresh the inventory each run. Paginate until complete. Attempt read-only activity queries for each listed repository; record repositories that fail or are inaccessible, and never label an incomplete sweep as complete.
 4. **Read work-item activity.** Prefer project-scoped Azure Analytics `WorkItemRevisions` filtered by the review window and the user's Azure identity. Use revision history, not only the current `ChangedBy` value: a later edit can hide a revision made yesterday. When Analytics is unavailable, use scoped WIQL to find candidates, then read their update history and filter revisions by revised date and identity. Do not infer a work-item ID from its title.
 5. **Read commits.** Query Git commits in every repository for the selected UTC time window. Include linked work items and push data where available; paginate until exhausted. Match the email address or addresses selected in step 1 against both author and committer email. Keep the short commit message as evidence for a concise outcome phrase, not as a measure of time spent. Record inaccessible repositories and any identity aliases separately.
@@ -81,7 +81,7 @@ write_status: not approved|updated and read back|partial failure
 
 ## Gotchas
 
-- A date-only Toggl query with the same start and end date can miss the requested day. Use the next local date as `end_date`, as in the verified request shape above.
+- Toggl's `start_date` and `end_date` compare with the start time of an entry, not with the time it covers. Its docs don't say whether `end_date` is inclusive, so query wider than the window and filter by overlap.
 - The Azure account email can differ from local Git author/committer email. Use local Git configuration for commit matching and report alternate Azure identities separately.
 - Current work-item fields do not preserve every historical edit. Query revision/update history for the date window.
 - A PR that is open today may have had no activity yesterday. Separate status context from dated user activity.

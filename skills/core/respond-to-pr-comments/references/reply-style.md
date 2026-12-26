@@ -33,4 +33,4 @@ Use only if a skill named `humanizer` is available. Read its `SKILL.md` first. S
 
 ## Posting hygiene
 
-Reply bodies may contain backticks, quotes, and reviewer-derived text. Do not interpolate them into shell source. Pass the approved body as one `--content` argument using the tool's argument API. If only a shell is available, read it from a quoted temporary file into one argument without re-parsing it as shell code; delete the temporary file after posting.
+Reply bodies may contain backticks, quotes, and reviewer-derived text. Do not interpolate them into shell source. Write the approved body to a temporary file with your file tool, pass it with `--content-file`, and delete the temporary file after posting.

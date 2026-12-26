@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Codebase Audit
-  version: "4.1.0"
+  version: "4.2.0"
   summary: Audit subsystem correctness, security, maintainability, and measured performance; return evidence-backed findings without applying fixes.
 ---
 
@@ -39,6 +39,19 @@ risk:
 ```
 
 Use `- none` for an empty section. A clean audit needs no invented patch steps. Separate observed results, unrun checks and residual risk. Classify demonstrable failures at expected load as correctness defects. Require measurements for speed tuning.
+
+## Severity
+
+Rate the effect in this codebase at the expected load, not the type of defect. Name the caller or input that reaches it.
+
+| Severity | Meaning | Example |
+|---|---|---|
+| critical | An attacker or normal use can cause a breach, lost or corrupted data, or an outage for most users | SQL built from a request parameter |
+| high | Wrong results or a crash on a path that users reach, without a workaround | a crash for every user without a profile |
+| medium | A defect that needs unusual conditions, or has a workaround | a missing timeout on a rarely slow call |
+| low | No wrong behavior today, but it makes a future defect likely | duplicated validation rules |
+
+If you can't show that the defect can be reached, lower it by one level and state the open question under `risk`.
 
 ## Handoffs
 

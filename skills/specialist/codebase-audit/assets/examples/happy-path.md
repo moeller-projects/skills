@@ -13,7 +13,7 @@ A codebase has a null-pointer bug in `userService.ts` alongside broad variable r
 
 ```text
 findings:
-- [critical] userService.ts:42 — null dereference on user.profile.name
+- [high] userService.ts:42 — null dereference on user.profile.name
   why: profile can be absent for OAuth users; causes uncaught TypeError in prod
   fix: guard with `user.profile?.name ?? ''` before access
 
@@ -22,7 +22,7 @@ findings:
   fix: defer to a separate cleanup task
 
 patch-plan:
-1. userService.ts:42 — apply null guard (critical, isolated change)
+1. userService.ts:42 — apply null guard (high, isolated change)
 2. Defer rename — separate cleanup task, zero risk, zero urgency
 
 risk:
@@ -31,7 +31,7 @@ risk:
 
 ## Why This Is Correct
 
-- Critical bug surfaces first.
+- The crash comes first. It is high and not critical, because it affects only users without a profile and loses no data.
 - Style cleanup is identified but deferred to keep the patch minimal.
 - Patch plan is ordered safest-first.
 - Risk distinguishes a proposed fix from applied and verified behavior.

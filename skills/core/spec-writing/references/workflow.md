@@ -11,10 +11,10 @@
 ## ADO Handoff Flow
 
 1. Validate the handoff JSON — confirm it is well-formed and `producer` is `azure-devops`.
-2. Extract `work_item.title`, `work_item.description`, and `work_item.acceptance_criteria` as the primary inputs.
+2. Extract `work_item.title`, `work_item.description`, `work_item.acceptance_criteria` and every entry in `work_item.custom_fields` as the primary inputs. For a Bug, also read `work_item.repro_steps`.
 3. Extract `pr_comments[].content` as review context only — list it under Review Context in the spec, never under requirements.
 4. Use `work-item-alignment` to establish source identity, authority, completeness, and traceability. The handoff does not automatically settle every scope or stakeholder decision; continue Default Flow using only supported inputs.
-5. If acceptance criteria are missing, inspect the available source or report them unavailable; do not invent criteria.
+5. If the criteria field is empty, take the criteria from the testable sentences in the other fields. If there are none, inspect the available source or report the criteria unavailable. Do not invent criteria.
 
 ## Fast Path
 

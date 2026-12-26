@@ -12,7 +12,7 @@ A change can break code it does not touch. When a changed contract reaches calle
 
 ## Checks
 
-- Search the whole tree for every changed or removed name, including tests, fixtures, config, templates, and string or reflection-based references. When the caller supplies `dangling-refs.py` output from the scanner, verify each listed reference.
+- Search the whole tree for every changed or removed name, including tests, fixtures, config, templates, and string or reflection-based references. When the caller supplies `dangling-refs.py` output from the scanner, verify each listed reference and search the callers of names under `still_defined` and `not_searched` yourself.
 - Re-read each caller against the new contract and state a concrete broken case.
 - A fix that guards one caller while the shared function stays broken is a finding: the sibling callers still fail.
 - Anchor the finding on the changed line that causes the break and name the broken location in the issue: `<changed path:line> — breaks <untouched path:line>: …`.
