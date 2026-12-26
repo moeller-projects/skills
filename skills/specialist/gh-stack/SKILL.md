@@ -20,11 +20,17 @@ Account for compound effects:
 `--prune` deletes local branches. Command examples and non-interactive flags are not grants.
 
 If no working agreement is loaded, show the planned external writes once and ask. The approval covers the same workflow on the same target for this session, including new commits and text. Ask again for another target, a new kind of action or anything destructive.
-`merge`, `unstack` and `--prune` always need their own approval.
+`merge`, `unstack`, `--prune` and `--accept-base-change` always need their own approval.
 
 ## Setup
 
-Requires Git 2.36+ and an authenticated GitHub CLI.
+Requires Git 2.36+ and an authenticated GitHub CLI 2.90.0+.
+
+This skill describes gh-stack **v0.3.0**, compared with its source, release notes and the
+[command reference](https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands).
+Check `gh extension list`. Before v0.3.0, `push` and `submit` weren't atomic, and the flags
+`--no-atomic` and `--accept-base-change` didn't exist. If the version differs, trust
+`gh stack <command> --help`, and ask before you upgrade the extension.
 
 ```bash
 gh extension install github/gh-stack
@@ -55,7 +61,7 @@ Agent harnesses differ, so always pass the flags below instead of relying on tha
 | Always run | Never run bare | Why |
 |---|---|---|
 | `gh stack view --json` | `gh stack view` | opens a TUI under a PTY |
-| `gh stack submit --auto` | `gh stack submit` | prompts for a title per new PR |
+| `gh stack submit --auto` | `gh stack submit` | opens a full-screen editor under a PTY |
 | `gh stack merge <target> --yes` | `gh pr merge` | `gh pr merge` cannot merge a stack |
 | `gh stack init <branch>...` | `gh stack init` | prompts for branch names |
 | `gh stack add <branch>` | `gh stack add` | prompts for a name, and fails even when piped |
@@ -113,6 +119,14 @@ zero-exit sync, the required success check is that the output does **not** conta
 marker; treat the sync as aborted whenever that marker appears. `gh stack view --json` comparisons
 before and after are supplemental diagnostics only and MUST NOT replace checking the marker. See
 `references/troubleshooting.md`.
+
+Pushes are atomic: every branch updates or none does. Don't add `--no-atomic` to get past a rejected
+push. Find out who moved the branch first.
+
+When the base branch of a stack is deleted, GitHub moves the stack to a new base. `push` and
+`submit` then stop until `sync` or `rebase` has moved the branches. If the old base never merged,
+that rebase drops its commits, and a non-interactive run needs `--accept-base-change`. Show the
+user which commits would go before you ask for approval.
 
 ## Merging
 

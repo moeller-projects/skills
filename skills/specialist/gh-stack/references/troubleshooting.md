@@ -72,13 +72,15 @@ Two resolution paths:
 - **Keep the local version.** Remove the grouping on GitHub, then recreate it from local state.
 
   ```bash
-  gh stack unstack                  # removes the grouping; PRs and branches survive
+  gh stack unstack                  # removes the grouping and local tracking; PRs and branches survive
+  gh stack init --base main branch-1 branch-2  # your trunk and branch order, bottom to top
   gh stack submit --auto
   ```
 
 Neither path deletes pull requests or branches.
-Remote unstacking leaves PRs that are merging (auto-merge enabled) or are queued (in a merge queue)
-stacked. If needed, clear that state before retrying.
+PRs that are merged, merging or queued stay stacked on GitHub, while a successful `unstack` still
+removes local tracking. If every PR is locked this way, GitHub rejects the command and local tracking
+stays. Use `--local` to remove only local tracking.
 
 ## Restructuring a stack
 
