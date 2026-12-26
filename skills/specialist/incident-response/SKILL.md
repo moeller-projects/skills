@@ -85,7 +85,7 @@ Before each production or destructive mitigation, verify approval for the target
 
 ## References
 
-- `references/examples.md` — read for sample incident artifacts.
+- `references/examples.md` — read when an incident ends in `monitoring` because the cause is unknown.
 
 ## Rules
 
