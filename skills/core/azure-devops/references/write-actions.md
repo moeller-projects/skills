@@ -12,7 +12,7 @@ python scripts/create-work-item.py --organization example-org --project example-
 
 Pass text that you didn't write yourself, or that holds backticks, quotes or `$`, from a UTF-8 file with `--content-file`, `--text-file` or `--description-file`. As an argument, the shell would change or run it. A preview stops at text that seems to contain a credential, without showing it. This covers comments, titles, descriptions and extra fields.
 
-Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata. Apply the working agreement to the plan before execution: `--confirm` and `requires_confirmation` are script safeguards, not new user consent or a reason to repeat an unchanged exact-action approval. Route only unresolved material input/target choices to the user.
+Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata. Apply the working agreement to the plan before execution: `--confirm` and `requires_confirmation` are script safeguards, not new user consent or a reason to ask again for an approved kind of action on the same target. Route only unresolved material input/target choices to the user.
 
 ## Supported Write Actions
 
@@ -67,7 +67,7 @@ Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive
 
 ## Update Pull Request
 
-Changes the description of one active PR or links one work item to it. One change per call, so each can be approved separately. It can't change the title, target, reviewers or draft state.
+Changes the description of one active PR or links one work item to it. One change per call, so the user can approve or decline each kind. It can't change the title, target, reviewers or draft state.
 
 ```text
 python scripts/update-pull-request.py --pull-request-url <url> --description-file <file>
@@ -145,9 +145,9 @@ python scripts/fetch-pr-comments.py --pull-request-url https://dev.azure.com/exa
 python scripts/set-pr-thread-status.py --pull-request-url https://dev.azure.com/example-org/example-project/_git/example-repo/pullrequest/123 --thread-id 99 --status fixed --expected-snapshot "<OS-temp>/thread-99.json"
 ```
 
-The first command captures the GET result. Use the unedited output for the second command, which runs offline. Save its `preconditions.snapshot_fingerprint` separately with the reviewed target, thread and proposed status. After exact authorization, repeat the second command with `--expected-fingerprint <saved-digest> --confirm`. Use the value retained from the approved preview. Never generate a replacement digest from the file at confirmation time.
+The first command captures the GET result. Use the unedited output for the second command, which runs offline. Save its `preconditions.snapshot_fingerprint` separately with the reviewed target, thread and proposed status. Once an approval covers status changes on this PR, repeat the second command with `--expected-fingerprint <saved-digest> --confirm`. Use the value retained from that preview. Never generate a replacement digest from the file at confirmation time.
 
-The writer checks the fingerprint against the canonical snapshot before authentication or HTTP. A missing fingerprint on confirmation or a mismatch blocks execution. Supplying `--expected-fingerprint` without `--confirm` checks the saved baseline offline. If the file changed, recover the original snapshot or review the change and obtain any affected approval. A fingerprint identifies the conversation. The caller must still check the exact requested transition against its grant.
+The writer checks the fingerprint against the canonical snapshot before authentication or HTTP. A missing fingerprint on confirmation or a mismatch blocks execution. Supplying `--expected-fingerprint` without `--confirm` checks the saved baseline offline. If the file changed, recover the original snapshot or review the change before you preview it again. A fingerprint identifies the conversation. The caller must still check that the evidence supports the requested transition.
 
 Both targeted commands accept either a URL or `--organization`, `--project`, `--repository-id`, and `--pull-request-id`. A URL cannot be mixed with explicit target flags and ignores target environment defaults. Without a URL, flags override `ADO_ORGANIZATION`, `ADO_PROJECT`, `ADO_REPOSITORY_ID`, and `ADO_PULL_REQUEST_ID`. Resolve name/GUID aliases upstream, not during offline dry-run. IDs are positive int32 values; duplicate/unknown flags and unsafe path segments fail closed. These rules do not change the default PR-wide fetch contract.
 

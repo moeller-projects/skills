@@ -42,10 +42,10 @@ Run scripts using Python 3.9+ and its standard library: `python scripts/<name>.p
 
 ## Write Flow
 
-1. Apply the working agreement to the supported action and exact target/payload scope.
+1. Check that an approval covers this kind of action on this target, as `SKILL.md` says.
 2. Generate dry-run output first.
 3. Review endpoint, method, body, and PAT scope; collect only any missing permission against that plan.
-4. Execute only with `--confirm` and a matching grant; unchanged authorized plans need no second confirmation.
+4. Execute only with `--confirm` and an approval that covers the plan.
 5. Return the Azure DevOps response or structured `WRITE_FAILED` error.
 
 ## Partial Flow

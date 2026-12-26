@@ -5,7 +5,7 @@ license: MIT
 compatibility: Python 3.8+ (standard library only) for the bundled API helper
 metadata:
   title: Toggl Track
-  version: "2.1.1"
+  version: "3.0.0"
   summary: Manage Toggl Track data, reports, and webhook subscriptions through its APIs.
   invocation: model
 ---
@@ -19,7 +19,7 @@ Use the API contracts and a narrow, reviewable sequence of API calls to manage t
 1. Identify the requested outcome and scope: account, workspace, entity IDs, date range, and whether the user wants a preview or a change.
 2. Read the relevant API contract before choosing endpoints. The contract links are listed below. The OpenAPI `host` may say `localhost`; use the production API host from Toggl's official documentation, not that placeholder.
 3. For an unfamiliar account or target, make read-only calls first to discover valid workspace and entity IDs. Resolve unique name matches from evidence; ask the user for a remaining workspace, date/time, or record choice instead of selecting the first match.
-4. Preview consequential or multi-record changes with records and fields; reuse a matching exact action/target grant rather than asking again. Keep destructive deletion's consequence review and any newly missing scope explicit.
+4. Preview consequential or multi-record changes with records and fields. If no working agreement is loaded, show the planned external writes once and ask. The approval covers the same workflow on the same target for this session, including new commits and text. Ask again for another target, a new kind of action or anything destructive. The target is the workspace and the kind of record. A skill that asks per entry, such as `reconcile-toggl`, keeps its narrower rule. Keep destructive deletion's consequence review and any newly missing scope explicit.
 5. Execute the smallest set of calls. For repeated or structured calls, use `scripts/toggl_api.py`; do not construct shell command strings from user data.
 6. Verify the result with a read-back call where available. Report changed IDs and any partial failures; do not claim success based only on a successful HTTP response when the contract indicates asynchronous or delayed behavior.
 

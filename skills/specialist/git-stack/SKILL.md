@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Git Stack
-  version: "5.0.1"
+  version: "6.0.0"
   summary: Stacked branches on Azure DevOps and plain git servers, reviewed layer by layer and landed together through one PR.
 ---
 
@@ -39,7 +39,7 @@ Exact Azure DevOps commands for every step are in `references/azure-devops.md`.
   policy; ask the user only when distinct plausible targets remain. `origin` below stands for
   the resolved remote. On Azure DevOps, use `az` with the `azure-devops` extension inside the clone;
   on other servers, the server's own PR tooling.
-- Building the chain does not authorize pushes or pull requests. Match each layer to its source and target and obtain approval for the exact publication actions.
+- Building the chain does not authorize pushes or pull requests. Match each layer to its source and target and obtain approval for the exact publication actions. If no working agreement is loaded, show the planned external writes once and ask. The approval covers the same workflow on the same target for this session, including new commits and text. Ask again for another target, a new kind of action or anything destructive. Landing, retargeting, branch deletion and `--force-with-lease` always need their own approval.
 
 ## 1. Build the chain
 

@@ -49,6 +49,18 @@
     ],
     "Return the complete required payload inline": [
       "references/delivery.md"
+    ],
+    "The approval covers the same workflow on the same target for this session, including new commits and text. Ask again for another target, a new kind of action or anything destructive.": [
+      "skills/core/respond-to-pr-comments/SKILL.md",
+      "skills/core/publish-workitem/SKILL.md",
+      "skills/core/azure-devops/SKILL.md",
+      "skills/specialist/git-stack/SKILL.md",
+      "skills/specialist/gh-stack/SKILL.md",
+      "skills/specialist/branch-integration/SKILL.md",
+      "skills/core/toggl-track/SKILL.md"
+    ],
+    "A new session starts without approvals": [
+      "rules/approval-scope.md"
     ]
   }
 }

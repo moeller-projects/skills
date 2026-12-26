@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: GH Stack
-  version: "3.0.0"
+  version: "4.0.0"
   summary: Create, maintain, and merge stacked pull requests with the gh stack CLI extension.
 ---
 
@@ -18,6 +18,9 @@ inspect the chain. Compose `stack-design` before creating layers or changing the
 Account for compound effects:
 `init` enables rerere, `sync` rebases and pushes, `submit` pushes and creates/updates PRs, and
 `--prune` deletes local branches. Command examples and non-interactive flags are not grants.
+
+If no working agreement is loaded, show the planned external writes once and ask. The approval covers the same workflow on the same target for this session, including new commits and text. Ask again for another target, a new kind of action or anything destructive.
+`merge`, `unstack` and `--prune` always need their own approval.
 
 ## Setup
 

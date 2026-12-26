@@ -20,7 +20,7 @@ To preview the catalog, run `npx skills add moeller-projects/skills --list`. If 
 
 The 11 user-invoked workflows ship with `disable-model-invocation: true` for Pi and [Claude Code](https://code.claude.com/docs/en/skills), and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for [Codex](https://developers.openai.com/codex/skills/).
 
-To use the [working agreement](AGENTS.md#working-agreement) across projects, copy that section into your agent's global instructions. Place [rules](rules/) and [references](references/) beside them so the four linked guides remain accessible. Configure tool permissions separately.
+To use the [working agreement](AGENTS.md#working-agreement) across projects, copy that section into your agent's global instructions. Place [rules](rules/) and [references](references/) beside them so the four linked guides remain accessible. Configure tool permissions separately. Skills that write to a remote service carry a short approval rule for installations without the agreement. Copy the section again after an update that changes it.
 
 ### Upgrade an installation
 

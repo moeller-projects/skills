@@ -6,8 +6,8 @@ Inspect the ledger, reviewed HEAD and base, worktree, remote branch, PR and link
 | --- | --- |
 | Missing base or mismatched workspace | Recover the recorded target from provenance or the verified PR. Never infer it from the feature branch's upstream. Stop if evidence conflicts. |
 | HEAD isn't the final HEAD of the latest build entry | Stop and recommend `build-workitem`. It reviews the new commits. |
-| The destination or target branch moved, but HEAD didn't | Refresh the outgoing range and preview. Renew approval for the changed push and any affected PR action. |
-| Publication was declined earlier (`kept-local`) | Treat this as a first publication. Recheck HEAD, the work item and the checks, then ask for approval again. If `pushed` names a commit, verify it with `scripts/verify-push.py` and ask only for the PR and link. |
+| The destination or target branch moved, but HEAD didn't | Refresh the outgoing range and preview. An approval from this session still covers the same destination and target. |
+| Publication was declined earlier (`kept-local`) | Treat this as a first publication. Recheck HEAD, the work item and the checks, then ask for approval, because a declined action stays declined. If `pushed` names a commit, verify it with `scripts/verify-push.py` and ask only for the PR and link. |
 | Fixes or changed requirements were recorded and no newer build entry exists | Stop and recommend the recorded command, `build-workitem` or `plan-workitem`. |
 | Push was rejected or its outcome is uncertain | Compare the actual destination ref with approved HEAD. Reconcile divergence before retrying. Never force or silently rebase. |
 | Push succeeded but PR creation timed out | Verify the remote SHA and query all matching PRs. Record the existing PR if found. If lookup is incomplete, block retry. |
