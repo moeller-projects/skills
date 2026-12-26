@@ -90,6 +90,9 @@ def check_dangling_refs() -> None:
             fail(f"dangling-refs: a comment is only a mention: {found['load_user_list']}")
         if found["size_of"]["defined_in"] != "src/Größe.py" or found["$format"]["breaking"] != ["web/view.js:1: $format(1)"]:
             fail(f"dangling-refs: wrong file or caller: {found}")
+        if [(item["name"], item["removed_from"], item["defined_at"]) for item in report["still_defined"]] != \
+                [("moved_one", "src/users.py", ["src/other.py:1"])] or report["not_searched"]:
+            fail(f"dangling-refs: a name that is still defined must be reported: {report}")
         passed("dangling-refs finds callers of removed names, in files with any name")
 
         if scan("src", "--base", "base") != (code, report):
@@ -104,6 +107,16 @@ def check_dangling_refs() -> None:
         if scan(".", "--base", "HEAD")[0] != 0 or scan(".", "--base", "no-such-ref")[0] != 2:
             fail("dangling-refs: wrong exit code")
         passed("dangling-refs covers the working tree and reports errors")
+
+        write("src/store.py", "class Store:\n    def update(self):\n        pass\n    def f(self):\n        pass\n")
+        git("add", ".")
+        git("commit", "-qm", "store")
+        write("src/store.py", "class Store:\n    pass\n")
+        code, report = scan(".", "--base", "HEAD", "--worktree")
+        if code != 0 or report["not_searched"] != ["f", "update"] or report["dangling"]:
+            fail(f"dangling-refs: names it did not search must be reported: {report}")
+        git("reset", "-q", "--hard", "HEAD~1")
+        passed("dangling-refs names what it could not check")
 
         git("checkout", "-q", "--", ".")
         git("clean", "-qfd")
