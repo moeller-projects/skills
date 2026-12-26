@@ -33,7 +33,6 @@ When `output_format=openspec`, also include:
 {
   "output_format": "openspec",
   "openspec_proposal": {
-    "path": "proposals/",
     "change_path": "openspec/changes/<change-name>/",
     "metadata_file": ".openspec.yaml",
     "proposal_file": "proposal.md",

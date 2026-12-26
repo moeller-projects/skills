@@ -55,7 +55,6 @@ open_questions:
 ```text
 output_format: openspec
 openspec_proposal:
-  path: proposals/
   change_path: openspec/changes/add-password-reset-flow/
   metadata_file: .openspec.yaml
   proposal_file: proposal.md
