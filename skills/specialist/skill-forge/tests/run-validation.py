@@ -214,6 +214,10 @@ class ForgeValidationTests(unittest.TestCase):
                     self.skipTest("symbolic links aren't available")
                 self.assertIn(message, refused())
                 link.unlink()
+        link.symlink_to(link.name)
+        stderr = refused()
+        self.assertIn("REFUSED 'link.txt' is a symbolic link", stderr)
+        self.assertNotIn("Traceback", stderr)
 
     @unittest.skipUnless(INCLUDE_PACKAGING, "requires separate packaging authorization")
     def test_first_and_repeat_packages_exclude_generated_archives(self):

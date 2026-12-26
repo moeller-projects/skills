@@ -42,7 +42,11 @@ def refused_files(skill_dir):
         if EXCLUDE_DIRS.intersection(rel.parts):
             continue
         if path.is_symlink():
-            target = path.resolve()
+            try:
+                target = path.resolve()
+            except (OSError, RuntimeError):  # Python up to 3.12 raises RuntimeError for a loop
+                problems.append(f"'{rel.as_posix()}' is a symbolic link that can't be resolved")
+                continue
             if skill_dir != target and skill_dir not in target.parents:
                 problems.append(f"'{rel.as_posix()}' is a symbolic link that leaves the skill")
                 continue
