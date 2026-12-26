@@ -79,6 +79,7 @@ def main(argv: list[str]) -> int:
     pr_comments: Any = []
     pull_request: Any = {}
     linked_work_items: Any = []
+    unavailable: Any = []
     if work_item_file:
         with open(work_item_file, encoding="utf-8") as fh:
             work_item = json.load(fh)
@@ -90,6 +91,7 @@ def main(argv: list[str]) -> int:
         pr_comments = jq_or(source.get("comments") if isinstance(source, dict) else None, source)
         pull_request = jq_or(source.get("pull_request") if isinstance(source, dict) else None, {})
         linked_work_items = jq_or(source.get("linked_work_items") if isinstance(source, dict) else None, [])
+        unavailable = jq_or(source.get("unavailable_work_items") if isinstance(source, dict) else None, [])
 
     missing: list[str] = []
     status = "pass"
@@ -124,6 +126,11 @@ def main(argv: list[str]) -> int:
     if mode in {"pr-comments", "work-item-plus-pr-comments"} and not (pull_request.get("target_branch") if isinstance(pull_request, dict) else ""):
         if "pull_request.target_branch" not in missing: missing.append("pull_request.target_branch")
         status = "partial"
+
+    if unavailable:
+        missing.append("linked_work_items")
+        status = "partial"
+        warnings.append(f"linked work items unavailable: {', '.join(map(str, unavailable))}; deleted or not readable with this PAT")
 
     contract = {"contract_version":"1.0.0", "producer":"azure-devops", "consumer":"spec-writing", "artifact_type":"ado-normalized", "mode":mode,
       "source":{"platform":"azure-devops", "organization":organization, "project":project, "repository_id":repository_id, "pull_request_id":pr_id, "work_item_id":wi_id, "read_only":True},

@@ -54,7 +54,7 @@ def _anchor(thread: dict, side: str, end: bool) -> dict:
     return value if isinstance(value, dict) else {}
 
 
-def _flatten(threads: list, organization: str, project: str, repository_id: str, pull_request_id: int, pr: dict, work_items: list, include_raw: bool) -> dict:
+def _flatten(threads: list, organization: str, project: str, repository_id: str, pull_request_id: int, pr: dict, work_items: list, include_raw: bool, requested_ids: list | None = None) -> dict:
     comments = []
     for thread in threads:
         if not isinstance(thread, dict):
@@ -101,6 +101,7 @@ def _flatten(threads: list, organization: str, project: str, repository_id: str,
             "state": fields.get("System.State") or "",
             "url": item.get("url"),
         }))
+    found = {item["id"] for item in linked}
     pull = pr if isinstance(pr, dict) else {}
     created = pull.get("createdBy") if isinstance(pull.get("createdBy"), dict) else {}
     fork = pull.get("forkSource") if isinstance(pull.get("forkSource"), dict) else None
@@ -127,6 +128,7 @@ def _flatten(threads: list, organization: str, project: str, repository_id: str,
             "fork_source": {"repository_id": source.get("id"), "repository_name": source.get("name")} if fork else None,
         }),
         "linked_work_items": linked,
+        "unavailable_work_items": [number for number in requested_ids or [] if number not in found],
         "thread_count": len(threads),
         "comment_count": sum(len(t.get("comments") or []) for t in threads if isinstance(t, dict)),
         "comments": comments,
@@ -208,13 +210,15 @@ def main(argv: list[str]) -> int:
     ids = [_number(item.get("id")) for item in link_values if isinstance(item, dict)]
     ids = [item for item in ids if item is not None]
     details = []
+    # Without errorPolicy=omit, one deleted or unreadable item fails the whole batch.
+    # With it, Azure DevOps returns null for that item or leaves it out.
     for offset in range(0, len(ids), 100):
         csv = ",".join(str(item) for item in ids[offset:offset + 100])
-        url = f"https://dev.azure.com/{org_path}/{project_path}/_apis/wit/workitems?ids={quote(csv, safe='')}&fields=System.Title,System.WorkItemType,System.State&api-version={lib.API_VERSION}"
+        url = f"https://dev.azure.com/{org_path}/{project_path}/_apis/wit/workitems?ids={quote(csv, safe='')}&fields=System.Title,System.WorkItemType,System.State&errorPolicy=omit&api-version={lib.API_VERSION}"
         batch = _fetch(url, "linked work item details", f"Failed to fetch linked work item details for {pr_id} in {organization}/{project}/{repository_id} after bounded retries.")
         if isinstance(batch, dict): details.extend(batch.get("value") or [])
     threads = threads_response.get("value", []) if isinstance(threads_response, dict) else []
-    result = _flatten(threads, organization, project, repository_id, pr_id, pr_response if isinstance(pr_response, dict) else {}, details, include_raw)
+    result = _flatten(threads, organization, project, repository_id, pr_id, pr_response if isinstance(pr_response, dict) else {}, details, include_raw, ids)
     print(json.dumps(result))
     return 0
 

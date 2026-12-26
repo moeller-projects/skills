@@ -1444,9 +1444,9 @@ def main() -> None:
                 "targetRefName": "refs/heads/main",
                 "forkSource": {"name": "refs/heads/feature/x", "repository": {"id": "fork-id", "name": "shop-fork", "size": 1}},
             },
-            api_base + "/workitems?api-version=7.1": {"value": [{"id": 7}]},
-            "https://dev.azure.com/contoso/My%20Project/_apis/wit/workitems?ids=7&fields=System.Title,System.WorkItemType,System.State&api-version=7.1": {
-                "value": [{"id": 7, "fields": {"System.Title": "Linked item"}}],
+            api_base + "/workitems?api-version=7.1": {"value": [{"id": 7}, {"id": 8}, {"id": 9}]},
+            "https://dev.azure.com/contoso/My%20Project/_apis/wit/workitems?ids=7%2C8%2C9&fields=System.Title,System.WorkItemType,System.State&errorPolicy=omit&api-version=7.1": {
+                "value": [{"id": 7, "fields": {"System.Title": "Linked item"}}, None],
             },
         }
         class _CommentResponse:
@@ -1478,6 +1478,8 @@ def main() -> None:
                     fail("remote-to-comment fetch lost reviewer feedback")
                 if fetched["linked_work_items"][0]["title"] != "Linked item":
                     fail("remote-to-comment fetch lost linked work-item details")
+                if len(fetched["linked_work_items"]) != 1 or fetched["unavailable_work_items"] != [8, 9]:
+                    fail("a null or omitted linked item must be reported as unavailable")
                 comments_file = tmp_dir / "encoded-pr-comments.json"
                 comments_file.write_text(captured.getvalue(), encoding="utf-8")
                 handoff = run_script(
@@ -1491,7 +1493,15 @@ def main() -> None:
                     "--pr-comments-file", str(comments_file),
                 )
                 expect_ok(handoff, "fetched project/repository names failed handoff validation")
-                if json.loads(handoff.stdout)["normalization"]["status"] != "pass":
+                state = json.loads(handoff.stdout)["normalization"]
+                if state["status"] != "partial" or state["missing_fields"] != ["linked_work_items"] or "8, 9" not in state["warnings"][0]:
+                    fail("the handoff must name unavailable linked items")
+                comments_file.write_text(json.dumps({**fetched, "unavailable_work_items": []}), encoding="utf-8")
+                complete = run_script("emit-handoff.py", "--mode", "pr-comments", "--organization", "contoso", "--project", "p",
+                                      "--repository-id", "r", "--pull-request-id", "5", "--work-item-id", "null",
+                                      "--pr-comments-file", str(comments_file))
+                expect_ok(complete, "complete comment handoff failed")
+                if json.loads(complete.stdout)["normalization"]["status"] != "pass":
                     fail("remote-to-comment handoff was unexpectedly partial")
                 if json.loads(handoff.stdout)["pull_request"]["fork_source"] != {"repository_id": "fork-id", "repository_name": "shop-fork"}:
                     fail("the handoff must name the source repository of a fork")
