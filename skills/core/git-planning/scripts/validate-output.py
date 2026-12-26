@@ -9,8 +9,15 @@ import shlex
 SECTIONS = ("context:", "branch_strategy:", "commit_plan:", "operations:", "safety_notes:", "rollback:")
 
 
+SHELLS = {"bash", "sh", "dash", "zsh", "ksh", "pwsh", "powershell"}
+
+
 def destructive(command: str) -> bool:
-    """Recognize common Git hazards, including later commands in a shell chain."""
+    """Recognize common Git hazards, including later commands in a shell chain.
+
+    Without the repository, `git checkout name` can be a branch or a path. A name
+    with a file extension counts as a path; a bare folder name goes unnoticed.
+    """
     lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()")
     lexer.whitespace_split = True
     lexer.commenters = ""
@@ -19,7 +26,13 @@ def destructive(command: str) -> bool:
     except ValueError:
         return True
     for i, word in enumerate(words):
-        if word.lower() not in ("git", "git.exe"):
+        program = re.split(r"[\\/]", word)[-1].lower().removesuffix(".exe")
+        script = words[i + 1:i + 2] if program == "eval" else next(
+            ([text] for flag, text in zip(words[i + 1:], words[i + 2:]) if re.fullmatch(r"(?i)-[a-z]*c|-command", flag)),
+            []) if program in SHELLS else []
+        if any(map(destructive, script)):
+            return True
+        if program != "git":
             continue
         args = []
         for arg in words[i + 1:]:
@@ -35,7 +48,9 @@ def destructive(command: str) -> bool:
         flags = args[:args.index("--")] if "--" in args else args
         force = any(re.fullmatch(r"-[a-zA-Z]*f[a-zA-Z]*", a) or a.split("=")[0] in
                     ("--force", "--force-with-lease") for a in flags)
-        if op in ("rebase", "filter-branch", "filter-repo") or (op == "reset" and "--hard" in flags):
+        short = "".join(a[1:] for a in flags if re.fullmatch(r"-[a-zA-Z]+", a))
+        if op in ("rebase", "filter-branch", "filter-repo") or (
+                op == "reset" and {"--hard", "--merge", "--keep"} & set(flags)):
             return True
         if op == "worktree" and args[:1] == ["remove"] and force:
             return True
@@ -43,22 +58,30 @@ def destructive(command: str) -> bool:
             return True
         if op == "gc" and any(a in ("--prune=now", "--prune=all") for a in flags):
             return True
-        if op == "clean" and not any(a in ("--dry-run", "-n") for a in flags):
+        if op == "clean" and not any(a == "--dry-run" or re.fullmatch(r"-[a-df-zA-Z]*n[a-zA-Z]*", a) for a in flags):
             return True
         if op == "restore":
-            short = "".join(a[1:] for a in flags if re.fullmatch(r"-[a-zA-Z]+", a))
             staged = "--staged" in flags or "S" in short
             if not staged or "--worktree" in flags or "W" in short or force:
                 return True
         if op in ("checkout", "switch") and (
-                force or "--discard-changes" in flags or "--" in args or "." in args):
+                force or "--discard-changes" in flags or "--force-create" in flags or "--" in args or "." in args
+                or ("B" if op == "checkout" else "C") in short):
+            return True
+        if op == "checkout" and not {"-b", "--orphan", "-t", "--track"} & set(flags):
+            names = [a for a in args if not a.startswith("-")]
+            if len(names) > 1 or any(re.search(r"\.[A-Za-z]\w*$", a) for a in names):
+                return True
+        if op == "tag" and (force or "d" in short or "--delete" in flags):
+            return True
+        if op == "rm" and force and "--cached" not in flags:
             return True
         if op == "stash" and any(a in ("clear", "drop") for a in args):
             return True
-        if op == "push" and (force or "--mirror" in flags or "--delete" in flags or "-d" in flags
+        if op == "push" and (force or "--mirror" in flags or "--delete" in flags or "-d" in flags or "--prune" in flags
                              or any(a.startswith(("+", ":")) for a in args)):
             return True
-        if op == "update-ref" or (op == "branch" and (force or "-D" in flags)):
+        if op == "update-ref" or (op == "branch" and (force or set("DMC") & set(short))):
             return True
     return False
 
@@ -109,7 +132,7 @@ def validate(text: str) -> list[str]:
         label = f"commit {index}"
         _require_fields(errors, block, label, ("commit", "message", "breaking_footer"))
         message = _value(block, "message")
-        if message and not re.match(r"^[a-z]+(?:\([^)]+\))?!?: [a-zA-Z][^\n]*(?<!\.)$", message):
+        if message and not re.match(r"^[a-z]+(?:\([^)]+\))?!?: [a-zA-Z0-9`][^\n]*(?<!\.)$", message):
             errors.append(f"{label} message must use type(scope): imperative description without a trailing period")
         footer = _value(block, "breaking_footer")
         if not footer or (footer.lower() != "none" and not footer.startswith("BREAKING CHANGE:")):
