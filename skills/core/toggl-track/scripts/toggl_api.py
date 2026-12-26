@@ -85,6 +85,9 @@ def main():
     if ".." in path.split("/") or "#" in path:
         print("error: path must be a relative API path without traversal or fragments", file=sys.stderr)
         return 2
+    if "?" in path:
+        print("error: path must not contain a query; pass each parameter as --query KEY=VALUE", file=sys.stderr)
+        return 2
     query = urllib.parse.urlencode([parse_query(item) for item in args.query])
     url = SERVICES[args.service] + "/" + path
     if query:
