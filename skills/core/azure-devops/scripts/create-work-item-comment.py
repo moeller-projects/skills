@@ -14,10 +14,10 @@ import _ado_lib as lib
 
 def main():
     if "--help" in sys.argv[1:]:
-        print("usage: create-work-item-comment.py [--organization ORG] [--project PROJECT] --work-item-id ID --text TEXT [--confirm]")
+        print("usage: create-work-item-comment.py [--organization ORG] [--project PROJECT] --work-item-id ID (--text TEXT | --text-file FILE) [--confirm]")
         return 0
-    organization=os.environ.get('ADO_ORGANIZATION',''); project=os.environ.get('ADO_PROJECT',''); wid=''; text=''; confirm=False
-    args=sys.argv[1:]; i=0; names={'--organization':'o','--project':'p','--work-item-id':'w','--text':'t'}
+    organization=os.environ.get('ADO_ORGANIZATION',''); project=os.environ.get('ADO_PROJECT',''); wid=''; text=''; text_file=None; confirm=False
+    args=sys.argv[1:]; i=0; names={'--organization':'o','--project':'p','--work-item-id':'w','--text':'t','--text-file':'f'}
     while i<len(args):
         a=args[i]
         if a=='--confirm': confirm=True; i+=1; continue
@@ -26,9 +26,11 @@ def main():
             if names[a]=='o': organization=val
             elif names[a]=='p': project=val
             elif names[a]=='w': wid=val
-            else: text=val
+            elif names[a]=='t': text=val
+            else: text_file=val
             continue
         print(f'Unknown argument: {a}',file=sys.stderr); return 1
+    text=lib.outgoing_text(text, text_file, 'text')
     missing=[n for n,v in [('organization',organization),('project',project),('work_item_id',wid),('text',text)] if not v]
     if missing: lib.emit_blocker('MISSING_INPUT',missing,'Provide the missing values before creating a work item comment.')
     if not re.fullmatch(r'[0-9]+',wid): lib.emit_error('PARSE_FAILED','parse','--work-item-id must be an integer.','Provide a numeric work item id.')

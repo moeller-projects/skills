@@ -161,17 +161,33 @@ def holds_credential(text: str) -> bool:
             or any(len(value) >= 6 and not _PLAIN_WORDS.fullmatch(value) for value in values))
 
 
-def pr_description(text: str, file: str | None) -> str:
-    """Return the PR text from a UTF-8 file or an argument, within the Azure DevOps limit."""
+def refuse_credential(text: str, name: str) -> None:
+    """Stop before a preview or write that would show or send a credential."""
+    if holds_credential(text):
+        emit_error("PARSE_FAILED", "parse", f"The {name} seems to contain a credential. It was neither shown nor sent.",
+                   "Remove the credential from the text and revoke it if it is real.")
+
+
+def outgoing_text(text: str, file: str | None, name: str) -> str:
+    """Return text to publish from an argument or a UTF-8 file, without credentials.
+
+    name is the option without dashes, such as "description" for --description and --description-file.
+    """
     if file is not None:
+        if text:
+            emit_error("PARSE_FAILED", "parse", f"--{name} and --{name}-file can't be combined.", f"Use only --{name}-file.")
         try:
             with open(file, encoding="utf-8-sig") as handle:
                 text = handle.read().rstrip("\n")
         except (OSError, UnicodeError):
-            emit_error("PARSE_FAILED", "parse", "The description file can't be read as UTF-8.", "Check --description-file.")
-    if holds_credential(text):
-        emit_error("PARSE_FAILED", "parse", "The description seems to contain a credential. It was neither shown nor sent.",
-                   "Remove the credential from the text and revoke it if it is real.")
+            emit_error("PARSE_FAILED", "parse", f"The {name} file can't be read as UTF-8.", f"Check --{name}-file.")
+    refuse_credential(text, name)
+    return text
+
+
+def pr_description(text: str, file: str | None) -> str:
+    """Return the PR text from a UTF-8 file or an argument, within the Azure DevOps limit."""
+    text = outgoing_text(text, file, "description")
     # Azure DevOps counts UTF-16 code units, as .NET does.
     length = len(text.encode("utf-16-le")) // 2
     if length > MAX_PR_DESCRIPTION:

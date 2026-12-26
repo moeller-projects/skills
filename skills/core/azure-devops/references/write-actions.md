@@ -10,6 +10,8 @@ All write scripts are dry-run by default. A write executes only when `--confirm`
 python scripts/create-work-item.py --organization example-org --project example-project --type Bug --title "Example dry-run"
 ```
 
+Pass text that you didn't write yourself, or that holds backticks, quotes or `$`, from a UTF-8 file with `--content-file`, `--text-file` or `--description-file`. As an argument, the shell would change or run it. A preview stops at text that seems to contain a credential, without showing it. This covers comments, titles, descriptions and extra fields.
+
 Dry-run output is a JSON action plan containing the HTTP method, URL, request body, required PAT scopes, and risk metadata. Apply the working agreement to the plan before execution: `--confirm` and `requires_confirmation` are script safeguards, not new user consent or a reason to repeat an unchanged exact-action approval. Route only unresolved material input/target choices to the user.
 
 ## Supported Write Actions
@@ -61,7 +63,7 @@ Endpoint: `POST /{organization}/{project}/_apis/git/repositories/{repositoryId}/
 python scripts/create-pull-request.py --organization example-org --project example-project --repository-id example-repo --source-branch feature/my-change --target-branch dev --draft --work-item-id 42 --title "Add checkout validation" --description "Adds validation and tests."
 ```
 
-Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted. Use `--description-file <path>` instead of `--description` for text that you didn't write yourself or that holds backticks, quotes or `$`. The shell would change or run it as an argument. The preview stops at a description that seems to contain a credential, without showing it. It also stops over 4,000 characters, the [limit Azure DevOps documents](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1).
+Supply `--target-branch` explicitly. Use `--draft` and `--work-item-id <positive-id>` for a linked draft. Check [isDraft and workItemRefs](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create?view=azure-devops-rest-7.1) in the preview and verify the link after creation. Branches are normalized to `refs/heads/<name>` when the prefix is omitted. The preview also stops at a description over 4,000 characters, the [limit Azure DevOps documents](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1).
 
 ## Update Pull Request
 
@@ -83,7 +85,7 @@ The description uses [Pull Requests - Update](https://learn.microsoft.com/en-us/
 Endpoint: `POST /{organization}/{project}/_apis/wit/workItems/{workItemId}/comments?api-version=7.1-preview.4` with content type `application/json`.
 
 ```text
-python scripts/create-work-item-comment.py --organization example-org --project example-project --work-item-id 456 --text "<p>Ready for validation.</p>"
+python scripts/create-work-item-comment.py --organization example-org --project example-project --work-item-id 456 --text-file "<OS-temp>/comment.html"
 ```
 
 Required scopes: Work Items: Read & write; OAuth `vso.work_write`.
@@ -115,13 +117,13 @@ The resolver uses Azure DevOps Identity API (`vssps.dev.azure.com/_apis/identiti
 General thread:
 
 ```text
-python scripts/create-pr-comment.py --mode thread --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --content "Please consider extracting this validation."
+python scripts/create-pr-comment.py --mode thread --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --content-file "<OS-temp>/comment.md"
 ```
 
 Inline thread:
 
 ```text
-python scripts/create-pr-comment.py --mode thread --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --content "This branch needs a null guard." --file-path src/order.ts --side right --line 42
+python scripts/create-pr-comment.py --mode thread --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --content-file "<OS-temp>/comment.md" --file-path src/order.ts --side right --line 42
 ```
 
 Add `--end-line` to anchor across a line range. It must be an integer greater than or equal to `--line`.
@@ -131,7 +133,7 @@ Add `--end-line` to anchor across a line range. It must be an integer greater th
 ## Reply to Existing PR Thread
 
 ```text
-python scripts/create-pr-comment.py --mode reply --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --thread-id 99 --content "Fixed in the latest push."
+python scripts/create-pr-comment.py --mode reply --organization example-org --project example-project --repository-id example-repo --pull-request-id 123 --thread-id 99 --content-file "<OS-temp>/reply-99.md"
 ```
 
 ## Read One Thread and Set Its Status

@@ -135,6 +135,40 @@ def check_pull_request_answer() -> None:
                      "is not a branch on the server", "a remote-tracking ref was accepted as PR target")
 
 
+def check_outgoing_text() -> None:
+    """Every creating script refuses credentials and reads text from a file unchanged."""
+    target = ["--organization", "o", "--project", "p"]
+    pr = [*target, "--repository-id", "r", "--pull-request-id", "5"]
+    secret = "ghp_" + "a1B2" * 9
+    text = "Use `rm -rf x`, $(id) and \"quotes\"\nBearer tokens are fine"
+    cases = (("create-pr-comment.py", pr, "--content", lambda body: body["comments"][0]["content"]),
+             ("create-pr-comment.py", [*pr, "--mode", "reply", "--thread-id", "3"], "--content", lambda body: body["content"]),
+             ("create-work-item-comment.py", [*target, "--work-item-id", "7"], "--text", lambda body: body["text"]),
+             ("create-work-item.py", [*target, "--type", "Task", "--title", "t"], "--description", lambda body: body[1]["value"]))
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "text.md"
+        for script, args, option, published in cases:
+            file.write_text(text + "\n", encoding="utf-8")
+            result = run_script(script, *args, option + "-file", str(file), env=NO_PAT_ENV)
+            expect_ok(result, f"{script} {option}-file failed")
+            if published(json.loads(result.stdout)["body"]) != text:
+                fail(f"{script} changed the text of {option}-file")
+            expect_fail_with(run_script(script, *args, option, "x", option + "-file", str(file), env=NO_PAT_ENV),
+                             "can't be combined", f"{script} accepted two texts")
+            expect_fail_with(run_script(script, *args, option + "-file", str(file) + ".missing", env=NO_PAT_ENV),
+                             "can't be read", f"{script} accepted a missing file")
+            file.write_text(secret, encoding="utf-8")
+            for source in ((option, secret), (option + "-file", str(file))):
+                result = run_script(script, *args, *source, env=NO_PAT_ENV)
+                expect_fail_with(result, "credential", f"{script} accepted a credential")
+                if secret in result.stdout + result.stderr:
+                    fail(f"{script} showed a credential")
+    item = [*target, "--type", "Task", "--title"]
+    for extra in ([secret], ["t", "--fields-json", json.dumps({"System.Tags": secret})]):
+        expect_fail_with(run_script("create-work-item.py", *item, *extra, env=NO_PAT_ENV), "credential", "a work-item field held a credential")
+    passed("published text refuses credentials and survives the shell through a file")
+
+
 def check_pull_request_update() -> None:
     """Drive the PR update script against a small fake of the three endpoints it uses."""
     import _ado_lib
@@ -355,6 +389,7 @@ def main() -> None:
 
     check_dry_run_goldens()
     check_pull_request_answer()
+    check_outgoing_text()
     check_pull_request_update()
     check_build_status()
     expect_fail_with(run_script("ensure-env.py"), "MISSING_AUTH", "missing PAT accepted")
