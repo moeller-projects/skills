@@ -6,7 +6,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Session Handoff
-  version: "4.1.1"
+  version: "5.0.0"
   summary: Create a portable handoff document that lets a fresh agent or colleague continue work with its state, decisions, next action, and references.
   invocation: user
 ---
@@ -26,7 +26,7 @@ Write a handoff document a fresh agent — with zero memory of this session — 
 5. Write what exists nowhere else: the current state, decisions and reasons, exact next action, open questions, and discovered traps. Include authorization limits and unrun checks as historical context, not transferable consent; the recipient must establish current authority.
 6. Include a "suggested skills" section so the route survives the transition. Label user-invoked workflows as recommendations for the human, never instructions to auto-start them.
 7. Redact secrets, tokens, and personal data before writing.
-8. Save a requested handoff to the OS temporary directory (not the workspace) unless the user specified otherwise; report its absolute path. Do not expand a handoff request into commits, integration, or external sharing.
+8. Save a requested handoff to `.lukas/handoff-<topic>.md` in the project's active worktree, unless the user named another place. Don't overwrite a handoff for other work; choose another topic name. Leave the file unstaged and report its absolute path. If `git check-ignore -q` shows that Git doesn't ignore the file, say so, because a later `git add` could commit it. If there is no project folder, use the OS temporary directory and say that a cleanup can remove it. Do not expand a handoff request into commits, integration, or external sharing.
 
 ## Output Contract
 
