@@ -1,7 +1,7 @@
 {
   "name": "plan-execution",
   "title": "Plan Execution",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "summary": "Execute a confirmed plan to completion with per-task proof, review gates, and ledgered rulings.",
   "invocation": "model",
   "compatibility": [

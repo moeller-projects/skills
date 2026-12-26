@@ -7,6 +7,7 @@
 - `acceptance_criteria` ← `fields.Microsoft.VSTS.Common.AcceptanceCriteria`, then `fields.Custom.AcceptanceCriteria`
 - `repro_steps` ← bug-only `fields.Microsoft.VSTS.TCM.ReproSteps`, then `fields.Custom.ReproSteps`
 - `system_info` ← bug-only `fields.Microsoft.VSTS.TCM.SystemInfo`, then `fields.Custom.SystemInfo`
+- `custom_fields` ← every other text field outside `System.`, `Microsoft.` and `WEF_`, by reference name. Teams keep criteria or limits there under their own names, and Azure DevOps can replace the name with a GUID, so read the text and not only the name.
 - `tags` ← `fields.System.Tags`
 - `state` ← `fields.System.State`
 

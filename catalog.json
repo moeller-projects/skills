@@ -16,7 +16,9 @@
         "azure-devops",
         "debugging",
         "git-planning",
+        "mvp-scope",
         "plan-execution",
+        "review-response",
         "technical-writing",
         "test-driven-development",
         "test-strategy",
@@ -95,6 +97,9 @@
     "interview-me": {
       "requires": []
     },
+    "mvp-scope": {
+      "requires": []
+    },
     "operations": {
       "requires": []
     },
@@ -114,6 +119,7 @@
         "discovery",
         "git-planning",
         "git-worktrees",
+        "mvp-scope",
         "review-response",
         "spec-writing",
         "task-planning",
@@ -141,6 +147,7 @@
     "publish-workitem": {
       "requires": [
         "azure-devops",
+        "git-planning",
         "pr-body",
         "work-item-alignment"
       ],
@@ -183,6 +190,7 @@
     "review-workitem-change": {
       "requires": [
         "azure-devops",
+        "mvp-scope",
         "pr-review",
         "work-item-alignment"
       ]

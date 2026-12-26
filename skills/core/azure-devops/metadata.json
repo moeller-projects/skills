@@ -1,8 +1,8 @@
 {
   "name": "azure-devops",
   "title": "Azure DevOps",
-  "version": "4.2.2",
-  "summary": "Resolve and fetch Azure DevOps artifacts; create approved artifacts and change PR thread status through guarded, dry-run-first writes.",
+  "version": "4.3.0",
+  "summary": "Resolve and fetch Azure DevOps artifacts; create approved artifacts, update a PR's description or work-item link and change PR thread status through guarded, dry-run-first writes.",
   "invocation": "model",
   "compatibility": [
     "chatgpt",

@@ -157,21 +157,24 @@ def normalize_history(updates: object, formats: dict) -> list[dict]:
     return history
 
 
-def normalize_related_work(relations: object) -> list[dict]:
+def normalize_relations(relations: object, *, related: bool) -> list[dict]:
+    """Return the "Related" links, or every other relation (parent, predecessor, attachment, commit)."""
     if not isinstance(relations, list):
         return []
-    related_work = []
+    normalized = []
     for relation in relations:
-        if not isinstance(relation, dict) or relation.get("rel") != "System.LinkTypes.Related":
+        if not isinstance(relation, dict) or not isinstance(relation.get("rel"), str):
             continue
-        related_work.append({
+        if (relation["rel"] == "System.LinkTypes.Related") != related:
+            continue
+        normalized.append({
             "rel": relation["rel"],
             "url": lib.redact_text(relation.get("url")) if isinstance(relation.get("url"), str) else None,
             "attributes": normalize_history_value(relation.get("attributes"), "")
             if isinstance(relation.get("attributes"), dict)
             else {},
         })
-    return related_work
+    return normalized
 
 
 def main() -> None:
@@ -210,14 +213,20 @@ def main() -> None:
     elif not isinstance(work_item_id, int):
         work_item_id = None
 
+    acceptance = rich_field("Microsoft.VSTS.Common.AcceptanceCriteria", "Custom.AcceptanceCriteria")
+    # Teams rename or add fields, so criteria can stand under any custom name.
+    custom = {name: rich_field(name) for name, value in fields.items()
+              if isinstance(value, str) and not name.startswith(("System.", "Microsoft.", "WEF_"))}
+
     normalized = {
         "id": work_item_id,
         "type": work_item_type,
         "title": lib.redact_text(get_field("System.Title")) or "",
         "description": rich_field("System.Description") or repro,
-        "acceptance_criteria": rich_field("Microsoft.VSTS.Common.AcceptanceCriteria", "Custom.AcceptanceCriteria"),
+        "acceptance_criteria": acceptance,
         "repro_steps": repro,
         "system_info": system_info,
+        "custom_fields": {name: text for name, text in custom.items() if text and text not in (acceptance, repro, system_info)},
         "tags": lib.redact_text(get_field("System.Tags")) or "",
         "state": lib.redact_text(get_field("System.State")) or "",
         "comments": [
@@ -236,7 +245,8 @@ def main() -> None:
             if isinstance(comment, dict)
         ],
         "history": normalize_history(payload.get("updates"), formats),
-        "related_work": normalize_related_work(payload.get("relations")),
+        "related_work": normalize_relations(payload.get("relations"), related=True),
+        "links": normalize_relations(payload.get("relations"), related=False),
     }
     json.dump(normalized, sys.stdout, indent=2)
     sys.stdout.write("\n")

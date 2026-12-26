@@ -29,6 +29,7 @@ MAX_RETRIES = 5
 RETRY_DELAY_SECONDS = 2
 RETRY_MAX_SECONDS = 60
 REQUEST_TIMEOUT_SECONDS = 30
+MAX_PR_DESCRIPTION = 4000
 
 _BEARER_PATTERN = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+")
 _TOKEN_PATTERN = re.compile(
@@ -146,6 +147,22 @@ def normalize_repo_root_path(path: str | None) -> str | None:
     return "/" + "/".join(segments)
 
 
+def pr_description(text: str, file: str | None) -> str:
+    """Return the PR text from a UTF-8 file or an argument, within the Azure DevOps limit."""
+    if file is not None:
+        try:
+            with open(file, encoding="utf-8-sig") as handle:
+                text = handle.read().rstrip("\n")
+        except (OSError, UnicodeError):
+            emit_error("PARSE_FAILED", "parse", "The description file can't be read as UTF-8.", "Check --description-file.")
+    # Azure DevOps counts UTF-16 code units, as .NET does.
+    length = len(text.encode("utf-16-le")) // 2
+    if length > MAX_PR_DESCRIPTION:
+        emit_error("PARSE_FAILED", "parse", f"The description has {length} characters. Azure DevOps allows {MAX_PR_DESCRIPTION}.",
+                   "Shorten the description, then preview it again.")
+    return text
+
+
 def parse_pull_request_url(url: str) -> dict[str, Any] | None:
     """Parse an ADO PR URL into identifiers; None when the URL does not match."""
     match = _PR_URL_PATTERN.fullmatch(url)
@@ -210,6 +227,15 @@ class AdoRequestError(Exception):
         self.http_status = http_status
 
 
+def _server_message(error: urllib.error.HTTPError) -> str:
+    """Return the server's own explanation on one short, redacted line."""
+    try:
+        message = json.loads(error.read(20000).decode("utf-8", errors="replace"))["message"]
+    except (AttributeError, KeyError, TypeError, ValueError, OSError, http.client.HTTPException):
+        return "The server gave no readable reason."
+    return (redact_text(" ".join(str(message).split())) or "")[:500]
+
+
 def http_request(
     method: str,
     url: str,
@@ -249,16 +275,24 @@ def http_request(
         except urllib.error.HTTPError as exc:
             retryable = exc.code >= 500 or exc.code in (408, 429)
             if raise_errors and (method != "GET" or not retryable):
+                rejected = 400 <= exc.code < 500 and not retryable
                 raise AdoRequestError(
-                    "MISSING_AUTH" if exc.code in (401, 403) else error_code,
-                    stage, error_message,
-                    outcome="rejected" if 400 <= exc.code < 500 and not retryable else "unknown", http_status=exc.code,
+                    "MISSING_AUTH" if exc.code in (401, 403) else error_code, stage,
+                    f"Azure DevOps rejected {label} (HTTP {exc.code}). {_server_message(exc)}" if rejected and method != "GET" else error_message,
+                    outcome="rejected" if rejected else "unknown", http_status=exc.code,
                 ) from None
             if exc.code in (401, 403):
                 emit_blocker(
                     "MISSING_AUTH",
                     ["AZURE_DEVOPS_PAT permissions"],
                     "Provide a PAT with the required Azure DevOps scope and retry.",
+                )
+            if method != "GET" and 400 <= exc.code < 500 and not retryable:
+                emit_error(
+                    error_code,
+                    stage,
+                    f"Azure DevOps rejected {label} (HTTP {exc.code}). {_server_message(exc)}",
+                    "Nothing was written. Correct the request before sending it again.",
                 )
             if exc.code < 500 and exc.code not in (408, 429):
                 emit_error(error_code, stage, error_message, error_recovery)

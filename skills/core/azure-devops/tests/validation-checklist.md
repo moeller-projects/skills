@@ -15,6 +15,7 @@
 - [ ] Write actions are isolated to dedicated scripts.
 - [ ] Write actions default to dry-run.
 - [ ] Write execution requires `--confirm`.
+- [ ] A PR description edited since the preview is never overwritten.
 - [ ] GET retries do not replay writes; ambiguous write failures provide unknown-outcome recovery.
 - [ ] Literal current PAT and supported plain/bearer PAT forms are recursively redacted from emitted fields.
 - [ ] Work-item comments follow continuation tokens and retain all pages.

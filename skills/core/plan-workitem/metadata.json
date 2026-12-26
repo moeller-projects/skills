@@ -1,8 +1,8 @@
 {
   "name": "plan-workitem",
   "title": "Plan Work Item",
-  "version": "1.2.0",
-  "summary": "Fetch and reconcile a work item, select a workspace, then write the spec, task graph and ledger.",
+  "version": "1.3.0",
+  "summary": "Fetch and reconcile a work item, select a workspace, write the spec, task graph and ledger, then review them against the item.",
   "invocation": "user",
   "compatibility": [
     "chatgpt",
@@ -17,6 +17,7 @@
     "discovery",
     "git-planning",
     "git-worktrees",
+    "mvp-scope",
     "review-response",
     "spec-writing",
     "task-planning",

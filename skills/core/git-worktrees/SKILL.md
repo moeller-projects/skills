@@ -5,7 +5,7 @@ license: MIT
 compatibility: chatgpt, codex, claude-code, cursor, opencode, pi
 metadata:
   title: Git Worktrees
-  version: "3.1.0"
+  version: "3.2.0"
   summary: Establish an isolated, verified-clean workspace before starting implementation work.
 ---
 
@@ -26,7 +26,7 @@ git rev-parse --show-superproject-working-tree 2>/dev/null   # submodule guard
 ```
 
    If `GIT_DIR != GIT_COMMON` and not inside a submodule, you are already in a linked worktree — do not nest another. Verify its repository/branch matches the caller's intended workspace, preserve existing provenance, then skip to step 4. Resolve conflicts before adopting it. A submodule checkout is a normal repo, not isolation.
-2. Only when isolation is missing, read `rules/creation.md`. Require explicit permission to create the worktree. Prefer native tooling. Preserve the checkout on denial and obtain explicit direction before working in place.
+2. Only when isolation is missing, read `rules/creation.md`. Require explicit permission to create the worktree. Prefer native tooling if it can create the requested branch from the requested base. Preserve the checkout on denial and obtain explicit direction before working in place.
 3. Verify the created workspace. Immediately record the provenance fields below. Preserve original ownership and provenance on reuse.
 4. Before any implementation or setup, run `git status --short` and inspect staged, modified, and untracked paths. Distinguish the caller's known work from unrelated/user-owned changes. Preserve all user work; block overlapping edits or unsafe setup.
 5. For implementation, inspect and follow existing project setup instructions. Check for networked or destructive hooks. For planning alone record setup and baseline as outside scope.

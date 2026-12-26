@@ -11,4 +11,4 @@ Check the classes in this order; at equal severity, an earlier class goes first.
 
 A limit marked in code as `shortcut: <limit>, <upgrade trigger>` is a recorded decision, not a finding, unless the expected load already crosses it.
 
-Severity: bug, risk, and scale defects that break at the expected load are `blocker` or `major`; a missing test on risky logic is `major` or `minor`; speed and lean findings are `minor` or `nit` unless they cause a bug.
+Severity: bug, risk, and scale defects that break at the expected load are `blocker` or `major`; a missing test on risky logic is `major` or `minor`; speed and lean findings are `minor` or `nit` unless they cause a bug or the caller's scope check rates them higher.

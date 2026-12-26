@@ -111,6 +111,98 @@ def check_dry_run_goldens() -> None:
         passed(f"golden and mocked confirmation {fixture['name']} agree")
 
 
+def check_pull_request_update() -> None:
+    """Drive the PR update script against a small fake of the three endpoints it uses."""
+    import _ado_lib
+    spec = importlib.util.spec_from_file_location("update_pr", SCRIPTS_DIR / "update-pull-request.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    guid = "11111111-2222-3333-4444-555555555555"
+    pull = {"pullRequestId": 12, "status": "active", "title": "t", "isDraft": False, "description": "old\r\n\r\nby hand",
+            "repository": {"id": guid, "project": {"id": guid}}}
+    links, writes = [{"id": "7"}], []
+    failure = None
+
+    def fake_get(url, **_):
+        return {"value": links} if "/workitems?" in url else pull
+
+    def fake_write(method, content_type, url, body, **_):
+        writes.append((method, content_type, url, json.loads(body)))
+        if failure is None or failure == "late":
+            if "/_apis/wit/" in url:
+                links.append({"id": url.split("/")[-1].split("?")[0]})
+            else:
+                pull.update(json.loads(body))
+        if failure is not None:
+            raise _ado_lib.AdoRequestError("WRITE_FAILED", "write", "no permission", outcome="unknown" if failure == "late" else failure)
+        return "{}"
+
+    def run(*argv):
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(sys, "argv", ["update-pull-request.py", "--pull-request-url",
+                                        "https://dev.azure.com/org/My%20Project/_git/repo/pullrequest/12", *argv]), \
+             patch.object(_ado_lib, "http_get_json", fake_get), patch.object(_ado_lib, "http_write_json", fake_write), \
+             patch.dict(os.environ, {**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy-pat-value"}, clear=True), \
+             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = module.main()
+            except SystemExit as exc:
+                code = exc.code
+        return code, json.loads(out.getvalue()) if out.getvalue().startswith("{") else err.getvalue()
+
+    with tempfile.TemporaryDirectory() as folder:
+        text = Path(folder) / "body.md"
+        text.write_text("new\n\nby hand\n", encoding="utf-8")
+        change = ("--description-file", str(text))
+        code, plan = run(*change)
+        if code != 0 or writes or plan["body"] != {"description": "new\n\nby hand"} or plan["method"] != "PATCH":
+            fail(f"PR description preview is wrong or wrote something: {plan}")
+        if plan["current"]["description"] != "old\r\n\r\nby hand" or not plan["url"].startswith(
+                "https://dev.azure.com/org/My%20Project/_apis/git/repositories/repo/pullRequests/12?"):
+            fail("PR description preview must show the present text and the exact target")
+        digest = plan["preconditions"]["expected_sha256"]
+        if "--expected-sha256" not in run(*change, "--confirm")[1] or writes:
+            fail("PR description was confirmed without the previewed hash")
+        pull["description"] = "someone edited this"
+        if "STALE_DESCRIPTION" not in run(*change, "--confirm", "--expected-sha256", digest)[1] or writes:
+            fail("PR description edited since the preview was overwritten")
+        pull["description"] = "old\r\n\r\nby hand"
+        for failure, wanted in (("rejected", "rejected"), ("unknown", "uncertain"), ("late", "present-after-uncertain-write")):
+            code, result = run(*change, "--confirm", "--expected-sha256", digest)
+            if result["result"] != wanted or (code == 0) != (failure == "late") or "no permission" not in result["message"]:
+                fail(f"PR description write that ended {failure} was reported as {result}")
+        failure = None
+        writes.clear()
+        if run(*change)[1]["result"] != "unchanged" or writes:
+            fail("unchanged PR description must not be written")
+        pull["description"] = "old"
+        digest = run(*change)[1]["preconditions"]["expected_sha256"]
+        code, result = run(*change, "--confirm", "--expected-sha256", digest)
+        if (code, result["result"], len(writes)) != (0, "updated", 1) or set(writes[0][3]) != {"description"}:
+            fail("PR description update must send the description only, once")
+        for present, wanted in (({"status": "completed"}, "not active"), ({"description": "Bearer abc.def"}, "credential")):
+            saved = dict(pull)
+            pull.update(present)
+            if wanted not in run(*change)[1]:
+                fail(f"PR update must stop for {present}")
+            pull.update(saved)
+        text.write_text(" \n", encoding="utf-8")
+        if "is empty" not in run(*change)[1]:
+            fail("PR description must not be blanked")
+        writes.clear()
+        if run("--work-item-id", "7", "--confirm")[1]["result"] != "unchanged" or writes:
+            fail("existing work item link must not be written again")
+        plan = run("--work-item-id", "456")[1]
+        if writes or plan["current"]["linked_work_items"] != [7] or plan["url"].split("?")[0] != "https://dev.azure.com/org/_apis/wit/workitems/456":
+            fail(f"work item link preview is wrong: {plan}")
+        code, result = run("--work-item-id", "456", "--confirm")
+        if (code, result["result"]) != (0, "updated") or writes != [("PATCH", "application/json-patch+json", plan["url"], plan["body"])]:
+            fail("work item link differs from the preview")
+        if plan["body"][0]["value"]["url"] != f"vstfs:///Git/PullRequestId/{guid}%2F{guid}%2F12":
+            fail("work item link has the wrong artifact ID")
+    passed("PR update changes only the approved description or link and reports the read-back")
+
+
 def main() -> None:
     for script in [
         "ensure-env.py",
@@ -124,6 +216,7 @@ def main() -> None:
         "create-work-item.py",
         "create-work-item-comment.py",
         "create-pull-request.py",
+        "update-pull-request.py",
         "create-pr-comment.py",
         "set-pr-thread-status.py",
         "_pr_threads.py",
@@ -138,6 +231,7 @@ def main() -> None:
     passed("required local scripts exist")
 
     check_dry_run_goldens()
+    check_pull_request_update()
     expect_fail_with(run_script("ensure-env.py"), "MISSING_AUTH", "missing PAT accepted")
     expect_ok(run_script("ensure-env.py", env={**NO_PAT_ENV, "AZURE_DEVOPS_PAT": "dummy"}), "PAT rejected")
     explicit_url = "https://dev.azure.com/org/My%20Project/_git/repo%20one/pullrequest/123"
@@ -326,7 +420,37 @@ def main() -> None:
         related_work = normalized_json["related_work"]
         if len(related_work) != 1 or related_work[0]["rel"] != "System.LinkTypes.Related":
             fail("work-item related work must exclude other relation types")
+        if normalized_json["links"] != [{
+            "rel": "System.LinkTypes.Hierarchy-Forward",
+            "url": "https://dev.azure.com/example-org/example-project/_apis/wit/workItems/6789",
+            "attributes": {"name": "Child"},
+        }]:
+            fail("work-item links must keep every relation outside related work")
+        if normalized_json["custom_fields"] != {}:
+            fail("work item without custom fields must report none")
         passed("work item normalization keeps numeric id and strips HTML")
+
+        custom = {"id": 7, "fields": {
+            "System.WorkItemType": "User Story", "System.Title": "Export", "System.Description": "Admins can export.",
+            "Custom.Akzeptanzkriterien": "<div>Agents get a 403</div>", "Custom.5f0c": "Under 5 seconds",
+            "Custom.AcceptanceCriteria": "Same text", "Microsoft.VSTS.Common.AcceptanceCriteria": "Same text",
+            "WEF_1_Kanban.Column": "Doing", "Custom.Empty": " ", "Custom.Points": 3, "Custom.Owner": {"displayName": "A"}}}
+        result = run_script("normalize-work-item.py", stdin_text=json.dumps(custom))
+        expect_ok(result, "custom fields")
+        if json.loads(result.stdout)["custom_fields"] != {
+                "Custom.Akzeptanzkriterien": "Agents get a 403", "Custom.5f0c": "Under 5 seconds"}:
+            fail(f"custom text fields were lost or duplicated: {result.stdout}")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as handle:
+            json.dump({**json.loads(result.stdout), "acceptance_criteria": ""}, handle)
+        try:
+            result = run_script("emit-handoff.py", "--organization", "org", "--project", "project",
+                                "--work-item-id", "7", "--work-item-file", handle.name)
+        finally:
+            os.unlink(handle.name)
+        expect_ok(result, "handoff with custom fields")
+        if json.loads(result.stdout)["normalization"]["warnings"] != ["acceptance criteria missing; check work_item.custom_fields"]:
+            fail("empty criteria field must point to the custom fields")
+        passed("work item normalization keeps text from custom fields")
 
         repro = "Microsoft.VSTS.TCM.ReproSteps"
         name = "CustomerNotificationService.SendOrderConfirmation"
@@ -480,6 +604,25 @@ def main() -> None:
         if pr_plan_json["body"]["sourceRefName"] != "refs/heads/feature/demo":
             fail("pull-request dry-run did not normalize source branch")
         passed("create-pull-request dry-run produces deterministic action plan")
+        sized = ["--organization", "o", "--project", "p", "--repository-id", "r", "--source-branch", "a",
+                 "--target-branch", "b", "--title", "t", "--description"]
+        expect_ok(run_script("create-pull-request.py", *sized, "x" * 4000), "longest allowed PR description")
+        expect_fail_with(run_script("create-pull-request.py", *sized, "x" * 3999 + "\U0001F600"),
+                         "has 4001 characters", "PR description over the limit passed the preview")
+        passed("PR preview enforces the description limit")
+        with tempfile.TemporaryDirectory() as folder:
+            text = Path(folder) / "body.md"
+            text.write_text("Runs `echo no` and $(echo no)\n\n\"Größe\" isn't $HOME\n", encoding="utf-8")
+            result = run_script("create-pull-request.py", *sized[:-1], "--description-file", str(text))
+            expect_ok(result, "PR description from a file")
+            if json.loads(result.stdout)["body"]["description"] != "Runs `echo no` and $(echo no)\n\n\"Größe\" isn't $HOME":
+                fail("PR description file was changed")
+            text.write_text("x" * 4001, encoding="utf-8")
+            expect_fail_with(run_script("create-pull-request.py", *sized[:-1], "--description-file", str(text)),
+                             "has 4001 characters", "PR description file over the limit passed the preview")
+            expect_fail_with(run_script("create-pull-request.py", *sized[:-1], "--description-file", folder),
+                             "can't be read", "unreadable PR description file")
+        passed("PR preview reads the description from a file unchanged")
 
         wi_comment_plan = run_script(
             "create-work-item-comment.py",
@@ -760,9 +903,26 @@ def main() -> None:
                 fail("ambiguous POST transport failure unexpectedly succeeded")
             if opener.calls - post_before != 1:
                 fail("ambiguous POST transport failure was replayed")
+            class _Rejecting:
+                def __init__(self, status, body): self.status, self.body = status, body
+                def open(self, request, timeout):
+                    raise urllib.error.HTTPError(request.full_url, self.status, "test", {}, io.BytesIO(self.body))
+            for status, body, wanted, unwanted in (
+                    (400, b'{"message": "Description too\\n long: Bearer abc.def"}', "(HTTP 400). Description too long: Bearer [REDACTED]", "unknown"),
+                    (409, b"<html>", "The server gave no readable reason.", "unknown"),
+                    (500, b'{"message": "late failure"}', "Outcome is unknown", "Nothing was written")):
+                ado_lib._HTTP_OPENER = _Rejecting(status, body)
+                captured = io.StringIO()
+                try:
+                    with contextlib.redirect_stderr(captured):
+                        ado_lib.http_write_json("POST", "application/json", "https://dev.azure.com/org/project/_apis/test", b"{}", label="test")
+                except SystemExit:
+                    pass
+                if wanted not in captured.getvalue() or unwanted in captured.getvalue():
+                    fail(f"HTTP {status} write failure was reported wrongly: {captured.getvalue()}")
         finally:
             ado_lib._HTTP_OPENER, ado_lib.require_pat, ado_lib.time.sleep = old_opener, old_pat, old_sleep
-        passed("mocked GET retry and non-replayed ambiguous POST transport paths")
+        passed("mocked GET retry, rejected writes and non-replayed ambiguous POST transport paths")
         os.environ["AZURE_DEVOPS_PAT"] = "test-current-pat"
         redacted = ado_lib.redact_value({"title": "test-current-pat", "nested": ["Bearer abc.def"]})
         if redacted["title"] != "[REDACTED]" or "[REDACTED]" not in redacted["nested"][0]:

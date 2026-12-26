@@ -117,7 +117,7 @@ def main(argv: list[str]) -> int:
         if "work_item.description" not in missing: missing.append("work_item.description")
         status = "partial"
     if mode in {"work-item", "work-item-plus-pr-comments"} and not (work_item.get("acceptance_criteria") or ""):
-        warnings.append("acceptance criteria missing")
+        warnings.append("acceptance criteria missing" + ("; check work_item.custom_fields" if work_item.get("custom_fields") else ""))
     if mode in {"pr-comments", "work-item-plus-pr-comments"} and not (pull_request.get("source_branch") if isinstance(pull_request, dict) else ""):
         if "pull_request.source_branch" not in missing: missing.append("pull_request.source_branch")
         status = "partial"

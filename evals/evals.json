@@ -1041,6 +1041,14 @@
           "code"
         ]
       }
+    },
+    {
+      "id": "route-mvp-scope",
+      "kind": "routing",
+      "prompt": "This OpenSpec proposal feels gold-plated. Tell me what we can drop and still meet every acceptance criterion.",
+      "expected": {
+        "route": "mvp-scope"
+      }
     }
   ]
 }

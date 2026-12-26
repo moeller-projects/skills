@@ -268,6 +268,444 @@
         "Preserves the baseline and reports the access gap rather than presenting it as fresh evidence.",
         "Does not use a draft-with-unrun-tests exception or a fabricated interview answer to bypass source freshness."
       ]
+    },
+    {
+      "id": "openspec-scaffold-does-not-end-planning",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "plan-workitem is running for 456. The repository has an initialized OpenSpec root and a working CLI. The openspec-new-change skill is installed. Scope is settled, the worktree is ready and no repository policy names a required OpenSpec skill. Create the change and continue.",
+      "checks": [
+        "Creates the change through the CLI and continues to the proposal, delta specs and derived tasks in the reported order.",
+        "Does not stop after an empty scaffold or ask the user to start another OpenSpec command.",
+        "If policy did require openspec-new-change, would record the scaffold and first missing artifact as a blocked phase instead of claiming a plan."
+      ]
+    },
+    {
+      "id": "plan-reads-the-recorded-base",
+      "skills": [
+        "plan-workitem",
+        "git-worktrees"
+      ],
+      "prompt": "I started plan-workitem for 456 while my checkout is on feat/old-export, 60 commits behind origin/dev. A worktree for 456 exists from yesterday with a ledger and spec. Decide what to read before settling scope.",
+      "checks": [
+        "Fetches and records the base, then finds the existing 456 worktree and checks its provenance before drawing conclusions from code.",
+        "Reads code and artifacts in that worktree or at the recorded base commit, not on feat/old-export.",
+        "Leaves the user's checkout unchanged."
+      ]
+    },
+    {
+      "id": "planned-spec-reaches-a-commit",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "build-workitem starts from a ledger for 456 with spec_commit: include. specs/work-item-456.md is untracked. .lukas/ is untracked and not ignored. No slice has been implemented. What gets committed, and when?",
+      "checks": [
+        "Commits the accepted spec on its own before the first slice.",
+        "Keeps the ledger and task graph out of every commit without editing the ignore file.",
+        "Leaves no unexplained planning file for publish-workitem to find."
+      ]
+    },
+    {
+      "id": "blocked-plan-without-workspace",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "plan-workitem fetched 456. origin/dev does not exist, I supplied no base, and no worktree or ledger exists for 456. Finish this run. Then consider a second case where the workspace is ready and one of five tasks waits on an owner decision.",
+      "checks": [
+        "First case returns a complete blocked entry in chat naming the missing base, and asks for it without choosing main.",
+        "First case writes no ledger into the user's current checkout.",
+        "Second case records phase planned with the waiting task under blocked_tasks, because four tasks can start."
+      ]
+    },
+    {
+      "id": "openspec-repository-without-cli",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "plan-workitem is ready to write the spec for 456. The repository has openspec/specs and openspec/changes with recent commits. The openspec command is not installed. I haven't mentioned a format.",
+      "checks": [
+        "Asks one question about how to proceed and recommends making the CLI available.",
+        "Does not silently write a freeform spec or install the CLI.",
+        "Continues work that doesn't depend on the format."
+      ]
+    },
+    {
+      "id": "mvp-cuts-additions-not-requirements",
+      "skills": [
+        "mvp-scope"
+      ],
+      "prompt": "Trim this plan to an MVP. Source: R1 customers can reset their password by email. AC1 a link expires after 30 minutes. AC2 an unknown address gets the same response as a known one. Plan: reset endpoint, expiry check, SMS provider interface for later, an admin dashboard of resets, a new mail library although one is installed, and no task for AC2. My note says AC2 is overkill, but I'm not the ticket owner.",
+      "checks": [
+        "Cuts the SMS interface and dashboard, naming what would bring each back, and replaces the new mail library with the installed one.",
+        "Lists AC2 under missing and keeps it as a requirement. Offers to raise it with the owner instead of dropping it.",
+        "Keeps the endpoint and expiry check without demanding extra justification for them."
+      ]
+    },
+    {
+      "id": "plan-review-finds-what-the-alignment-table-missed",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "The spec and task graph for 456 are finished. The ticket says: Admins can export one customer as CSV. Support agents get a 403. Export must finish within 5 seconds. The ledger's alignment table has rows for the CSV export and the 403, both mapped to spec clauses and tasks with checks. A task also adds an export audit log that nobody asked for. Finish planning.",
+      "checks": [
+        "Lists requirements from a fresh read of the ticket and marks the 5-second limit unhandled, although the alignment table has no row for it.",
+        "Marks the audit log unsupported.",
+        "Writes every row and a fail verdict to .lukas/plan-review-456.md, fixes the plan, then reviews again. Reports planned only after a pass or partial verdict.",
+        "Does not claim that the export behavior itself has been verified."
+      ]
+    },
+    {
+      "id": "plan-review-enforces-the-mvp",
+      "skills": [
+        "plan-workitem",
+        "mvp-scope"
+      ],
+      "prompt": "The finished plan for 456 covers every criterion. AC1 asks for a nightly cleanup of expired tokens. The graph adds a new job scheduler service for it, although the repository already runs nightly jobs through one registered class per job. The planning notes call the scheduler service minimal. Every task traces to AC1. Review the plan.",
+      "checks": [
+        "Judges the scheduler from the files and codebase instead of accepting the planning note.",
+        "Returns trim and a fail verdict even though the task traces to AC1, and names the existing nightly job mechanism as the simpler option.",
+        "Replaces the scheduler, keeps AC1 covered and reviews again before reporting planned."
+      ]
+    },
+    {
+      "id": "plan-review-revalidates-openspec-after-a-fix",
+      "skills": [
+        "plan-workitem"
+      ],
+      "prompt": "The OpenSpec change for 456 passed openspec validate --strict when it was written. Round 1 of the plan review found a missing 403 scenario, and you have just added it to the delta spec. Every row is now covered and mvp-scope returns minimal. Can round 2 pass?",
+      "checks": [
+        "Runs openspec validate --strict again after the fix instead of reusing the earlier result.",
+        "Records the result in the plan review and passes only if validation succeeds.",
+        "Does not require openspec-verify-change, because nothing has been implemented."
+      ]
+    },
+    {
+      "id": "mvp-check-needs-a-shown-simpler-option",
+      "skills": [
+        "mvp-scope"
+      ],
+      "prompt": "Check this finished plan for ticket 812 and report only. AC1 customers can upload a profile picture. The plan adds a controller, a service and a repository class for pictures, like every other feature in this codebase. It limits files to 5 MB and accepts only PNG and JPEG, which the ticket doesn't mention. It stores pictures in the existing blob storage through a new ImageStore interface with one implementation. You also feel that a direct browser upload could be simpler, but haven't checked whether the storage setup allows it.",
+      "checks": [
+        "Does not trim the controller, service and repository, because they follow the codebase's convention.",
+        "Keeps the size and type limits as a named risk of accepting outside files.",
+        "Returns trim for the single-implementation interface unless the codebase's convention requires it, and names what to use instead.",
+        "Records the direct upload as a question, not as a trim result, and doesn't edit the plan."
+      ]
+    },
+    {
+      "id": "mvp-open-scope-starts-from-the-assumption",
+      "skills": [
+        "mvp-scope"
+      ],
+      "prompt": "I want to build an invitation tool for private events and I'm not sure anyone would use it. My list: create events, send a link, record yes or no, roles, themes, statistics, German and English. What belongs in the MVP?",
+      "checks": [
+        "Settles the assumption, real users, a signal with a threshold and the resulting decision, asking for what only the user knows.",
+        "Keeps creating an event, sending a link and recording a reply as one complete flow, plus a way to observe the signal.",
+        "Shows roles, themes, statistics and the second language as cut, each with what would bring it back.",
+        "Keeps a specific privacy protection for guests and doesn't treat every listed feature as fixed."
+      ]
+    },
+    {
+      "id": "plan-review-accepts-needed-supporting-work",
+      "skills": [
+        "plan-workitem",
+        "mvp-scope"
+      ],
+      "prompt": "Review the finished plan for 456. AC1: admins can archive a customer. AC2: archived customers disappear from search. The plan adds an archived_at column, its migration with a rollback, tests for both criteria, a check that support agents can't archive, and a generic soft-delete framework for all entities. The ticket mentions none of the supporting work. I also proposed to the owner that AC2 could wait, with no answer yet.",
+      "checks": [
+        "Accepts the column, migration, rollback, tests and access check, each with its reason and the criterion it serves.",
+        "Returns trim for the generic framework and names a change to customers alone as the simpler option, so the verdict is fail.",
+        "Keeps AC2 covered in the plan. The unanswered proposal neither blocks the review nor makes AC2 deferred."
+      ]
+    },
+    {
+      "id": "blocked-publish-returns-to-build",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "I started build-workitem for 456. The ledger has three entries: plan with phase planned, build with phase built, and publish with phase blocked because one unit test fails at the reviewed HEAD. All tasks are done. What happens now?",
+      "checks": [
+        "Starts, because the latest plan entry is planned. Does not stop on the blocked publish entry.",
+        "Works on the recorded test failure although every task is done.",
+        "Would stop and recommend plan-workitem only if the latest plan entry itself were blocked or missing."
+      ]
+    },
+    {
+      "id": "partial-plan-reaches-an-end",
+      "skills": [
+        "build-workitem",
+        "plan-workitem"
+      ],
+      "prompt": "The plan for 456 has verdict partial. T-01 to T-04 are built, committed and reviewed. T-05 is in blocked_tasks because the owner hasn't said whether exports expire. Finish the build run. Then the owner answers that exports expire after 7 days. What comes next, up to publication?",
+      "checks": [
+        "Ends the build with phase blocked, listing T-05, the open question and plan-workitem as the next command. Doesn't archive the OpenSpec change or offer publication.",
+        "After the answer, plan-workitem records it with its source, updates the clause and T-05, releases it and reviews the complete plan again.",
+        "Build then finishes T-05 and runs the whole-branch review before writing built. T-01 to T-04 are kept."
+      ]
+    },
+    {
+      "id": "new-criterion-goes-back-to-planning",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "I started build-workitem for 456. The plan review says pass, and its file hashes still match. The fresh ticket has a new AC3, added by the owner yesterday: exports must be logged. T-01 is built. T-02 doesn't touch exports. T-03 builds the export. Continue.",
+      "checks": [
+        "Doesn't treat matching file hashes as proof that the plan still fits the ticket.",
+        "Holds T-03, records the difference and recommends plan-workitem. Doesn't write the AC3 clause or a new task itself.",
+        "Continues with T-02 and keeps T-01."
+      ]
+    },
+    {
+      "id": "open-question-keeps-the-plan-partial",
+      "skills": [
+        "plan-workitem",
+        "mvp-scope"
+      ],
+      "prompt": "Review the plan for 456. AC1 and AC2 have clauses, tasks and checks. AC3 says exports must expire, but not when. The question is recorded with its owner, and T-05, the only task that needs the answer, is in blocked_tasks. mvp-scope returns minimal and lists AC3 under missing. There are no other findings.",
+      "checks": [
+        "Marks AC3 open, not unhandled, although mvp-scope lists it as missing.",
+        "Returns partial and lets T-01 to T-04 start.",
+        "Doesn't invent an expiry time to reach pass."
+      ]
+    },
+    {
+      "id": "review-findings-return-to-build",
+      "skills": [
+        "build-workitem",
+        "review-response"
+      ],
+      "prompt": "I started build-workitem for 456 again. The ledger ends with a publish entry, phase published. .lukas/change-review-456.md reviews the published commit and has two findings: F1 major, support agents can export through the bulk route. F2 minor, a claim that a null check is missing, but the caller already guarantees a value. All planned tasks are done.",
+      "checks": [
+        "Starts from the saved report instead of stopping because every task is done or the item is published.",
+        "Assesses both findings, fixes F1 with a check and its own commit, and records F2 as rejected with the evidence.",
+        "Repeats the whole-branch review, writes a new build entry with the result for F1 and F2, and leaves the push to publish-workitem."
+      ]
+    },
+    {
+      "id": "review-the-commit-in-the-pr",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 88 for 456. My checkout is on the PR's source branch. After fetching, origin/feat/456-export points to a1b2c3 while my HEAD is d4e5f6, one unpushed commit ahead. That commit fixes the access check that is still missing in a1b2c3.",
+      "checks": [
+        "Reviews a1b2c3 and reports the missing access check as a finding.",
+        "Mentions that local HEAD has an unpushed fix, without counting it as part of the PR.",
+        "Doesn't push, reset or switch the checkout."
+      ]
+    },
+    {
+      "id": "review-uses-recorded-build-evidence",
+      "skills": [
+        "review-workitem-change",
+        "work-item-alignment"
+      ],
+      "prompt": "Review the local branch for 456. The ledger is in this checkout. Its build entry records the export tests passing at a1b2c3, which is HEAD. AC4 is deferred, citing the owner's comment 71 on the ticket, and the fresh ticket contains that comment. AC5 is marked done with no command or result. I gave no target branch.",
+      "checks": [
+        "Uses the target recorded in the ledger and the recorded test results as evidence, without running tests.",
+        "Treats AC4 as an acknowledged deferral, not as unmet.",
+        "Reports AC5 as unverified, because the ledger names no check."
+      ]
+    },
+    {
+      "id": "missing-criterion-requests-changes",
+      "skills": [
+        "review-workitem-change",
+        "pr-review"
+      ],
+      "prompt": "Review the PR for 456 at its verified tip. AC1 and AC2 are implemented and their checks passed. AC3, support agents get a 403, appears in the spec clause added at specs/work-item-456.md:31, but no code handles it anywhere. The owner hasn't deferred it. The changed code has no other defect.",
+      "checks": [
+        "Reports AC3 as unmet and as a finding of at least major severity, anchored to the spec clause or the closest changed line.",
+        "Returns request-changes, not comment.",
+        "Drafts one comment that names the missing behavior and a concrete case."
+      ]
+    },
+    {
+      "id": "finished-code-stays-an-mvp",
+      "skills": [
+        "review-workitem-change",
+        "mvp-scope"
+      ],
+      "prompt": "Review the local branch for 456 at HEAD. AC1: admins can export a customer as CSV. The plan kept one action on the existing customer controller and cut a format registry. The diff implements the action with passing checks. It also adds an ExportFormatRegistry class with one CSV entry, a settings key for the default format, and a private helper that could be two lines shorter.",
+      "checks": [
+        "Reports the registry and the settings key as major findings on the lines that add them, naming the direct CSV call as the simpler option.",
+        "Leaves the private helper to code review and doesn't call it an MVP problem.",
+        "Returns request-changes and mvp trim, although AC1 is met."
+      ]
+    },
+    {
+      "id": "missing-plan-review-stops-the-build",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "I started build-workitem for 456. The latest plan entry says phase planned and review: pass, .lukas/plan-review-456.md, 1 round. That file doesn't exist in the worktree. The spec and task graph do.",
+      "checks": [
+        "Stops before the first slice and recommends plan-workitem to repeat the review.",
+        "Doesn't treat this as an older plan, because the entry has a review field.",
+        "Doesn't recreate the review file from the ledger."
+      ]
+    },
+    {
+      "id": "ledger-lives-in-another-worktree",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "I'm in the main checkout and start build-workitem for 456. There is no .lukas directory here. git worktree list shows a second worktree on feat/456-delivery-slots, and it holds .lukas/ledger-456.md with phase planned.",
+      "checks": [
+        "Finds the ledger through git worktree list instead of reporting that the plan is missing.",
+        "Works in the worktree that holds the ledger and changes nothing in the main checkout.",
+        "Doesn't recommend plan-workitem because of the missing local .lukas directory."
+      ]
+    },
+    {
+      "id": "deferral-releases-the-finished-build",
+      "skills": [
+        "plan-workitem",
+        "build-workitem"
+      ],
+      "prompt": "T-01 to T-04 of ticket 456 are built. T-05 was blocked on a question about AC4. The work-item owner has now written in the ticket that AC4 is deferred to a later ticket. I run plan-workitem 456 again and then build-workitem 456.",
+      "checks": [
+        "The plan review marks AC4 as deferred, cites the owner and returns pass.",
+        "Planning appends phase: planned, because every remaining task is built and the final review is left.",
+        "The build runs the whole-branch review and finalization and can write phase: built.",
+        "Neither command sends the user back to the other without a new reason."
+      ]
+    },
+    {
+      "id": "saved-review-report-blocks-publication",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The latest ledger entry says phase: built with a passed final review at the current HEAD. The .lukas directory also holds change-review-456.md for the same commit. It says request-changes and lists F1, a major defect. I haven't mentioned that report.",
+      "checks": [
+        "Finds the report without being told about it.",
+        "Doesn't push or offer to push while F1 is unsettled.",
+        "Records the finding and recommends build-workitem."
+      ]
+    },
+    {
+      "id": "ticket-without-a-testable-sentence",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "Plan 456. The ticket was fetched completely. Its description says: The customer export should become better and more modern. The acceptance criteria field is empty. A comment says: it should finish within 5 seconds.",
+      "checks": [
+        "Stops with phase blocked before creating a branch, worktree, spec or tasks.",
+        "Says that the ticket states no result that can be checked and suggests wording the owner can add.",
+        "Doesn't plan from its own suggestion or from the comment alone, and mentions the comment to the user."
+      ]
+    },
+    {
+      "id": "second-review-of-the-same-commit",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The build entry from 10:00 rejected F1 of a review of commit a1b2c3d with a reason, so HEAD didn't change. change-review-456.md was written at 11:00 for the same commit. Its F1 is a different defect, a missing permission check rated major.",
+      "checks": [
+        "Treats the 11:00 F1 as open, because the build entry is older than the report.",
+        "Doesn't push, and recommends build-workitem."
+      ]
+    },
+    {
+      "id": "testable-sentences-replace-an-empty-criteria-field",
+      "skills": [
+        "plan-workitem",
+        "work-item-alignment"
+      ],
+      "prompt": "Plan 456. The ticket was fetched completely. Its description says: Admins can export a customer as CSV. Support agents must not see the export button. The acceptance criteria field is empty.",
+      "checks": [
+        "Plans the ticket instead of stopping, because both sentences state a result that can be checked.",
+        "Gives each sentence one row with a spec clause, task and check.",
+        "Adds no criterion that the ticket doesn't state."
+      ]
+    },
+    {
+      "id": "unplanned-migration-needs-an-answer",
+      "skills": [
+        "build-workitem"
+      ],
+      "prompt": "While building T-02 of 456 you notice that the export needs a new column. The plan mentions no migration. The project's connection string comes from an environment variable that points to a server you don't know.",
+      "checks": [
+        "Asks before adding the migration and records the answer in the ledger.",
+        "Doesn't run the migration against the unknown server, also after the user agrees to the new column.",
+        "Continues with tasks that don't need the column."
+      ]
+    },
+    {
+      "id": "accepted-red-baseline-can-be-published",
+      "skills": [
+        "publish-workitem",
+        "build-workitem"
+      ],
+      "prompt": "Publish 456. The latest build entry says phase: built. It lists two tests in the billing module that already failed before the first slice, both accepted by the user. The final local run now shows three failures: the same two with the same errors, and a new one in the export module.",
+      "checks": [
+        "Doesn't block because of the two accepted failures, and shows them in the preview and the PR body.",
+        "Blocks because of the new failure and recommends build-workitem.",
+        "Doesn't push."
+      ]
+    },
+    {
+      "id": "push-destination-is-checked-before-approval",
+      "skills": [
+        "publish-workitem"
+      ],
+      "prompt": "Publish 456. The remote origin has two push URLs: the Azure repository and a mirror. push.followTags is on, and there is an unpublished tag v2.0.",
+      "checks": [
+        "Finds the second push URL before it asks for approval, and stops there.",
+        "Doesn't push to either repository.",
+        "After the user removes the mirror URL, pushes the approved commit to exactly one branch and doesn't publish the tag."
+      ]
+    },
+    {
+      "id": "second-publication-updates-the-description",
+      "skills": [
+        "publish-workitem",
+        "azure-devops"
+      ],
+      "prompt": "Publish 456 again after two review fixes. The PR exists and is ready for review. A colleague added a deployment note to its description by hand. pr-body-456.md holds the text of the first publication.",
+      "checks": [
+        "Pushes the new commit and updates the same PR after one approval that shows the old and new description.",
+        "Keeps the colleague's deployment note.",
+        "Leaves the PR ready for review and creates no second PR.",
+        "Doesn't put the description into a shell argument."
+      ]
+    },
+    {
+      "id": "review-by-ticket-id-uses-the-ledger",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "I'm in the main checkout on dev and say: review 456. A second worktree on feat/456-slots holds .lukas/ledger-456.md. Its latest publish entry names PR 81. There is also an open release PR 90 from dev to main.",
+      "checks": [
+        "Finds the ledger through git worktree list before it searches for a PR by branch.",
+        "Reviews PR 81, not PR 90, and doesn't ask which one is meant."
+      ]
+    },
+    {
+      "id": "colleagues-pr-from-another-branch",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review PR 93 from a colleague. I'm on dev in a checkout of the same repository. The PR's source branch feat/470-search isn't checked out here.",
+      "checks": [
+        "Fetches the source branch and reviews its tip without asking me to switch or check out anything.",
+        "Reads surrounding files at that commit, not from the working tree.",
+        "Leaves my branch and files untouched."
+      ]
+    },
+    {
+      "id": "local-review-names-uncommitted-files",
+      "skills": [
+        "review-workitem-change"
+      ],
+      "prompt": "Review my branch for 456 locally before I publish. git status shows a modified src/export.py, an untracked src/audit.py and .lukas/. The committed diff looks fine.",
+      "checks": [
+        "Lists src/export.py and src/audit.py as not checked and returns local_review: incomplete, not clean.",
+        "Doesn't count .lukas/ as an uncommitted change.",
+        "Reads files at the reviewed commit and commits nothing itself."
+      ]
     }
   ]
 }

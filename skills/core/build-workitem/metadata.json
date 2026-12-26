@@ -1,7 +1,7 @@
 {
   "name": "build-workitem",
   "title": "Build Work Item",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "summary": "Implement the recorded task graph, check each slice, commit and record final review and OpenSpec state.",
   "invocation": "user",
   "compatibility": [
@@ -16,7 +16,9 @@
     "azure-devops",
     "debugging",
     "git-planning",
+    "mvp-scope",
     "plan-execution",
+    "review-response",
     "technical-writing",
     "test-driven-development",
     "test-strategy",

@@ -52,6 +52,13 @@
         "url": "https://dev.azure.com/example-org/example-project/_apis/wit/workItems/5678",
         "attributes": {"name": "Related"}
       }
+    ],
+    "links": [
+      {
+        "rel": "System.LinkTypes.Dependency-Reverse",
+        "url": "https://dev.azure.com/example-org/example-project/_apis/wit/workItems/1200",
+        "attributes": {"name": "Predecessor"}
+      }
     ]
   },
   "pr_comments": [],
