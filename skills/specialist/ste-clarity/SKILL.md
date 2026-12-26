@@ -151,6 +151,10 @@ formats (labels, captions, narration) follows the same STE rules and guard
 rails. Do not build HTML or video unless asked; offering it in one line is
 allowed.
 
+## Tests
+
+- `tests/run-validation.py` — run when changing `scripts/ste_lint.py` or the fixture. CI runs it too.
+
 ## Boundaries
 
 - Not for creative, marketing, or persuasive copy — STE is deliberately flat

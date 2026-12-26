@@ -6,8 +6,8 @@ This file violates the linter rules on purpose. Run:
 python3 scripts/ste_lint.py examples/linter-fixture.md
 ```
 
-Expected: findings for semicolon, phrasal-verb, marketing-adjective,
-nominalization, complex-preposition, long-sentence, synonym-rotation, and
+Expected: findings for semicolon, phrasal-verb, formal-synonym,
+marketing-adjective, nominalization, complex-preposition, long-sentence, synonym-rotation, and
 dangling-conjunction, plus advisory findings for passive-voice and
 present-perfect. The fenced code block below must produce no findings.
 
