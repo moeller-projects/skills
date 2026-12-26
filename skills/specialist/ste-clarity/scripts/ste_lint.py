@@ -23,6 +23,7 @@ Exit 2 on a usage error (unknown flag, bad value, unknown rule, unreadable file)
 import argparse
 import bisect
 import contextlib
+import html.entities
 import io
 import json
 import os
@@ -82,7 +83,10 @@ SYNONYM_GROUPS = [
 
 MAX_WORDS = 25  # descriptions cap; instructions cap is 20 but undetectable without context
 
-CODE_FENCE = re.compile(r"^(```|~~~)")
+CODE_FENCE = re.compile(r"^(`{3,}|~{3,})(.*)$")
+URL = re.compile(r"https?://[^\s<>]*[^\s<>.,;:!?)\]}'\"*_]", re.I)
+HTML_ENTITY = re.compile(r"&(?:#[0-9]{1,7}|#x[0-9a-f]{1,6}|[a-z][a-z0-9]{1,31});", re.I)
+NESTED_LIST_ITEM = re.compile(r"^( *)([-*+]|[0-9]+[.)])( +)(?=\S)")
 INLINE_CODE = re.compile(r"`[^`]*`")
 LIST_ITEM_START = re.compile(
     r"^(?P<indent> {0,3})(?P<marker>[-*+]|[0-9]+[.)])(?P<gap> +)(?P<body>.*)$"
@@ -112,6 +116,71 @@ def _word_re(base):
 def _mask_inline_code(text):
     """Blank code spans with equal-length spaces so columns stay true."""
     return INLINE_CODE.sub(lambda match: " " * len(match.group(0)), text)
+
+
+def _mask_markup(text):
+    """Replace URLs and HTML entities with letters of the same length.
+
+    Their semicolons and words are not prose. Letters keep the word count.
+    """
+    def entity(match):
+        name = match.group(0)
+        known = name[1] == "#" or name[1:] in html.entities.html5
+        return "x" * len(name) if known else name
+
+    text = URL.sub(lambda match: "x" * len(match.group(0)), text)
+    return HTML_ENTITY.sub(entity, text)
+
+
+def _code_lines(lines):
+    """Return the indexes of fenced and indented code lines, fences included.
+
+    A fence closes only with the same character and at least the same length, so
+    a four-backtick fence can hold a three-backtick example. Four spaces of
+    indentation mean code only outside a paragraph, and in a list item they count
+    from the text of the item.
+    """
+    code = set()
+    fence = None  # (character, length, inside a blockquote)
+    items = []  # text column of each open list item
+    paragraph = quoted = False
+    for index, raw_line in enumerate(lines):
+        quote = BLOCKQUOTE_PREFIX.match(raw_line)
+        content = (raw_line[quote.end():] if quote else raw_line).expandtabs(4)
+        stripped = content.strip()
+        if bool(quote) != quoted:
+            quoted = bool(quote)
+            items, paragraph = [], False
+            if fence and fence[2] and not quoted:
+                fence = None
+        marker = CODE_FENCE.match(stripped)
+        if fence:
+            code.add(index)
+            if (marker and marker.group(1)[0] == fence[0]
+                    and len(marker.group(1)) >= fence[1] and not marker.group(2).strip()):
+                fence = None
+            continue
+        if marker and not (marker.group(1)[0] == "`" and "`" in marker.group(2)):
+            fence = (marker.group(1)[0], len(marker.group(1)), quoted)
+            code.add(index)
+            paragraph = False
+            continue
+        if not stripped:
+            paragraph = False
+            continue
+        indent = _leading_spaces(content)
+        item = NESTED_LIST_ITEM.match(content)
+        if item or not paragraph:
+            while items and indent < items[-1]:
+                items.pop()
+        if not paragraph and indent >= (items[-1] if items else 0) + 4:
+            code.add(index)
+            continue
+        if item:
+            items.append(item.end() if len(item.group(3)) < 5 else item.end(2) + 1)
+        # a heading or a rule cannot be continued; prose and HTML lines can
+        paragraph = not re.match(r"#{1,6}(?:\s|$)|(?:[-*_=] *){3,}$", stripped)
+    return code
 
 
 def _sentence_starts(text):
@@ -240,19 +309,12 @@ def _markdown_table_cells(lines):
     return table_cells
 
 
-def _dangling_conjunction_findings(text, filename):
-    lines = text.splitlines()
+def _dangling_conjunction_findings(lines, code_lines, filename):
     findings = []
-    in_fence = False
     index = 0
     while index < len(lines):
         line = lines[index]
-        stripped = line.strip()
-        if CODE_FENCE.match(stripped):
-            in_fence = not in_fence
-            index += 1
-            continue
-        if in_fence:
+        if index in code_lines:
             index += 1
             continue
         start = LIST_ITEM_START.match(line)
@@ -265,16 +327,9 @@ def _dangling_conjunction_findings(text, filename):
                           + len(start.group("gap")))
         item_lines = [(index, start.group("body"))]
         next_index = index + 1
-        item_fence = False
         while next_index < len(lines):
             candidate = lines[next_index]
-            candidate_stripped = candidate.strip()
-            if CODE_FENCE.match(candidate_stripped):
-                # Fence delimiters are state markers, not meaningful item lines.
-                item_fence = not item_fence
-                next_index += 1
-                continue
-            if item_fence:
+            if next_index in code_lines:
                 next_index += 1
                 continue
             if not _is_list_continuation(candidate, content_indent):
@@ -324,8 +379,8 @@ def _dangling_conjunction_findings(text, filename):
 def lint(text, filename="<stdin>"):
     findings = []
     words_total = 0
-    in_fence = False
     lines = text.splitlines()
+    code_lines = _code_lines(lines)
     table_cells = _markdown_table_cells(lines)
     # first occurrence of each synonym-group member: (group_idx, base) -> (line, col, match)
     seen_synonyms = {}
@@ -338,11 +393,8 @@ def lint(text, filename="<stdin>"):
         block.clear()
 
     for lineno, raw_line in enumerate(lines, 1):
-        if CODE_FENCE.match(raw_line.strip()):
+        if lineno - 1 in code_lines:
             flush()
-            in_fence = not in_fence
-            continue
-        if in_fence:
             continue
         segments = table_cells.get(lineno - 1, [(raw_line, 0)])
         is_table = (lineno - 1) in table_cells
@@ -356,7 +408,7 @@ def lint(text, filename="<stdin>"):
             flush()
         in_quote = is_quote
         for segment, source_column in segments:
-            line = _mask_inline_code(segment)
+            line = _mask_markup(_mask_inline_code(segment))
             words_total += len(line.split())
             for rule_id, level, pattern, msg in RULES:
                 for m in pattern.finditer(line):
@@ -397,7 +449,7 @@ def lint(text, filename="<stdin>"):
                                  "rule": "synonym-rotation", "level": "advisory-free",
                                  "match": match,
                                  "message": f"'{base}' and '{first_base}' name the same action. Pick one and use it every time."})
-    findings.extend(_dangling_conjunction_findings(text, filename))
+    findings.extend(_dangling_conjunction_findings(lines, code_lines, filename))
     findings.sort(key=lambda f: (f["line"], f["col"]))
     return findings, words_total
 
@@ -468,6 +520,32 @@ def selftest():
     # code blocks skipped
     findings, _ = lint("```\nx = a; y = b\n```")
     assert findings == []
+    # a longer fence can hold a shorter one, and only its own kind closes it
+    for text in ("````md\n```sh\na; b\n```\nc; d\n````", "~~~\n```\na; b\n~~~",
+                 "```\na; b\n``` sh\nc; d\n```", "> ```\n> a; b\n> ```"):
+        findings, _ = lint(text)
+        assert findings == [], (text, findings)
+    for text in ("````\n```\n````\nThe text; here.", "> ```\n> a; b\nThe text; here.",
+                 "```inline``` code\nThe text; here."):
+        findings, _ = lint(text)
+        assert [f["rule"] for f in findings] == ["semicolon"], (text, findings)
+    # indented code is code, but wrapped and nested list text is prose
+    for text in ("    a; b", "Run this:\n\n    a; b\n\n    c; d", "# Title\n    a; b", "\ta; b",
+                 "- Item\n\n      a; b", "1. Item\n   - Nested\n\n         a; b"):
+        findings, _ = lint(text)
+        assert findings == [], (text, findings)
+    for text in ("Some text\n    wrapped; here.", "1.  Item\n\n    More; text.", "- Item\n\n    More; text.",
+                 "- Item\n    - Nested; item", "- Item\n\n  - Nested\n\n    More; text."):
+        findings, _ = lint(text)
+        assert [f["rule"] for f in findings] == ["semicolon"], (text, findings)
+    # semicolons in URLs and HTML entities are markup, the one after them is not
+    for text in ("See https://example.com/a;b=1?x=2;y=3 now.", "Use R&amp;D, &#8212; and &#x2014; here.",
+                 "Read [the page](https://example.com/seamless;v=1)."):
+        findings, _ = lint(text)
+        assert findings == [], (text, findings)
+    for text in ("See https://example.com/a; then stop.", "Ask AT&T; then stop.", "The R&amp;D team; then stop."):
+        findings, _ = lint(text)
+        assert [f["rule"] for f in findings] == ["semicolon"], (text, findings)
     # all supported list markers, case variants, and trailing whitespace
     findings, _ = lint(
         "- Confirm the target and\n"
