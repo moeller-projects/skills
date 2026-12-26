@@ -139,6 +139,7 @@ def _code_lines(lines):
     a four-backtick fence can hold a three-backtick example. Four spaces of
     indentation mean code only outside a paragraph, and in a list item they count
     from the text of the item. Backticks that far in never open or close a fence.
+    A fence without an end stops with its list item or blockquote.
     """
     code = set()
     fence = None  # (character, length, inside a blockquote, text column of its list item)
@@ -156,6 +157,8 @@ def _code_lines(lines):
         indent = _leading_spaces(content)
         item = NESTED_LIST_ITEM.match(content)
         marker = CODE_FENCE.match(stripped)
+        if fence and stripped and indent < fence[3]:
+            fence = None  # the line is outside the list item that holds the fence
         if fence:
             code.add(index)
             if (marker and indent < fence[3] + 4 and marker.group(1)[0] == fence[0]
@@ -539,6 +542,11 @@ def selftest():
         findings, _ = lint(text)
         assert [(f["rule"], f["match"]) for f in findings] == [("semicolon", ";")], (text, findings)
         assert "text; here" in text.splitlines()[findings[0]["line"] - 1], (text, findings)
+    # an unclosed fence ends with its list item, and blank lines don't end the item
+    for text in ("- ```\n  a; b\n\nThe text; here.", "1. Item\n   ```\n   a; b\n\n   c; d\nThe text; here.",
+                 "- ```\n  a; b\n- The text; here.", "- Item\n  - ```\n    a; b\n  The text; here."):
+        findings, _ = lint(text)
+        assert [(f["rule"], f["line"]) for f in findings] == [("semicolon", len(text.splitlines()))], (text, findings)
     findings, _ = lint("```\na; b\n    ```\nc; d\n```")
     assert findings == [], findings
     # indented code is code, but wrapped and nested list text is prose
