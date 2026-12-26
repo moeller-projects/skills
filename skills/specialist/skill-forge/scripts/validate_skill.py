@@ -40,7 +40,7 @@ ALLOWED_FIELDS = {
     "compatibility",
 }
 
-RESOURCE_DIRS = ("references", "reference", "scripts", "assets", "rules", "tests", "evals")
+RESOURCE_DIRS = ("references", "reference", "scripts", "assets", "examples", "rules", "tests", "evals")
 
 # Files that add clutter without helping the agent at runtime.
 FORBIDDEN_FILES = {

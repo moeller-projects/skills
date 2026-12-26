@@ -109,10 +109,10 @@ class ForgeValidationTests(unittest.TestCase):
             validator.parse_frontmatter("---\ndescription: Plan coverage: select levels\n---\n")
 
     def test_valid_manifest_and_conditional_resources(self):
-        for folder in ("rules", "tests", "evals"):
+        for folder in ("rules", "tests", "evals", "examples"):
             (self.skill / folder).mkdir()
             (self.skill / folder / "resource.txt").write_text("resource", encoding="utf-8")
-        self.save("\n".join(f"- `{folder}/resource.txt` — read when checking {folder}." for folder in ("rules", "tests", "evals")))
+        self.save("\n".join(f"- `{folder}/resource.txt` — read when checking {folder}." for folder in ("rules", "tests", "evals", "examples")))
         self.assertEqual(self.report(), {"errors": [], "warnings": []})
 
     def test_each_manifest_identity_field_must_match(self):
@@ -146,7 +146,7 @@ class ForgeValidationTests(unittest.TestCase):
         self.assertFalse(self.report()["errors"])
 
     def test_rules_tests_and_evals_are_not_hidden_from_discovery(self):
-        for folder in ("rules", "tests", "evals"):
+        for folder in ("rules", "tests", "evals", "examples"):
             with self.subTest(folder=folder):
                 directory = self.skill / folder
                 directory.mkdir()
@@ -157,7 +157,7 @@ class ForgeValidationTests(unittest.TestCase):
                 directory.rmdir()
 
     def test_missing_rule_and_test_links_are_reported(self):
-        for folder in ("rules", "tests", "evals"):
+        for folder in ("rules", "tests", "evals", "examples"):
             with self.subTest(folder=folder):
                 self.save(f"Read [{folder}]({folder}/absent.txt) when checking it.")
                 self.assertTrue(self.report()["warnings"])
@@ -331,6 +331,15 @@ class ExplicitDependencyTests(unittest.TestCase):
         del block["requires"]
         with self.assertRaises(ValueError):
             manifests.build_manifest(directory, block, self.invocations)
+
+    def test_repo_lint_finds_stale_skill_names_in_nested_files(self):
+        example = self.root / "skills/consumer-skill/assets/examples/case.md"
+        example.parent.mkdir(parents=True)
+        example.write_text("Hand off to `needed-skill`.\n", encoding="utf-8")
+        self.assertFalse(repo_lint.lint(self.root, {"dangling-skill"}).findings)
+        example.write_text("Hand off to `retired-skill`.\n", encoding="utf-8")
+        findings = repo_lint.lint(self.root, {"dangling-skill"}).findings
+        self.assertEqual([f["file"] for f in findings], ["skills/consumer-skill/assets/examples/case.md"])
 
     def test_repo_lint_detects_dependency_drift(self):
         self.assertFalse(repo_lint.lint(self.root, {"dependency-manifest"}).findings)
