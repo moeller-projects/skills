@@ -16,7 +16,7 @@ Bombadil drives a running UI with random actions and checks properties after eve
 
 Everything here was verified with Bombadil 0.9.0, Angular 22.3 and 19.2, and Storybook 11.1. The tool is pre-1.0 and breaks things in minor releases, so check `npx bombadil --version` first.
 
-## What to read
+## References
 
 - The installed version carries its own guides. They match the binary, so print the one you need and let it win where this skill disagrees: `npx bombadil skill show fuzzing`, `writing-specifications` or `investigating-failures`. One known error in 0.9.0: terminal `test` exits with 2 on a violation, not 1.
 - `references/specifications.md`: before writing or reviewing a specification. API shapes, what the default actions reach, property patterns, terminal apps.
