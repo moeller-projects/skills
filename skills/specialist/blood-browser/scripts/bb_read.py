@@ -23,6 +23,7 @@ Needs Python 3.9+ and blood-browser on PATH (or BLOOD_BROWSER_BIN).
 import argparse
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -111,7 +112,7 @@ def main():
     p.add_argument("--as", dest="kind", default="markdown",
                    choices=["markdown", "text", "html", "links", "metadata", "tables", "extract"])
     p.add_argument("--allow-private", action="store_true", help="permit localhost, private networks and file: URLs")
-    p.add_argument("--urls-file", help="more URLs, one per line; # starts a comment")
+    p.add_argument("--urls-file", help="more URLs, one per line, - for standard input; # starts a comment")
     p.add_argument("--json", action="store_true", help="one JSON object per line, also for a single URL")
     p.add_argument("--force", action="store_true", help="print the content of unusable pages too")
     p.add_argument("urls", nargs="*")
@@ -119,8 +120,13 @@ def main():
 
     urls = list(a.urls)
     if a.urls_file:
-        with open(a.urls_file, encoding="utf-8-sig") as f:
-            urls += [u.strip() for u in f if u.strip() and not u.strip().startswith("#")]
+        try:
+            raw = sys.stdin.buffer.read() if a.urls_file == "-" else pathlib.Path(a.urls_file).read_bytes()
+            lines = raw.decode("utf-8-sig").splitlines()
+        except (OSError, UnicodeDecodeError) as e:
+            print(f"bb_read: can't read the list of URLs: {e}", file=sys.stderr)
+            sys.exit(3)
+        urls += [u.strip() for u in lines if u.strip() and not u.strip().startswith("#")]
     if not urls:
         p.error("give at least one URL")
     if any(x == "-o" or x.startswith(("-o", "--output")) for x in extra):
