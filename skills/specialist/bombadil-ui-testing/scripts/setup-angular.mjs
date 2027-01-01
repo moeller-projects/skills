@@ -97,6 +97,8 @@ const configuration = {
   tsConfig: "bombadil/tsconfig.harness.json",
   // The application builder adds `browser/` itself.
   outputPath: isApplicationBuilder ? "dist/bombadil" : "dist/bombadil/browser",
+  // The harness is served from the root. With the base path of the app, its scripts would not load.
+  baseHref: "/",
   // A development build: it has `window.ng` and Angular's development checks.
   optimization: false,
   extractLicenses: false,

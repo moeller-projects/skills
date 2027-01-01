@@ -32,6 +32,7 @@ For Nx, copy the folder by hand, set `extends` in `tsconfig.harness.json` to the
   "index": "bombadil/harness/index.html",
   "tsConfig": "bombadil/tsconfig.harness.json",
   "outputPath": "dist/bombadil",
+  "baseHref": "/",
   "optimization": false,
   "sourceMap": true
 }
@@ -46,7 +47,7 @@ For Nx, copy the folder by hand, set `extends` in `tsconfig.harness.json` to the
 | `harness/leftovers.ts` | Counts global listeners, intervals and overlays |
 | `scenarios/<name>.scenario.ts` | Yours: a host component that renders the component under test. Also list it in `scenarios/index.ts` |
 | `specs/<name>.ts` | Yours: the properties of that component. Optional |
-| `specs/lifecycle.ts` | Runs for every scenario: no errors, and nothing left behind after unmounting |
+| `specs/lifecycle.ts` | Runs for every scenario: it mounts, no errors, and nothing left behind after unmounting. Keep `--run` above 10 seconds, or the mount check cannot fail |
 | `specs/lib/` | `interactions`, `scenarioState`, `call`, `wait` |
 | `run.mjs` | Serves the build and fuzzes every scenario. Prints the shrink command for each finding |
 

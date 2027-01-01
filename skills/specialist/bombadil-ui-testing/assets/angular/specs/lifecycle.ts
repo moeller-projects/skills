@@ -1,4 +1,4 @@
-import { always } from "@antithesishq/bombadil";
+import { always, eventually } from "@antithesishq/bombadil";
 import { weighted } from "@antithesishq/bombadil/browser";
 import { interactions } from "./lib/controls.ts";
 import { harness, lifecycle, wait } from "./lib/harness.ts";
@@ -13,6 +13,11 @@ export const explore = weighted([
   [10, lifecycle],
   [5, wait],
 ]);
+
+// Without this, a page whose scripts do not load would pass, because every other property skips the `null` state.
+export const harnessMounts = eventually(
+  () => harness.current !== null && (harness.current.mounted || harness.current.cycles > 0),
+).within(10, "seconds");
 
 // Root services may register something once, on first use. After one full cycle nothing may be added.
 export const leavesNothingBehind = always(() => {
