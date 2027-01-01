@@ -15,7 +15,9 @@ means usable content.
 Private and loopback addresses are refused unless you pass --allow-private (local dev servers).
 
 Exit: 0 all usable; 2-6 as blood-browser (usage, I/O, load, timeout, render);
-10 HTTP error status; 11 bot check; 12 empty, unmatched or still loading. The highest wins.
+10 HTTP error status; 11 bot check; 12 empty, unmatched or still loading;
+13 a login page instead of the page you asked for. The highest wins.
+The checks are heuristics, so look at the title and the address on stderr too.
 Needs Python 3.9+ and blood-browser on PATH (or BLOOD_BROWSER_BIN).
 """
 import argparse
@@ -25,6 +27,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from urllib.parse import urlsplit
 
 BOT_TITLE = re.compile(
     r"^\W*(just a moment|attention required|access denied|security check|one more step"
@@ -33,8 +36,11 @@ BOT_TEXT = re.compile(
     r"performing security verification|verify(ing)? (that )?you are (a )?human"
     r"|enable javascript and cookies to continue|unusual traffic from your"
     r"|complete the (captcha|security check)|checking your browser before", re.I)
-WAITING = re.compile(r"^\W*(loading|please wait|one moment( please)?)\W*$", re.I)
-EXIT = {"http_status": 10, "bot_check": 11, "empty": 12, "still_loading": 12, "no_result": 6}
+WAITING = re.compile(r"^\W*(loading|please wait|one moment( please)?)\W*$", re.I | re.M)
+LOGIN_TITLE = re.compile(r"^\W*(sign[ -]?in|log[ -]?in|log[ -]?on|anmelden|anmeldung|einloggen)( to [^|]{1,40})?\W*([|·–—-].*)?$", re.I)
+LOGIN_STEP = re.compile(r"^(sign|log)[-_]?(in|on)(\.\w+)?$", re.I)
+LOGIN_HOST = re.compile(r"^(login|signin|sso|accounts)\.", re.I)
+EXIT = {"http_status": 10, "bot_check": 11, "empty": 12, "still_loading": 12, "login_page": 13, "no_result": 6}
 # The browser's own page errors, see `blood-browser reference`.
 CODES = {"bad_request": 2, "bad_url": 2, "timeout": 5, "no_such_element": 6, "script_error": 6,
          "unsupported": 6, "internal": 6}
@@ -49,21 +55,46 @@ def blank(value):
     return value is None or value == ""
 
 
-def judge(kind, page):
-    """Why this result can't be used, or None."""
+def visible(kind, text):
+    """The text that a reader would see, roughly. Only html has markup to remove."""
+    if kind != "html":
+        return text
+    return re.sub(r"<[^>]*>", "\n", re.sub(r"(?is)<(script|style|title)\b.*?</\1\s*>", "", text))
+
+
+def is_login(url):
+    """True if the address itself says that it's a login page."""
+    parts = urlsplit(url if "://" in url else "https://" + url)
+    return bool(LOGIN_HOST.match(parts.netloc) or any(LOGIN_STEP.match(x) for x in parts.path.split("/")))
+
+
+def waits(text):
+    """True if "Loading..." stands on a line of its own and little else but links is there."""
+    rest = re.sub(r"!?\[[^\]]*\]\([^)]*\)", "", WAITING.sub("", text))
+    return bool(WAITING.search(text)) and len(" ".join(rest.split())) < 200
+
+
+def judge(kind, page, asked=""):
+    """Why this result can't be used, or None. `asked` is the address that was requested."""
     if "error" in page:
         return page["error"].get("code", "internal")
     status, title = page.get("status") or 0, page.get("title") or ""
     text = page.get("content")
+    if text is not None:
+        text = visible(kind, text)
     short = text is not None and len(text) < 3000
     if BOT_TITLE.search(title) or (short and BOT_TEXT.search(text)):
         return "bot_check"
     if status >= 400:
         return "http_status"
+    # A login page that was asked for is fine. One that took the place of something else isn't.
+    if not is_login(asked) and (is_login(page.get("url") or "") and (short or text is None)
+                                or short and LOGIN_TITLE.search(title)):
+        return "login_page"
     if text is None:
         # Metadata always has its fields and a page may have no links or tables.
         return "empty" if kind == "extract" and blank(page.get("data")) else None
-    if WAITING.match(text):
+    if waits(text):
         return "still_loading"
     return None if text.strip() else "empty"
 
@@ -116,7 +147,7 @@ def main():
     for i, url in enumerate(urls):
         # Answers come in input order. A failed page's line doesn't name its URL, so pair them here.
         page = json.loads(lines[i]) if i < len(lines) else {"error": {"code": "no_result", "message": "no answer"}}
-        why = judge(a.kind, page)
+        why = judge(a.kind, page, url)
         if why:
             worst = max(worst, EXIT.get(why) or CODES.get(why, 4))
         status, final = page.get("status", "-"), page.get("url", url)

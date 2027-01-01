@@ -51,13 +51,14 @@ python3 scripts/bb_read.py https://example.com/guide -- --main-only
 python3 scripts/bb_read.py --urls-file urls.txt -- --main-only -j 4 > pages.jsonl
 ```
 
-The wrapper exists because the browser exits 0 as soon as *something* rendered: a 404, a login page, a bot check, a page that still says "Loading...". `bb_read.py` exits 0 only for usable content and names the problem on stderr:
+The wrapper exists because the browser exits 0 as soon as *something* rendered: a 404, a login page, a bot check, a page that still says "Loading...". `bb_read.py` recognises these cases, exits with a code of its own and names the problem on stderr. It works with patterns, so still compare the title and address that it prints with what you asked for:
 
 | Reason | Exit | What to do |
 |---|---|---|
 | `still_loading`, `empty` | 12 | Wait for the content, see below |
 | `http_status` | 10 | Read the status. Don't retry a 404; a 401 or 403 may need a login |
 | `bot_check` | 11 | Stop and say so. Look for an API or another source |
+| `login_page` | 13 | You were sent to a login. Ask the user for access, see `references/interaction.md`. Add `--force` if you wanted that page |
 | `blocked` | 4 | A private address. Add `--allow-private` for a local dev server |
 | `unsupported` | 6 | A PDF or a download. Fetch it with `curl` |
 
