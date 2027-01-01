@@ -1,0 +1,80 @@
+---
+name: bombadil-ui-testing
+description: Find UI bugs with Bombadil, Antithesis' property-based testing tool for web and terminal UIs. Covers writing TypeScript specifications, running fuzz campaigns, and reproducing and shrinking failures, and ships a harness that tests single Angular components in isolation (Storybook stories too) with control over inputs, response order and mount/unmount. Use whenever the user mentions Bombadil, fuzzing or monkey-testing a UI, property-based or generative UI tests, or hunting race conditions, stale responses, leaks or invalid states in a component, or wants to test an Angular component beyond hand-written examples, or fuzz a TUI or CLI, even if they do not name the tool. Not for fixed Playwright or Vitest scripts, or for property tests of pure functions.
+---
+
+# Bombadil UI testing
+
+Bombadil drives a running UI with random actions and checks properties after every step. You describe what must always hold (properties) and what can be done (action generators). Bombadil finds the sequences and input values that nobody would write by hand.
+
+Everything here was verified with Bombadil 0.9.0, Angular 22.3 and 19.2, and Storybook 11.1. The tool is pre-1.0 and breaks things in minor releases, so check `npx bombadil --version` first.
+
+## What to read
+
+- The installed version carries its own guides. They match the binary, so print the one you need and let it win where this skill disagrees: `npx bombadil skill show fuzzing`, `writing-specifications` or `investigating-failures`. One known error in 0.9.0: terminal `test` exits with 2 on a violation, not 1.
+- `references/specifications.md`: before writing or reviewing a specification. API shapes, what the default actions reach, property patterns, terminal apps.
+- `references/angular-components.md`: to test one Angular component, or Storybook stories, in isolation.
+
+## Workflow
+
+1. **Choose the target.** Use a local or disposable environment: random actions submit forms, delete records and send requests. A fuzzed terminal program receives random keys, so never fuzz a shell, or a CLI that acts on real files. For one Angular component, set up the harness first.
+2. **Ground each property in a contract**: documentation, visible text, an existing test, or an ordinary expectation such as "a total equals the sum of its lines". Write one contract per export, because violations are reported by export name.
+3. **Check reach before you trust a green run.** List the controls that were offered, and count the interesting states in the traces. Both commands are below.
+4. **Fuzz with many short runs.** Short runs give short traces, and those shrink quickly.
+5. **Triage.** Read the states before the violation first, because the property can be wrong just as well as the UI. Then reproduce and shrink.
+6. **Fix, and run the campaign again.** Then turn the shrunk steps into an ordinary regression test in the project's own suite, because traces stop replaying when the UI changes.
+
+Report each finding with the violated property, the shrunk steps, the cause and the reproduction rate. Say which states the campaign did not reach. A green campaign is not proof.
+
+```sh
+npm install --save-dev @antithesishq/bombadil     # macOS arm64 and Linux only; on Windows use WSL or Docker
+mkdir -p out                                      # Bombadil does not create it
+
+npx bombadil browser test --headless --time-limit 30s --output-path out/check.bin http://localhost:4200 spec.ts
+npx bombadil browser fuzz --headless --no-screenshots --chrome-virtual-time-policy PauseIfNetworkFetchesPending \
+  --exit-on-violation --parallelism 4 --time-limit-fuzz 2m --time-limit-run 15s \
+  --output-path out/run.bin http://localhost:4200 spec.ts          # writes out/run-0.bin, out/run-1.bin, ...
+
+# Reach: which controls could be clicked? Run once with --action-templates reach.jsonl, then:
+jq -r '.template | objects | .Click // empty | .fingerprint | [.tag, .role, .accessible_name, .text_content] | @tsv' reach.jsonl | sort -u
+# Reach: how often did the cell `const tags = extract(...)` have each length? The last record has no .metadata.
+npx bombadil trace out/run-0.bin --json | jq -r 'select(.metadata) | .metadata.snapshots[] | select(.name == "tags") | .value | length' | sort | uniq -c
+
+npx bombadil trace out/run-3.bin --json | jq -c 'select(.metadata.violations | length > 0) | [.index, .metadata.action]'
+npx bombadil browser inspect --no-open out/run-3.bin               # web view, port 1073
+npx bombadil browser shrink --headless --no-screenshots --chrome-virtual-time-policy PauseIfNetworkFetchesPending \
+  --parallelism 4 --time-limit 2m --trace out/run-3.bin --output-path out/shrunk.bin http://localhost:4200 spec.ts
+```
+
+Repeat every target and browser option of the original run when you reproduce or shrink. Add `--no-sandbox` in containers or as root. Set `CHROME` if the browser is not on the `PATH`. Leave out `--quest-*` and `--goal`: they belong to a separate service, and `--quest-upload` sends traces to it.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | No violation |
+| 1 | Error, including a bad command line |
+| 2 | At least one violation |
+| 101 | Bombadil panicked, often because of an invalid `Regexp` |
+
+## Traps
+
+All of these were reproduced with 0.9.0.
+
+**Green, although nothing was checked**
+
+- `eventually(...)` without `.within(...)` never fails. Neither does one whose deadline lies after the end of the run, so keep `--time-limit-run` well above the longest deadline.
+- A specification that exports no property ends after the first state with exit code 0.
+- The default actions type only into text, email, number and textarea fields. They never open a `<select>` or a `role=combobox` such as `mat-select`. `assets/angular/specs/lib/controls.ts` covers the rest and works for any web UI.
+- A custom action that throws is only logged at info level. Run once with `RUST_LOG=info`.
+- `noHttpErrorCodes` looks at the page's own response. A failing `fetch` stays invisible unless the app logs an error.
+- Service workers are bypassed while scripts are instrumented, so MSW mocks do not answer. Pass `--instrument-javascript ''`.
+
+**The run dies**
+
+- `no actions available`: some state offered nothing to do. The defaults wait only once in a row, which a slow-starting app outlasts. Always include `actions(() => ["Wait"])` with a small weight.
+- An extractor threw, or returned `undefined`. The first state is usually captured before the framework has rendered, so return `null` and handle it in every property.
+- `.implies()`, `.and()` and `.or()` evaluate both sides, so a null check on the left does not protect the right. Use `if (x === null) return true;` inside a single thunk instead.
+- `trace already exists`, or all fuzz workers failed to initialize: use a fresh `--output-path`.
+
+**The replay diverges**
+
+- Timers in the app, such as a debounce, race against the replay. `--chrome-virtual-time-policy PauseIfNetworkFetchesPending` raised successful replays from 1 in 3 to 3 in 3. The reproduce command that Bombadil prints leaves this option out, so add it. Avoid `Advance`: it also fires timeouts of requests that are still loading.

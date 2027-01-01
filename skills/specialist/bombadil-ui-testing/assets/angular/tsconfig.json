@@ -1,0 +1,20 @@
+{
+  // Type-checks the specifications: npx tsc -p bombadil
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    // Bombadil 0.9.0 ships these modules, but its npm package does not list them in "exports".
+    "paths": {
+      "@antithesishq/bombadil/browser/dom": ["../node_modules/@antithesishq/bombadil/dist/browser/dom.d.ts"],
+      "@antithesishq/bombadil/browser/extras/*": ["../node_modules/@antithesishq/bombadil/dist/browser/extras/*.d.ts"]
+    }
+  },
+  "include": ["specs/**/*.ts"]
+}
