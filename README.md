@@ -149,11 +149,11 @@ For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `
 ## Validation runners
 
 <!-- generated:readme-validation-runners -->
-Skills with `tests/run-validation.py` (7 of 45):
+Skills with `tests/run-validation.py` (9 of 45):
 
-`azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `reconcile-toggl`, `skill-forge`, `toggl-track`.
+`azure-devops`, `blood-browser`, `bombadil-ui-testing`, `git-planning`, `pr-review`, `publish-workitem`, `reconcile-toggl`, `skill-forge`, `toggl-track`.
 
-Skills without a runner (38): `blood-browser`, `bombadil-ui-testing`, `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `decision-mapping`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `incident-response`, `interview-me`, `mvp-scope`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `session-handoff`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
+Skills without a runner (36): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `decision-mapping`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `incident-response`, `interview-me`, `mvp-scope`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `session-handoff`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
 <!-- /generated:readme-validation-runners -->
 
 [CI](.github/workflows/validate.yml) checks generated files, lints with PyYAML and the fallback parser, loads both the source and an `npx skills` installation with Pi 1.10.0 and runs the bundled offline checks on pushes and pull requests. Run a specific suite with `python skills/<group>/<name>/tests/run-validation.py`. Packaging checks in `skill-forge` use the optional `--include-packaging` flag.

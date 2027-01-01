@@ -167,3 +167,4 @@ Heavy web apps can be slow or break, video and audio don't play, and some sites 
 | `references/security.md` | Untrusted sites or addresses, tokens, secrets, containers |
 | `references/troubleshooting.md` | Something fails or looks wrong |
 | `references/install.md` | It's missing or outdated |
+| `tests/run-validation.py` | You changed a helper script: run it, it needs no browser |

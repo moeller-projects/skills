@@ -22,6 +22,7 @@ Everything here was verified with Bombadil 0.9.0, Angular 22.3 and 19.2, and Sto
 - `references/specifications.md`: before writing or reviewing a specification. API shapes, what the default actions reach, property patterns, terminal apps.
 - `references/angular-components.md`: to test one Angular component, or Storybook stories, in isolation.
 - `scripts/setup-angular.mjs`: run it in an Angular CLI workspace to install the harness below as `bombadil/`. Start with `--dry-run`.
+- `tests/run-validation.py`: run it after you change a script or template of this skill. It needs Node 24, but no browser.
 
 ### Harness files
 
