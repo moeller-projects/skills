@@ -29,13 +29,16 @@ import sys
 import tempfile
 from urllib.parse import urlsplit
 
+# The whole title, apart from the name of the site or service. "Access denied" isn't here:
+# ordinary pages use it for missing permissions and for articles about them.
 BOT_TITLE = re.compile(
-    r"^\W*(just a moment|attention required|access denied|security check|one more step"
-    r"|are you (a |an )?(human|robot)|robot check|pardon our interruption|ddos-guard)", re.I)
+    r"^\W*(just a moment|attention required|one more step|robot check|pardon our interruption"
+    r"|are you (a |an )?(human|robot)|ddos-guard)\W*(\|.*)?$", re.I)
 BOT_TEXT = re.compile(
     r"performing security verification|verify(ing)? (that )?you are (a )?human"
     r"|enable javascript and cookies to continue|unusual traffic from your"
-    r"|complete the (captcha|security check)|checking your browser before", re.I)
+    r"|complete the (captcha|security check)|checking your browser before"
+    r"|errors\W{1,2}edgesuite\W{1,2}net|reference\W+[0-9a-f]+\W{1,2}[0-9a-f]{6,}\W{1,2}[0-9a-f]{6,}", re.I)
 WAITING = re.compile(r"^\W*(loading|please wait|one moment( please)?)\W*$", re.I | re.M)
 LOGIN_TITLE = re.compile(r"^\W*(sign[ -]?in|log[ -]?in|log[ -]?on|anmelden|anmeldung|einloggen)( to [^|]{1,40})?\W*([|·–—-].*)?$", re.I)
 LOGIN_STEP = re.compile(r"^(sign|log)[-_]?(in|on)(\.\w+)?$", re.I)
@@ -83,7 +86,7 @@ def judge(kind, page, asked=""):
     if text is not None:
         text = visible(kind, text)
     short = text is not None and len(text) < 3000
-    if BOT_TITLE.search(title) or (short and BOT_TEXT.search(text)):
+    if (short or text is None) and BOT_TITLE.search(title) or short and BOT_TEXT.search(text):
         return "bot_check"
     if status >= 400:
         return "http_status"
