@@ -21,6 +21,25 @@ Everything here was verified with Bombadil 0.9.0, Angular 22.3 and 19.2, and Sto
 - The installed version carries its own guides. They match the binary, so print the one you need and let it win where this skill disagrees: `npx bombadil skill show fuzzing`, `writing-specifications` or `investigating-failures`. One known error in 0.9.0: terminal `test` exits with 2 on a violation, not 1.
 - `references/specifications.md`: before writing or reviewing a specification. API shapes, what the default actions reach, property patterns, terminal apps.
 - `references/angular-components.md`: to test one Angular component, or Storybook stories, in isolation.
+- `scripts/setup-angular.mjs`: run it in an Angular CLI workspace to install the harness below as `bombadil/`. Start with `--dry-run`.
+
+### Harness files
+
+The setup script copies these. Open one only for the reason given:
+
+| File | Read or change it when |
+| --- | --- |
+| `assets/angular/run.mjs` | You run campaigns, or serve the build to reproduce and shrink |
+| `assets/angular/harness/providers.ts` | The component needs the app's locale, icons or change detection mode |
+| `assets/angular/harness/scenario.ts` | You write a scenario and need its type or `expose()` |
+| `assets/angular/harness/deferred.ts` | You replace a service to control the order of its answers |
+| `assets/angular/harness/leftovers.ts` | The leak check reports something, and you need to know what it counts |
+| `assets/angular/harness/main.ts`, `assets/angular/harness/index.html` | A scenario does not mount |
+| `assets/angular/scenarios/index.ts` | You add a scenario, which has to be listed there |
+| `assets/angular/specs/lifecycle.ts`, `assets/angular/specs/story.ts` | You need the properties that run for every scenario or story |
+| `assets/angular/specs/lib/harness.ts` | A specification reads scenario state or calls its actions |
+| `assets/angular/specs/lib/controls.ts` | You need actions for controls that the defaults miss, also without Angular |
+| `assets/angular/tsconfig.json`, `assets/angular/tsconfig.harness.json` | Type-checking or the build cannot resolve a file |
 
 ## Workflow
 
