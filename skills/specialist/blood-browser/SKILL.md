@@ -2,7 +2,12 @@
 name: blood-browser
 description: Read, scrape, screenshot and automate web pages with the `blood-browser` CLI, a single-binary headless browser that runs page JavaScript without Chrome. Use it whenever a task needs a rendered page, even if no browser is mentioned - reading docs or articles as Markdown, pulling fields, links or tables into JSON or CSV, working through a list of URLs, taking a screenshot or PDF of a site or a local dev server, clicking, typing or signing in to check a web UI, running Playwright, Puppeteer or Selenium code without Chrome, or giving an agent a browser over MCP. Also use it when curl returns an empty app shell and when the user mentions Blood Browser. Not for JSON APIs or raw files (use curl), web search, sites that block bots, or pixel-exact comparison with Chrome.
 compatibility: Needs the blood-browser CLI, 0.1.13 or newer, on Linux, WSL or macOS. Native Windows has the page commands only. The helper scripts need Python 3.9+ or bash.
+license: MIT
 metadata:
+  title: "Blood Browser"
+  version: "1.0.0"
+  summary: "Read, scrape, screenshot and automate web pages with a single-binary headless browser that runs page JavaScript without Chrome."
+  invocation: "model"
   verified-with: "blood-browser 0.1.13"
 ---
 
