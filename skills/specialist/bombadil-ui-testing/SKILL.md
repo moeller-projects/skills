@@ -68,11 +68,13 @@ npx bombadil trace out/run-0.bin --json | jq -r 'select(.metadata) | .metadata.s
 
 npx bombadil trace out/run-3.bin --json | jq -c 'select(.metadata.violations | length > 0) | [.index, .metadata.action]'
 npx bombadil browser inspect --no-open out/run-3.bin               # web view, port 1073
+npx bombadil browser test --headless --no-screenshots --chrome-virtual-time-policy PauseIfNetworkFetchesPending \
+  --reproduce out/run-3.bin --output-path out/replay.bin http://localhost:4200 spec.ts
 npx bombadil browser shrink --headless --no-screenshots --chrome-virtual-time-policy PauseIfNetworkFetchesPending \
   --parallelism 4 --time-limit 2m --trace out/run-3.bin --output-path out/shrunk.bin http://localhost:4200 spec.ts
 ```
 
-Repeat every target and browser option of the original run when you reproduce or shrink. If a trace violates several properties, `shrink` needs `--property <export name>`. Add `--no-sandbox` in containers or as root. Set `CHROME` if the browser is not on the `PATH`. Leave out `--quest-*` and `--goal`: they belong to a separate service, and `--quest-upload` sends traces to it.
+Repeat every target and browser option of the original run when you reproduce or shrink, but leave out `--time-limit` and `--exit-on-violation` with `--reproduce`. Exit code 2 means that the violation came back; a replay that diverges is an error, not a fix. If a trace violates several properties, `shrink` needs `--property <export name>`. Add `--no-sandbox` in containers or as root. Set `CHROME` if the browser is not on the `PATH`. Leave out `--quest-*` and `--goal`: they belong to a separate service, and `--quest-upload` sends traces to it.
 
 | Exit code | Meaning |
 | --- | --- |
