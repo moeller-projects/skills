@@ -46,8 +46,9 @@ if (targets.length === 0) {
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };
 const server = createServer(async (request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, origin).pathname));
   try {
+    // Throws for a malformed address such as `/%`, which a fuzzed page can request.
+    const path = normalize(decodeURIComponent(new URL(request.url, origin).pathname));
     const file = join(site, path.endsWith("/") ? `${path}index.html` : path);
     response.setHeader("content-type", TYPES[extname(file)] ?? "application/octet-stream");
     response.end(await readFile(file));
