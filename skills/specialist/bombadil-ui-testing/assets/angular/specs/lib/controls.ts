@@ -118,10 +118,11 @@ const pickerChoices = extract((state) => {
   if (!state.document.body) return [];
   const points = new ClickablePoints(new Viewport(state.window));
   return queryAll(state.document.body, PICKERS).flatMap((element, index) => {
-    if (element.matches(":disabled") || !points.get(element)) return [];
+    // Only text-like inputs can be read-only: the attribute has no effect on selects and colours.
+    if (element.matches(":disabled, input[readonly]:not([type=color])") || !points.get(element)) return [];
     const values =
       element instanceof HTMLSelectElement
-        ? [...element.options].filter((option) => !option.disabled).map((option) => option.value)
+        ? [...element.options].filter((option) => !option.matches(":disabled")).map((option) => option.value)
         : (PICKER_VALUES[(element as HTMLInputElement).type] ?? []);
     return values.map((value) => ({ index, value }));
   });
