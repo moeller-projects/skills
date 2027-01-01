@@ -8,10 +8,11 @@
 # `start` is safe to repeat: it returns the endpoint of the server that already runs.
 # BB_NAME=shop bb_cdp.sh start     a second server with its own state
 # BLOOD_BROWSER_TOKEN=... in the environment turns on token mode, which also blocks private addresses.
+#   It fails if the server already runs without a token.
 # Linux, WSL and macOS. The Windows build has no servers.
 set -euo pipefail
 
-usage() { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 die() { echo "bb_cdp: $*" >&2; exit 1; }
 
 action=${1:-}; [ $# -eq 0 ] || shift
@@ -37,11 +38,16 @@ alive() {
 case $action in
 start)
     if alive; then
+        # Without a token the server opens private addresses and local files. Never hand that out as the strict one.
+        if [ -n "${BLOOD_BROWSER_TOKEN:-}" ] && [ ! -e "$dir/token-mode" ]; then
+            die "$name already runs without a token. Stop it first, or start another one with BB_NAME"
+        fi
         [ $# -eq 0 ] || echo 'Already running, so the flags have no effect. Stop it first to change them.' >&2
         cat "$dir/url"; exit 0
     fi
     command -v blood-browser >/dev/null || die "blood-browser isn't on PATH: see references/install.md"
-    rm -f "$dir/url"
+    rm -f "$dir/url" "$dir/token-mode"
+    [ -z "${BLOOD_BROWSER_TOKEN:-}" ] || : >"$dir/token-mode"
     # In a session of its own, so that it outlives the shell call that started it.
     if command -v setsid >/dev/null; then detach='setsid nohup'; else detach=nohup; fi
     $detach blood-browser serve --cdp --port 0 "$@" >"$dir/log" 2>&1 </dev/null &
