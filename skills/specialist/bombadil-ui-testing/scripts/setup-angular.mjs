@@ -91,6 +91,16 @@ ${providers.map((call) => (call.includes("CheckNoChanges") ? `  // Reports NG010
   )}\n`,
 };
 
+// The harness has no server part. An option that the app does not set is left out, because older builders may not know it.
+const withoutServer = isApplicationBuilder
+  ? {
+      ...(build.options.server && { server: false }),
+      ...(build.options.ssr && { ssr: false }),
+      ...(build.options.prerender && { prerender: false }),
+      ...(build.options.outputMode && { outputMode: "static" }),
+    }
+  : {};
+
 const configuration = {
   [isApplicationBuilder ? "browser" : "main"]: "bombadil/harness/main.ts",
   index: "bombadil/harness/index.html",
@@ -103,7 +113,7 @@ const configuration = {
   optimization: false,
   extractLicenses: false,
   sourceMap: true,
-  ...(isApplicationBuilder ? {} : { buildOptimizer: false }),
+  ...(isApplicationBuilder ? withoutServer : { buildOptimizer: false }),
 };
 
 // --- Write ------------------------------------------------------------------------------------------

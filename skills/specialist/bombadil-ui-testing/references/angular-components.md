@@ -38,6 +38,8 @@ For Nx, copy the folder by hand, set `extends` in `tsconfig.harness.json` to the
 }
 ```
 
+If the app renders on a server, also set `"server": false` and `"ssr": false`, then `"outputMode": "static"` if the app sets `outputMode`, or `"prerender": false` if it sets `prerender`. The script does this by itself.
+
 | File | Role |
 | --- | --- |
 | `harness/providers.ts` | What every component needs. Mirror the app: change detection mode, locale, translations, icons |
