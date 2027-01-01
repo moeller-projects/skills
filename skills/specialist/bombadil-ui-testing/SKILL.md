@@ -72,7 +72,7 @@ npx bombadil browser shrink --headless --no-screenshots --chrome-virtual-time-po
   --parallelism 4 --time-limit 2m --trace out/run-3.bin --output-path out/shrunk.bin http://localhost:4200 spec.ts
 ```
 
-Repeat every target and browser option of the original run when you reproduce or shrink. Add `--no-sandbox` in containers or as root. Set `CHROME` if the browser is not on the `PATH`. Leave out `--quest-*` and `--goal`: they belong to a separate service, and `--quest-upload` sends traces to it.
+Repeat every target and browser option of the original run when you reproduce or shrink. If a trace violates several properties, `shrink` needs `--property <export name>`. Add `--no-sandbox` in containers or as root. Set `CHROME` if the browser is not on the `PATH`. Leave out `--quest-*` and `--goal`: they belong to a separate service, and `--quest-upload` sends traces to it.
 
 | Exit code | Meaning |
 | --- | --- |

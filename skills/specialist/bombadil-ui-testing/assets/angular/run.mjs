@@ -89,11 +89,16 @@ for (const { name, url, spec, flags = [] } of targets) {
   const plain = output.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
   console.log(`${code === 0 ? "ok  " : code === 2 ? "FAIL" : "ERR "} ${name}`);
   if (code === 2) {
-    const properties = new Set([...plain.matchAll(/^(\w+): \d[\d, ]*$/gm)].map((match) => match[1]));
-    const found = [...plain.matchAll(/inspect (\S+-\d+\.bin)/g)].at(-1)?.[1];
-    console.log(`     violated: ${[...properties].join(", ")}`);
-    const shrink = ["browser", "shrink", ...shared, ...flags, "--trace", found, "--output-path", found.replace(".bin", "-shrunk.bin"), url, spec];
-    console.log(`     shrink:   npx bombadil ${shrink.map(quote).join(" ")}`);
+    // Lines such as "noConsoleErrors: 0, 2" name the runs that violated a property.
+    const report = plain.slice(plain.lastIndexOf("Violated properties"));
+    const violated = [...report.matchAll(/^([A-Za-z_$][\w$]*): (\d+)/gm)];
+    console.log(`     violated: ${violated.map(([, property]) => property).join(", ")}`);
+    // One command for each property, because Bombadil shrinks a trace for a single one.
+    for (const [, property, run] of violated) {
+      const found = trace.replace(/\.bin$/, `-${run}`);
+      const shrink = ["browser", "shrink", ...shared, ...flags, "--property", property, "--trace", `${found}.bin`, "--output-path", `${found}-${property}-shrunk.bin`, url, spec];
+      console.log(`     shrink:   npx bombadil ${shrink.map(quote).join(" ")}`);
+    }
     console.log(`     (while this runs: node bombadil/run.mjs --serve${options.storybook ? ` --storybook ${quote(options.storybook)}` : ""} --port ${options.port})`);
   } else if (code !== 0) {
     const lines = plain.split("\n").filter(Boolean);
