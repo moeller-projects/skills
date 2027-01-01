@@ -130,7 +130,8 @@ const pickerChoices = extract((state) => {
 const pick = registerCustomAction("pick", async (document, _window, index: number, value: string) => {
   const element = queryAll(document.body, PICKERS)[index] as HTMLInputElement | HTMLSelectElement;
   element.focus();
-  element.value = value;
+  // React shadows `value` on the element and ignores the event if its own setter saw the change, so use the native one.
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), "value")!.set!.call(element, value);
   element.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
   element.dispatchEvent(new Event("change", { bubbles: true }));
 });
