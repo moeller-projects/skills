@@ -52,6 +52,8 @@ The setup script copies these. Open one only for the reason given:
 
 Report each finding with the violated property, the shrunk steps, the cause and the reproduction rate. Say which states the campaign did not reach. A green campaign is not proof.
 
+If Bombadil is not installed, ask before you add the dependency. Ask as well before you run `scripts/setup-angular.mjs`, which changes `angular.json` and `.gitignore`; show its `--dry-run` output. A request that already covers these steps is enough.
+
 ```sh
 npm install --save-dev @antithesishq/bombadil     # macOS arm64 and Linux only; on Windows use WSL or Docker
 mkdir -p out                                      # Bombadil does not create it
