@@ -4,6 +4,12 @@
     "azure-devops": {
       "requires": []
     },
+    "blood-browser": {
+      "requires": []
+    },
+    "bombadil-ui-testing": {
+      "requires": []
+    },
     "branch-integration": {
       "requires": [
         "git-planning",

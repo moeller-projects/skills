@@ -4,13 +4,13 @@ Reusable instructions for coding agents. Each skill's `SKILL.md` describes when 
 
 ## Get started
 
-Install all 43 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
+Install all 45 skills for Pi with [skills](https://github.com/vercel-labs/skills). Replace `pi` with `claude-code` or `codex` for those agents. Omit `--global` for a project installation.
 
 ```sh
 npx skills add moeller-projects/skills --skill '*' --agent pi --global
 ```
 
-For servers and containers, install just [core](#core). Its 31 skills include ten workflows you start by name and all 21 model skills they require. The full installation adds 12 [specialist skills](#specialist), including `reconcile-toggl`.
+For servers and containers, install just [core](#core). Its 31 skills include ten workflows you start by name and all 21 model skills they require. The full installation adds 14 [specialist skills](#specialist), including `reconcile-toggl`.
 
 ```sh
 npx skills add https://github.com/moeller-projects/skills/tree/main/skills/core --skill '*' --agent pi --global --yes
@@ -87,6 +87,8 @@ For a project installation, run `npx skills update` in the project. Review insta
 | [skill-forge](skills/specialist/skill-forge/) | Model | Create, refactor and validate skills with explicit dependencies and behavioral evaluations. |
 | [stack-design](skills/specialist/stack-design/) | Model | Plan dependency-ordered PR layers and change ownership independently of the hosting tool. |
 | [ste-clarity](skills/specialist/ste-clarity/) | Model | Rewrite and lint technical English with ASD-STE100-inspired clarity rules. |
+| [blood-browser](skills/specialist/blood-browser/) | Model | Read, scrape, screenshot and automate web pages with a single-binary headless browser that runs page JavaScript without Chrome. |
+| [bombadil-ui-testing](skills/specialist/bombadil-ui-testing/) | Model | Find UI bugs with property-based fuzzing of web and terminal UIs, including single Angular components in isolation. |
 <!-- /generated:skill-catalog -->
 
 ## Reading a skill
@@ -147,9 +149,9 @@ For a dependent stack, choose `gh-stack` on GitHub with stacked PR support and `
 ## Validation runners
 
 <!-- generated:readme-validation-runners -->
-Skills with `tests/run-validation.py` (7 of 43):
+Skills with `tests/run-validation.py` (9 of 45):
 
-`azure-devops`, `git-planning`, `pr-review`, `publish-workitem`, `reconcile-toggl`, `skill-forge`, `toggl-track`.
+`azure-devops`, `blood-browser`, `bombadil-ui-testing`, `git-planning`, `pr-review`, `publish-workitem`, `reconcile-toggl`, `skill-forge`, `toggl-track`.
 
 Skills without a runner (36): `branch-integration`, `build-workitem`, `codebase-audit`, `codebase-design`, `codebase-onboarding`, `daily-work-review`, `debugging`, `decision-mapping`, `discovery`, `domain-modeling`, `gh-stack`, `git-stack`, `git-worktrees`, `guided-learning`, `incident-response`, `interview-me`, `mvp-scope`, `operations`, `plan-execution`, `plan-workitem`, `pr-body`, `prototype`, `research`, `respond-to-pr-comments`, `review-response`, `review-workitem-change`, `session-handoff`, `setup-wizard`, `spec-writing`, `stack-design`, `ste-clarity`, `task-planning`, `technical-writing`, `test-driven-development`, `test-strategy`, `work-item-alignment`.
 <!-- /generated:readme-validation-runners -->

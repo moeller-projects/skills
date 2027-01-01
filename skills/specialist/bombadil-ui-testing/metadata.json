@@ -1,0 +1,16 @@
+{
+  "name": "bombadil-ui-testing",
+  "title": "Bombadil UI Testing",
+  "version": "1.0.0",
+  "summary": "Find UI bugs with property-based fuzzing of web and terminal UIs, including single Angular components in isolation.",
+  "invocation": "model",
+  "compatibility": [
+    "chatgpt",
+    "codex",
+    "claude-code",
+    "cursor",
+    "opencode",
+    "pi"
+  ],
+  "requires": []
+}
